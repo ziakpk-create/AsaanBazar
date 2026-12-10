@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آسان بازار (AsaanBazar)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+  <header class="bg-emerald-700 text-white p-4 shadow sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-xl font-bold">آسان بازار (AsaanBazar)</h1>
+        <p class="text-xs text-emerald-100">ہر ضرورت، ہر دکان، ہر سروس ایک جگہ</p>
+      </div>
+      <div id="userBadge" class="text-xs bg-emerald-800 px-3 py-1.5 rounded-full">
+        تیار ہو رہا ہے...
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-4 space-y-6">
+    <!-- Account Setup -->
+    <section id="authSection" class="bg-white rounded-2xl shadow p-5 space-y-4">
+      <h2 class="text-lg font-bold text-emerald-800">اکاؤنٹ بنائیں یا داخل ہوں</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium mb-1">اکاؤنٹ کی قسم</label>
+          <select id="accountRole" onchange="toggleBusinessFields()" class="w-full border rounded-xl p-2.5 bg-slate-50">
+            <option value="customer">کسٹمر اکاؤنٹ (خریدار / صارف)</option>
+            <option value="business">بزنس اکاؤنٹ (دکاندار / سروس / شوروم / پراپرٹی)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">آپ کا نام</label>
+          <input id="userName" type="text" placeholder="مثال: ضیاء" class="w-full border rounded-xl p-2.5" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">فون / واٹس ایپ نمبر</label>
+          <input id="userPhone" type="tel" placeholder="0314-8261450" class="w-full border rounded-xl p-2.5" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">علاقہ / پتہ</label>
+          <input id="userArea" type="text" placeholder="مثال: شمشی خیل، بنوں" class="w-full border rounded-xl p-2.5" />
+        </div>
+      </div>
+
+      <div id="businessExtra" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t">
+        <div>
+          <label class="block text-sm font-medium mb-1">دکان / کاروبار کا نام</label>
+          <input id="bizName" type="text" placeholder="مثال: ضیاء فوٹوسٹیٹ و آسان سروس" class="w-full border rounded-xl p-2.5" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">بنیادی کیٹیگری</label>
+          <select id="bizCategory" class="w-full border rounded-xl p-2.5 bg-slate-50">
+            <option>فوٹوسٹیٹ، سی وی، ایف آر سی و اسٹیشنری</option>
+            <option>کریانہ، راشن، سبزی، کھجور و دکان</option>
+            <option>ایزی پیسہ / جاز کیش و موبائل سروسز</option>
+            <option>سولر سسٹم، الیکٹرانکس و مشینری</option>
+            <option>گاڑیاں، رکشہ، ٹیکسی و ٹریکٹر</option>
+            <option>زمین، مکان، پراپرٹی و لکڑی/تعمیرات</option>
+            <option>مستری، ڈرائیور، مکینک، الیکٹریشن و کاریگر</option>
+            <option>ڈاکٹر، میڈیکل و ایمرجنسی سروس</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="saveProfile()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-2.5 rounded-xl">
+          اکاؤنٹ محفوظ کریں
+        </button>
+        <button onclick="captureLocation()" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-4 py-2.5 rounded-xl">
+          GPS لوکیشن لیں
+        </button>
+      </div>
+      <p id="locationStatus" class="text-xs text-slate-600">لوکیشن ابھی محفوظ نہیں ہوئی۔</p>
+    </section>
+
+    <!-- Business Listing Panel -->
+    <section id="businessSection" class="hidden bg-white rounded-2xl shadow p-5 space-y-4">
+      <h2 class="text-lg font-bold text-emerald-800">اپنا سامان یا سروس لسٹ میں شامل کریں</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <input id="itemTitle" type="text" placeholder="چیز یا سروس کا نام (مثلاً: چینی، FRC، سولر پینل، ٹریکٹر)" class="border rounded-xl p-2.5" />
+        <input id="itemPrice" type="text" placeholder="قیمت یا تفصیل (مثلاً: 160 فی کلو یا رابطہ کریں)" class="border rounded-xl p-2.5" />
+        <button onclick="addListing()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2.5 rounded-xl">
+          لسٹ میں شامل کریں
+        </button>
+      </div>
+      <div id="myListings" class="space-y-2"></div>
+    </section>
+
+    <!-- Emergency Quick Bar -->
+    <section class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="font-bold text-rose-800 text-sm">فوری ایمرجنسی رابطہ:</span>
+      <div class="flex flex-wrap gap-2">
+        <a href="tel:1122" class="bg-rose-600 text-white text-xs font-bold px-3 py-2 rounded-lg">ریسکیو 1122</a>
+        <a href="tel:15" class="bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-lg">پولیس 15</a>
+        <a href="tel:115" class="bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-lg">ایمبولینس 115</a>
+      </div>
+    </section>
+
+    <!-- Search & Categories -->
+    <section class="bg-white rounded-2xl shadow p-5 space-y-4">
+      <div class="flex flex-col md:flex-row gap-3">
+        <input id="searchInput" oninput="renderListings()" type="text" placeholder="کیا تلاش کر رہے ہیں؟ (رکشہ، ڈاکٹر، چینی، سولر، زمین، ٹریکٹر، ایزی پیسہ...)" class="flex-1 border rounded-xl p-2.5" />
+        <select id="filterCategory" onchange="renderListings()" class="border rounded-xl p-2.5 bg-slate-50">
+          <option value="ALL">تمام کیٹیگریز</option>
+          <option>فوٹوسٹیٹ، سی وی، ایف آر سی و اسٹیشنری</option>
+          <option>کریانہ، راشن، سبزی، کھجور و دکان</option>
+          <option>ایزی پیسہ / جاز کیش و موبائل سروسز</option>
+          <option>سولر سسٹم، الیکٹرانکس و مشینری</option>
+          <option>گاڑیاں، رکشہ، ٹیکسی و ٹریکٹر</option>
+          <option>زمین، مکان، پراپرٹی و لکڑی/تعمیرات</option>
+          <option>مستری، ڈرائیور، مکینک، الیکٹریشن و کاریگر</option>
+          <option>ڈاکٹر، میڈیکل و ایمرجنسی سروس</option>
+        </select>
+      </div>
+      <div id="marketListings" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- Live Orders -->
+    <section class="bg-white rounded-2xl shadow p-5 space-y-3">
+      <h2 class="text-lg font-bold text-emerald-800">لائیو آرڈرز اور رابطے</h2>
+      <div id="ordersList" class="space-y-2"></div>
+    </section>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBVWU_-SxKJtRCiaKSWWfxsGdqAJiU688pU",
+      authDomain: "asaanbazar-95afb.firebaseapp.com",
+      projectId: "asaanbazar-95afb",
+      storageBucket: "asaanbazar-95afb.firebasestorage.app",
+      messagingSenderId: "1047517224423",
+      appId: "1:1047517224423:web:d35722e25d3b1c95a324bf",
+      measurementId: "G-0WFBYDEESF"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let currentUser = JSON.parse(localStorage.getItem("asaanbazar_user") || "null");
+    let currentCoords = currentUser?.coords || null;
+    let allListings = [];
+
+    function toggleBusinessFields() {
+      const role = document.getElementById("accountRole").value;
+      document.getElementById("businessExtra").classList.toggle("hidden", role !== "business");
+    }
+
+    function captureLocation() {
+      const status = document.getElementById("locationStatus");
+      if (!navigator.geolocation) {
+        status.textContent = "اس براؤزر میں GPS دستیاب نہیں ہے۔";
+        return;
+      }
+      status.textContent = "GPS لوکیشن حاصل کی جا رہی ہے...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          currentCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          };
+          status.textContent = `لوکیشن مل گئی: ${currentCoords.lat.toFixed(5)}, ${currentCoords.lng.toFixed(5)}`;
+        },
+        () => {
+          status.textContent = "لوکیشن کی اجازت نہیں ملی، براہِ مہربانی Location آن کریں۔";
+        }
+      );
+    }
+
+    async function saveProfile() {
+      const role = document.getElementById("accountRole").value;
+      const name = document.getElementById("userName").value.trim();
+      const phone = document.getElementById("userPhone").value.trim();
+      const area = document.getElementById("userArea").value.trim();
+      const bizName = document.getElementById("bizName").value.trim();
+      const bizCategory = document.getElementById("bizCategory").value;
+
+      if (!name || !phone) {
+        alert("براہِ مہربانی اپنا نام اور فون نمبر درج کریں۔");
+        return;
+      }
+
+      const profile = {
+        role,
+        name,
+        phone,
+        area,
+        bizName: role === "business" ? (bizName || name) : "",
+        bizCategory: role === "business" ? bizCategory : "",
+        coords: currentCoords,
+        updatedAt: Date.now()
+      };
+
+      localStorage.setItem("asaanbazar_user", JSON.stringify(profile));
+      currentUser = profile;
+      await db.collection("users").doc(phone).set(profile, { merge: true });
+      applyUserUI();
+      alert("اکاؤنٹ کامیابی سے محفوظ ہو گیا ہے!");
+    }
+
+    function applyUserUI() {
+      if (!currentUser) {
+        document.getElementById("userBadge").textContent = "مہمان";
+        return;
+      }
+      document.getElementById("userBadge").textContent =
+        currentUser.role === "business"
+          ? `بزنس: ${currentUser.bizName || currentUser.name}`
+          : `کسٹمر: ${currentUser.name}`;
+
+      document.getElementById("businessSection").classList.toggle("hidden", currentUser.role !== "business");
+      if (currentUser.coords) {
+        document.getElementById("locationStatus").textContent =
+          `لوکیشن محفوظ ہے: ${currentUser.coords.lat.toFixed(5)}, ${currentUser.coords.lng.toFixed(5)}`;
+      }
+    }
+
+    async function addListing() {
+      if (!currentUser || currentUser.role !== "business") {
+        alert("پہلے بزنس اکاؤنٹ منتخب کر کے محفوظ کریں۔");
+        return;
+      }
+      const title = document.getElementById("itemTitle").value.trim();
+      const price = document.getElementById("itemPrice").value.trim();
+      if (!title) {
+        alert("چیز یا سروس کا نام لکھیں۔");
+        return;
+      }
+
+      await db.collection("listings").add({
+        title,
+        price: price || "رابطہ کریں",
+        category: currentUser.bizCategory,
+        bizName: currentUser.bizName || currentUser.name,
+        ownerName: currentUser.name,
+        phone: currentUser.phone,
+        area: currentUser.area || "",
+        coords: currentUser.coords || null,
+        createdAt: Date.now()
+      });
+
+      document.getElementById("itemTitle").value = "";
+      document.getElementById("itemPrice").value = "";
+    }
+
+    async function placeOrder(itemId) {
+      if (!currentUser) {
+        alert("آرڈر بھیجنے کے لیے پہلے اوپر اپنا اکاؤنٹ محفوظ کریں۔");
+        return;
+      }
+      const item = allListings.find((x) => x.id === itemId);
+      if (!item) return;
+
+      const note = prompt(`"${item.title}" کے لیے مقدار یا تفصیل لکھیں (مثلاً 2 کلو یا تفصیل):`) || "فوری ضرورت";
+      const mapsLink = currentUser.coords
+        ? `https://maps.google.com/?q=${currentUser.coords.lat},${currentUser.coords.lng}`
+        : "";
+
+      await db.collection("orders").add({
+        itemId: item.id,
+        itemTitle: item.title,
+        bizName: item.bizName,
+        sellerPhone: item.phone,
+        customerName: currentUser.name,
+        customerPhone: currentUser.phone,
+        customerArea: currentUser.area || "",
+        customerCoords: currentUser.coords || null,
+        mapsLink,
+        note,
+        status: "نیا آرڈر",
+        createdAt: Date.now()
+      });
+
+      alert("آپ کا آرڈر اور لوکیشن بزنس اکاؤنٹ تک بھیج دی گئی ہے!");
+    }
+
+    function renderListings() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const cat = document.getElementById("filterCategory").value;
+      const box = document.getElementById("marketListings");
+      const myBox = document.getElementById("myListings");
+
+      const filtered = allListings.filter((item) => {
+        const matchCat = cat === "ALL" || item.category === cat;
+        const matchText =
+          !q ||
+          (item.title || "").toLowerCase().includes(q) ||
+          (item.bizName || "").toLowerCase().includes(q) ||
+          (item.category || "").toLowerCase().includes(q) ||
+          (item.area || "").toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      box.innerHTML = filtered.length
+        ? filtered
+            .map(
+              (item) => `
+          <div class="border rounded-xl p-3.5 bg-slate-50 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base">${item.title}</h3>
+                <p class="text-xs text-emerald-700 font-semibold">${item.bizName} • ${item.area || ""}</p>
+                <p class="text-[11px] text-slate-500">${item.category}</p>
+              </div>
+              <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">${item.price}</span>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="placeOrder('${item.id}')" class="bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">آرڈر بھیجیں</button>
+              <a href="tel:${item.phone}" class="bg-sky-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">کال کریں</a>
+              <a href="https://wa.me/${item.phone.replace(/[^0-9]/g, '')}" target="_blank" class="bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">واٹس ایپ</a>
+            </div>
+          </div>`
+            )
+            .join("")
+        : `<p class="text-sm text-slate-500 col-span-2">ابھی کوئی آئٹم نہیں ملا۔ بزنس اکاؤنٹ سے پہلی چیز شامل کریں۔</p>`;
+
+      if (currentUser?.role === "business") {
+        const mine = allListings.filter((x) => x.phone === currentUser.phone);
+        myBox.innerHTML = mine
+          .map(
+            (m) => `<div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl text-sm">
+              <span><strong>${m.title}</strong> — ${m.price}</span>
+              <span class="text-xs text-slate-600">${m.category}</span>
+            </div>`
+          )
+          .join("");
+      }
+    }
+
+    db.collection("listings")
+      .orderBy("createdAt", "desc")
+      .onSnapshot((snap) => {
+        allListings = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderListings();
+      });
+
+    db.collection("orders")
+      .orderBy("createdAt", "desc")
+      .limit(20)
+      .onSnapshot((snap) => {
+        const ordersBox = document.getElementById("ordersList");
+        const orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        ordersBox.innerHTML = orders.length
+          ? orders
+              .map(
+                (o) => `
+            <div class="border rounded-xl p-3 bg-slate-50 text-sm space-y-1">
+              <div class="flex justify-between font-bold">
+                <span>${o.itemTitle} (${o.bizName})</span>
+                <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${o.status}</span>
+              </div>
+              <p class="text-xs text-slate-700">کسٹمر: ${o.customerName} (${o.customerPhone}) • ${o.customerArea || ""}</p>
+              <p class="text-xs text-slate-600">تفصیل: ${o.note}</p>
+              ${
+                o.mapsLink
+                  ? `<a href="${o.mapsLink}" target="_blank" class="inline-block text-xs font-bold text-sky-700 underline">کسٹمر کی GPS لوکیشن دیکھیں</a>`
+                  : `<span class="text-xs text-slate-400">GPS لوکیشن شامل نہیں</span>`
+              }
+            </div>`
+              )
+              .join("")
+          : `<p class="text-sm text-slate-500">ابھی کوئی آرڈر درج نہیں ہوا۔</p>`;
+      });
+
+    applyUserUI();
+  </script>
+</body>
+</html>
