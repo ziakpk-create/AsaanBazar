@@ -1,0 +1,18 @@
+{
+  "name": "AsaanBazar",
+  "short_name": "AsaanBazar",
+  "description": "Bannu local marketplace for shops, rides, technicians and property",
+  "start_url": "/AsaanBazar/",
+  "scope": "/AsaanBazar/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#047857",
+  "categories": [
+    "shopping",
+    "business",
+    "transportation",
+    "medical",
+    "utilities"
+  ]
+}
