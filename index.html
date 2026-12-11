@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AsaanBazar - مکمل ایپ</title>
+  <title>AsaanBazar - اسٹیکر ایپ</title>
   <style>
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
-      --accent: #f59e0b;
       --bg: #f3f4f6;
       --card: #ffffff;
       --text: #111827;
@@ -33,7 +32,7 @@
       font-family: "Noto Nastaliq Urdu", "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 82px;
+      padding-bottom: 84px;
       overflow-x: hidden;
     }
 
@@ -70,12 +69,10 @@
 
     .search-box {
       margin-top: 10px;
-      display: flex;
-      gap: 6px;
     }
 
     .search-box input {
-      flex: 1;
+      width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
       border: none;
@@ -100,10 +97,50 @@
     .section-title {
       font-size: 16px;
       font-weight: 700;
-      margin: 14px 0 8px;
+      margin: 12px 0 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .sticker-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .sticker-card:active {
+      transform: scale(0.97);
+    }
+
+    .sticker-card.selected {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+
+    .sticker-emoji {
+      font-size: 32px;
+      line-height: 1.2;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .sticker-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
     }
 
     .card {
@@ -115,43 +152,28 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     }
 
-    .cat-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .cat-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: right;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .cat-btn.active-cat {
-      border-color: var(--primary);
-      background: #f0fdfa;
-      color: var(--primary-dark);
-    }
-
-    .item-header {
+    .provider-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
     }
 
-    .item-title {
+    .provider-name {
       font-size: 15px;
       font-weight: 700;
       margin: 0 0 4px;
+    }
+
+    .rate-badge {
+      background: #ecfdf5;
+      color: var(--primary-dark);
+      border: 1px solid #a7f3d0;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .meta-row {
@@ -160,22 +182,16 @@
       margin: 3px 0;
     }
 
-    .price-tag {
-      font-weight: 700;
-      color: var(--primary-dark);
-      font-size: 14px;
-    }
-
     .stock-in {
       color: var(--success);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .stock-out {
       color: var(--danger);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .btn-row {
@@ -292,7 +308,7 @@
 
     .toast {
       position: fixed;
-      bottom: 76px;
+      bottom: 78px;
       left: 50%;
       transform: translateX(-50%);
       background: #111827;
@@ -313,28 +329,28 @@
       <span class="badge-pill" id="userStatusBadge" onclick="openScreen('account')">لاگ ان کریں</span>
     </div>
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="سامان، دکان یا سروس تلاش کریں..." oninput="renderListings()" />
+      <input type="text" id="searchInput" placeholder="مستری، رکشہ، مزدور، گاؤں/ضلع یا سروس تلاش کریں..." oninput="renderProviders()" />
     </div>
   </header>
 
   <div class="container">
 
-    <!-- 1. HOME / MARKETPLACE SCREEN -->
+    <!-- 1. HOME SCREEN WITH STICKERS -->
     <section id="screen-home" class="screen active">
       <div class="section-title">
-        <span>تمام کیٹیگریز اور روزمرہ خدمات</span>
-        <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="selectCategory('ALL')">سب دکھائیں</button>
+        <span>اسٹیکر منتخب کریں</span>
+        <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="selectSticker('ALL')">سب دکھائیں</button>
       </div>
-      <div class="cat-grid" id="categoryGrid"></div>
+      <div class="sticker-grid" id="stickerGrid"></div>
 
-      <div class="section-title">
-        <span>دکانیں، اشیاء اور خدمات</span>
-        <span id="resultCount" style="font-size:12px;color:var(--muted);"></span>
+      <div class="section-title" id="selectedHeadingWrap">
+        <span id="selectedStickerTitle">تمام سروسز اور بزنس اکاؤنٹس</span>
+        <span id="providerCount" style="font-size:12px;color:var(--muted);"></span>
       </div>
-      <div id="listingsContainer"></div>
+      <div id="providersContainer"></div>
     </section>
 
-    <!-- 2. COMMUNITY / BUSINESS & CUSTOMER POSTS SCREEN -->
+    <!-- 2. COMMUNITY POSTS SCREEN (KEPT CLEAN AS APPROVED) -->
     <section id="screen-posts" class="screen">
       <div class="card">
         <h3 style="margin:0 0 8px;">نئی پوسٹ لگائیں (بزنس یا کسٹمر)</h3>
@@ -362,7 +378,39 @@
       <div id="postsContainer"></div>
     </section>
 
-    <!-- 3. OTP + PASSWORD LOGIN & REGISTRATION SCREEN -->
+    <!-- 3. COMPLAINT SYSTEM SCREEN -->
+    <section id="screen-complaint" class="screen">
+      <div class="card">
+        <h3 style="margin:0 0 8px;">شکایت درج کریں (ایڈمن کو موصول ہوگی)</h3>
+        <p class="meta-row">غلط معلومات، غلط/جعلی آرڈر، یا خراب سروس کی شکایت یہاں درج کریں۔</p>
+
+        <div class="form-group">
+          <label>شکایت کی قسم</label>
+          <select id="complaintType">
+            <option value="غلط معلومات">غلط معلومات (Wrong Information)</option>
+            <option value="غلط آرڈر">غلط آرڈر / آرڈر کا مسئلہ (Wrong Order)</option>
+            <option value="ڈیلیوری یا سروس مسئلہ">ڈیلیوری یا سروس مسئلہ</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>متعلقہ دکان / شخص / آرڈر تفصیل</label>
+          <input type="text" id="complaintTarget" placeholder="مستری، رکشہ، مزدور یا دکان کا نام لکھیں" />
+        </div>
+
+        <div class="form-group">
+          <label>شکایت کی مکمل تفصیل</label>
+          <textarea id="complaintDesc" rows="3" placeholder="کیا غلطی ہوئی ہے تفصیل لکھیں..."></textarea>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;" onclick="submitComplaint()">ایڈمن کو شکایت بھیجیں</button>
+      </div>
+
+      <div class="section-title"><span>ایڈمن شکایت لاگ</span></div>
+      <div id="complaintsContainer"></div>
+    </section>
+
+    <!-- 4. OTP + PASSWORD LOGIN & REGISTRATION -->
     <section id="screen-account" class="screen">
       <div class="card" id="loginCard">
         <h3 style="margin:0 0 10px;">موبائل نمبر + OTP + پاسورڈ لاگ ان</h3>
@@ -371,7 +419,7 @@
           <label>اکاؤنٹ کی قسم</label>
           <select id="regType">
             <option value="Customer">Customer Registration (کسٹمر اکاؤنٹ)</option>
-            <option value="Seller">Seller Registration (دکان / بزنس اکاؤنٹ)</option>
+            <option value="Seller / Business">Seller / Business Registration (بزنس / سروس اکاؤنٹ)</option>
           </select>
         </div>
 
@@ -386,7 +434,7 @@
 
         <div class="form-group">
           <label>OTP کوڈ درج کریں</label>
-          <input type="text" id="otpInput" maxlength="6" placeholder="4 یا 6 ہندسوں کا OTP" />
+          <input type="text" id="otpInput" maxlength="6" placeholder="OTP کوڈ لکھیں" />
         </div>
 
         <div class="form-group">
@@ -406,43 +454,11 @@
       </div>
     </section>
 
-    <!-- 4. COMPLAINT SYSTEM SCREEN -->
-    <section id="screen-complaint" class="screen">
-      <div class="card">
-        <h3 style="margin:0 0 8px;">شکایت درج کریں (ایڈمن کو موصول ہوگی)</h3>
-        <p class="meta-row">غلط معلومات، غلط/جعلی آرڈر، یا خراب سروس کی شکایت یہاں درج کریں۔</p>
-
-        <div class="form-group">
-          <label>شکایت کی قسم</label>
-          <select id="complaintType">
-            <option value="غلط معلومات">غلط معلومات (Wrong Information)</option>
-            <option value="غلط آرڈر">غلط آرڈر / آرڈر کا مسئلہ (Wrong Order)</option>
-            <option value="ڈیلیوری یا سروس مسئلہ">ڈیلیوری یا سروس مسئلہ</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>متعلقہ دکان / نمبر / آرڈر تفصیل</label>
-          <input type="text" id="complaintTarget" placeholder="دکان کا نام یا آرڈر/نمبر لکھیں" />
-        </div>
-
-        <div class="form-group">
-          <label>شکایت کی مکمل تفصیل</label>
-          <textarea id="complaintDesc" rows="3" placeholder="کیا غلطی ہوئی ہے تفصیل لکھیں..."></textarea>
-        </div>
-
-        <button class="btn btn-primary" style="width:100%;" onclick="submitComplaint()">ایڈمن کو شکایت بھیجیں</button>
-      </div>
-
-      <div class="section-title"><span>ایڈمن شکایت لاگ (موصول شدہ شکایات)</span></div>
-      <div id="complaintsContainer"></div>
-    </section>
-
-    <!-- 5. MORE / FULL DIRECTORY SCREEN -->
+    <!-- 5. FULL STICKER DIRECTORY -->
     <section id="screen-more" class="screen">
       <div class="card">
-        <h3 style="margin:0 0 8px;">مکمل فیچرز اور سروسز فہرست</h3>
-        <div id="allCategoriesList" class="meta-row"></div>
+        <h3 style="margin:0 0 8px;">تمام اسٹیکرز اور فیچرز</h3>
+        <div id="allStickersSummary" class="meta-row"></div>
       </div>
     </section>
 
@@ -450,7 +466,7 @@
 
   <nav class="bottom-nav">
     <button class="nav-item active" data-target="home" onclick="openScreen('home')">
-      <span>🏠</span><span>ہوم</span>
+      <span>🧩</span><span>اسٹیکرز</span>
     </button>
     <button class="nav-item" data-target="posts" onclick="openScreen('posts')">
       <span>📢</span><span>پوسٹس</span>
@@ -469,196 +485,250 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const CATEGORIES = [
-      "CCTV کیمرے",
-      "سکیورٹی الارم",
-      "فائر ایکسٹنگوئشر",
-      "سیفٹی ہیلمٹ",
-      "حفاظتی دستانے",
-      "سکیورٹی گارڈ سروس",
-      "30. دیگر ضروریات (Other Services)",
-      "لانڈری",
-      "کپڑوں کی استری",
-      "درزی",
-      "پانی کی بوتلیں",
-      "گیس سلنڈر کی فراہمی",
-      "تالے اور چابیاں",
-      "گھر کی دیکھ بھال",
-      "دیگر مقامی خدمات"
+    const STICKERS = [
+      { key: "مستری", label: "مستری", emoji: "🧱" },
+      { key: "رکشہ", label: "رکشہ", emoji: "🛺" },
+      { key: "مزدور", label: "مزدور", emoji: "👷" },
+      { key: "CCTV کیمرے", label: "CCTV کیمرے", emoji: "📷" },
+      { key: "سکیورٹی الارم", label: "سکیورٹی الارم", emoji: "🚨" },
+      { key: "فائر ایکسٹنگوئشر", label: "فائر ایکسٹنگوئشر", emoji: "🧯" },
+      { key: "سیفٹی ہیلمٹ", label: "سیفٹی ہیلمٹ", emoji: "🪖" },
+      { key: "حفاظتی دستانے", label: "حفاظتی دستانے", emoji: "🧤" },
+      { key: "سکیورٹی گارڈ سروس", label: "سکیورٹی گارڈ", emoji: "💂" },
+      { key: "لانڈری", label: "لانڈری", emoji: "🧺" },
+      { key: "کپڑوں کی استری", label: "کپڑوں کی استری", emoji: "👔" },
+      { key: "درزی", label: "درزی", emoji: "🧵" },
+      { key: "پانی کی بوتلیں", label: "پانی کی بوتلیں", emoji: "💧" },
+      { key: "گیس سلنڈر کی فراہمی", label: "گیس سلنڈر", emoji: "🔥" },
+      { key: "تالے اور چابیاں", label: "تالے اور چابیاں", emoji: "🔑" },
+      { key: "گھر کی دیکھ بھال", label: "گھر کی دیکھ بھال", emoji: "🛠️" },
+      { key: "دیگر ضروریات", label: "30. دیگر ضروریات", emoji: "📦" }
     ];
 
-    const LISTINGS = [
+    const PROVIDERS = [
       {
         id: 1,
-        title: "HD CCTV کیمرے سیٹ (Nearby Shop)",
-        category: "CCTV کیمرے",
-        shop: "بچوں/مارکیٹ سکیورٹی پوائنٹ",
-        location: "قریبی دکان - مین بازار",
-        price: "Rs. 24,500",
-        stock: true,
-        delivery: "Home Delivery دستیاب",
-        rating: "4.8 ★ (24 ریویوز)",
-        phone: "03000000000"
+        sticker: "مستری",
+        name: "حاجی گل زمان — سینئر مستری",
+        area: "گاؤں: شمشی خیل • ضلع: بنوں",
+        rate: "روزانہ دہاڑی: Rs. 2,200",
+        location: "شمشی خیل مین روڈ (قریبی لوکیشن)",
+        extra: "چنائی، پلستر اور مرمت کا کام • Stock/Availability: دستیاب",
+        phone: "03000000000",
+        rating: "4.9 ★ (18 ریویوز)"
       },
       {
         id: 2,
-        title: "سمارٹ سکیورٹی الارم سسٹم",
-        category: "سکیورٹی الارم",
-        shop: "سیف ہوم سسٹمز",
-        location: "قریبی دکان - سٹی روڈ",
-        price: "Rs. 6,800",
-        stock: true,
-        delivery: "Home Delivery دستیاب",
-        rating: "4.6 ★ (15 ریویوز)",
-        phone: "03000000000"
+        sticker: "مستری",
+        name: "طارق خان — کنسٹرکشن مستری",
+        area: "گاؤں: میراخیل • ضلع: بنوں",
+        rate: "روزانہ دہاڑی: Rs. 2,000",
+        location: "میراخیل بازار کے قریب",
+        extra: "گھروں کی تعمیر و ٹائلز کام • Home/Site Visit دستیاب",
+        phone: "03000000000",
+        rating: "4.7 ★ (12 ریویوز)"
       },
       {
         id: 3,
-        title: "فائر ایکسٹنگوئشر (6kg)",
-        category: "فائر ایکسٹنگوئشر",
-        shop: "سیفٹی گیئر سینٹر",
-        location: "قریبی دکان - کمرشل ایریا",
-        price: "Rs. 5,200",
-        stock: true,
-        delivery: "Home Delivery دستیاب",
-        rating: "4.9 ★ (19 ریویوز)",
-        phone: "03000000000"
+        sticker: "رکشہ",
+        name: "بلال رکشہ سروس",
+        area: "علاقہ: سٹی چوک • ضلع: بنوں",
+        rate: "کرایہ: لوکل / طے شدہ ریٹ",
+        location: "سٹی چوک اسٹینڈ (لوکیشن دستیاب)",
+        extra: "سواری اور ہلکا سامان • تیز سروس",
+        phone: "03000000000",
+        rating: "4.8 ★ (25 ریویوز)"
       },
       {
         id: 4,
-        title: "انڈسٹریل سیفٹی ہیلمٹ",
-        category: "سیفٹی ہیلمٹ",
-        shop: "سیفٹی گیئر سینٹر",
-        location: "قریبی دکان - کمرشل ایریا",
-        price: "Rs. 1,150",
-        stock: true,
-        delivery: "Home Delivery دستیاب",
-        rating: "4.5 ★ (11 ریویوز)",
-        phone: "03000000000"
+        sticker: "رکشہ",
+        name: "عمران رکشہ پوائنٹ",
+        area: "علاقہ: شمشی خیل روڈ • ضلع: بنوں",
+        rate: "کرایہ: منصفانہ ریٹ",
+        location: "شمشی خیل اسٹاپ کے قریب",
+        extra: "صبح سے رات تک دستیاب",
+        phone: "03000000000",
+        rating: "4.6 ★ (14 ریویوز)"
       },
       {
         id: 5,
-        title: "حفاظتی دستانے (پیک آف 6)",
-        category: "حفاظتی دستانے",
-        shop: "ورک سیفٹی ہب",
-        location: "قریبی دکان - مین چوک",
-        price: "Rs. 950",
-        stock: true,
-        delivery: "Home Delivery دستیاب",
-        rating: "4.7 ★ (9 ریویوز)",
-        phone: "03000000000"
+        sticker: "مزدور",
+        name: "ساجد مزدور (ہیلپر / لوڈنگ)",
+        area: "گاؤں: ککی • ضلع: بنوں",
+        rate: "روزانہ دہاڑی: Rs. 1,300",
+        location: "ککی / بنوں شہر کے قریب",
+        extra: "سامان لوڈنگ، صفائی اور تعمیری مدد",
+        phone: "03000000000",
+        rating: "4.8 ★ (16 ریویوز)"
       },
       {
         id: 6,
-        title: "تربیت یافتہ سکیورٹی گارڈ سروس",
-        category: "سکیورٹی گارڈ سروس",
-        shop: "الگارڈ سکیورٹی سروسز",
-        location: "قریبی سروس - پورے شہر میں",
-        price: "ماہانہ پیکج پر",
-        stock: true,
-        delivery: "سائٹ وزٹ دستیاب",
-        rating: "4.9 ★ (31 ریویوز)",
-        phone: "03000000000"
+        sticker: "مزدور",
+        name: "فہد مزدور",
+        area: "گاؤں: شمشی خیل • ضلع: بنوں",
+        rate: "روزانہ دہاڑی: Rs. 1,400",
+        location: "شمشی خیل کے قریب",
+        extra: "فوری دستیاب • محنتی ورکر",
+        phone: "03000000000",
+        rating: "4.7 ★ (11 ریویوز)"
       },
       {
         id: 7,
-        title: "لانڈری سروس (دھلائی و صفائی)",
-        category: "لانڈری",
-        shop: "کلین ویو لانڈری",
-        location: "قریبی دکان - محلہ سروس",
-        price: "Rs. 180 / کلو",
-        stock: true,
-        delivery: "پک اینڈ ڈراپ دستیاب",
-        rating: "4.7 ★ (22 ریویوز)",
-        phone: "03000000000"
+        sticker: "CCTV کیمرے",
+        name: "بنوں سکیورٹی کیمرہ شاپ",
+        area: "مین بازار • ضلع: بنوں",
+        rate: "قیمت: Rs. 24,500 سے شروع",
+        location: "مین بازار دکان نمبر 4",
+        extra: "Stock Available • Home Delivery اور انسٹالیشن",
+        phone: "03000000000",
+        rating: "4.9 ★ (21 ریویوز)"
       },
       {
         id: 8,
-        title: "کپڑوں کی استری سروس",
-        category: "کپڑوں کی استری",
-        shop: "پریس ماسٹر",
-        location: "قریبی دکان - ہاؤسنگ ایریا",
-        price: "Rs. 40 / جوڑا",
-        stock: true,
-        delivery: "Home Delivery دستیاب",
-        rating: "4.6 ★ (14 ریویوز)",
-        phone: "03000000000"
+        sticker: "سکیورٹی الارم",
+        name: "سیف ہوم الارم سینٹر",
+        area: "سٹی روڈ • ضلع: بنوں",
+        rate: "قیمت: Rs. 6,800",
+        location: "سٹی روڈ قریبی دکان",
+        extra: "Stock Available • Home Delivery دستیاب",
+        phone: "03000000000",
+        rating: "4.6 ★ (10 ریویوز)"
       },
       {
         id: 9,
-        title: "ماہر درزی (سلائی و فٹنگ)",
-        category: "درزی",
-        shop: "شاہکار ٹیلرز",
-        location: "قریبی دکان - بازار",
-        price: "Rs. 1,400 سے شروع",
-        stock: true,
-        delivery: "آرڈر پر دستیاب",
-        rating: "4.8 ★ (27 ریویوز)",
-        phone: "03000000000"
+        sticker: "فائر ایکسٹنگوئشر",
+        name: "سیفٹی فائر پوائنٹ",
+        area: "کمرشل ایریا • ضلع: بنوں",
+        rate: "قیمت: Rs. 5,200",
+        location: "کمرشل ایریا قریبی دکان",
+        extra: "Stock Available • Home Delivery دستیاب",
+        phone: "03000000000",
+        rating: "4.8 ★ (13 ریویوز)"
       },
       {
         id: 10,
-        title: "پانی کی بوتلیں اور کولر کین",
-        category: "پانی کی بوتلیں",
-        shop: "پیور واٹر سپلائی",
-        location: "قریبی ڈپو",
-        price: "Rs. 120 / کین",
-        stock: true,
-        delivery: "فوری Home Delivery",
-        rating: "4.9 ★ (40 ریویوز)",
-        phone: "03000000000"
+        sticker: "سیفٹی ہیلمٹ",
+        name: "ورک سیفٹی ہیلمٹ شاپ",
+        area: "مین چوک • ضلع: بنوں",
+        rate: "قیمت: Rs. 1,150",
+        location: "مین چوک قریبی دکان",
+        extra: "Stock Available • Home Delivery دستیاب",
+        phone: "03000000000",
+        rating: "4.6 ★ (9 ریویوز)"
       },
       {
         id: 11,
-        title: "گیس سلنڈر کی فراہمی",
-        category: "گیس سلنڈر کی فراہمی",
-        shop: "ایل پی جی سپلائی پوائنٹ",
-        location: "قریبی ایجنسی",
-        price: "مارکیٹ ریٹ کے مطابق",
-        stock: true,
-        delivery: "Home Delivery دستیاب",
-        rating: "4.7 ★ (18 ریویوز)",
-        phone: "03000000000"
+        sticker: "حفاظتی دستانے",
+        name: "پروٹیکٹ گلوز ہب",
+        area: "مین چوک • ضلع: بنوں",
+        rate: "قیمت: Rs. 950",
+        location: "مین چوک قریبی دکان",
+        extra: "Stock Available • Home Delivery دستیاب",
+        phone: "03000000000",
+        rating: "4.7 ★ (8 ریویوز)"
       },
       {
         id: 12,
-        title: "تالے اور چابیاں (ڈپلیکیٹ و مرمت)",
-        category: "تالے اور چابیاں",
-        shop: "کی ماسٹر شاپ",
-        location: "قریبی دکان",
-        price: "Rs. 300 سے شروع",
-        stock: true,
-        delivery: "موقع پر سروس دستیاب",
-        rating: "4.8 ★ (16 ریویوز)",
-        phone: "03000000000"
+        sticker: "سکیورٹی گارڈ سروس",
+        name: "الگارڈ سکیورٹی سروسز",
+        area: "پورے ضلع بنوں میں",
+        rate: "ماہانہ / شفٹ ریٹ",
+        location: "بنوں سٹی آفس",
+        extra: "تربیت یافتہ گارڈز دستیاب",
+        phone: "03000000000",
+        rating: "4.9 ★ (19 ریویوز)"
       },
       {
         id: 13,
-        title: "گھر کی دیکھ بھال (پلمبنگ، الیکٹریکل، مرمت)",
-        category: "گھر کی دیکھ بھال",
-        shop: "ہوم کیئر ٹیکنیشنز",
-        location: "قریبی سروس ٹیم",
-        price: "Rs. 500 وزٹ سے شروع",
-        stock: true,
-        delivery: "گھر پر سروس دستیاب",
-        rating: "4.8 ★ (29 ریویوز)",
-        phone: "03000000000"
+        sticker: "لانڈری",
+        name: "کلین ویو لانڈری",
+        area: "شمشی خیل / سٹی • ضلع: بنوں",
+        rate: "ریٹ: Rs. 180 / کلو",
+        location: "قریبی دکان",
+        extra: "پک اینڈ ڈراپ دستیاب",
+        phone: "03000000000",
+        rating: "4.7 ★ (15 ریویوز)"
       },
       {
         id: 14,
-        title: "30. دیگر ضروریات (Other Services) و دیگر مقامی خدمات",
-        category: "30. دیگر ضروریات (Other Services)",
-        shop: "آسان بازار لوکل ہیلپ",
-        location: "مقامی خدمات",
-        price: "حسب ضرورت",
-        stock: true,
-        delivery: "دستیاب",
-        rating: "4.7 ★ (12 ریویوز)",
-        phone: "03000000000"
+        sticker: "کپڑوں کی استری",
+        name: "پریس ماسٹر",
+        area: "ہاؤسنگ ایریا • ضلع: بنوں",
+        rate: "ریٹ: Rs. 40 / جوڑا",
+        location: "قریبی دکان",
+        extra: "Home Delivery دستیاب",
+        phone: "03000000000",
+        rating: "4.6 ★ (11 ریویوز)"
+      },
+      {
+        id: 15,
+        sticker: "درزی",
+        name: "شاہکار ٹیلرز",
+        area: "بازار • ضلع: بنوں",
+        rate: "سلائی: Rs. 1,400 سے شروع",
+        location: "بازار قریبی دکان",
+        extra: "وقت پر آرڈر تیار",
+        phone: "03000000000",
+        rating: "4.8 ★ (22 ریویوز)"
+      },
+      {
+        id: 16,
+        sticker: "پانی کی بوتلیں",
+        name: "پیور واٹر ڈپو",
+        area: "قریبی محلہ • ضلع: بنوں",
+        rate: "قیمت: Rs. 120 / کین",
+        location: "قریبی ڈپو",
+        extra: "فوری Home Delivery دستیاب",
+        phone: "03000000000",
+        rating: "4.9 ★ (30 ریویوز)"
+      },
+      {
+        id: 17,
+        sticker: "گیس سلنڈر کی فراہمی",
+        name: "ایل پی جی گیس پوائنٹ",
+        area: "قریبی ایجنسی • ضلع: بنوں",
+        rate: "مارکیٹ ریٹ کے مطابق",
+        location: "قریبی ایجنسی",
+        extra: "Home Delivery دستیاب",
+        phone: "03000000000",
+        rating: "4.7 ★ (17 ریویوز)"
+      },
+      {
+        id: 18,
+        sticker: "تالے اور چابیاں",
+        name: "کی ماسٹر شاپ",
+        area: "بازار • ضلع: بنوں",
+        rate: "ریٹ: Rs. 300 سے شروع",
+        location: "بازار قریبی دکان",
+        extra: "چابی سازی اور تالا مرمت",
+        phone: "03000000000",
+        rating: "4.8 ★ (14 ریویوز)"
+      },
+      {
+        id: 19,
+        sticker: "گھر کی دیکھ بھال",
+        name: "ہوم کیئر ٹیکنیشنز",
+        area: "پورے بنوں میں",
+        rate: "وزٹ: Rs. 500 سے شروع",
+        location: "مقامی سروس ٹیم",
+        extra: "پلمبنگ، الیکٹریکل اور مرمت",
+        phone: "03000000000",
+        rating: "4.8 ★ (20 ریویوز)"
+      },
+      {
+        id: 20,
+        sticker: "دیگر ضروریات",
+        name: "30. دیگر ضروریات (Other Services)",
+        area: "مقامی علاقہ • ضلع: بنوں",
+        rate: "حسب ضرورت",
+        location: "قریبی سروس پوائنٹ",
+        extra: "دیگر مقامی ضروریات اور خدمات",
+        phone: "03000000000",
+        rating: "4.7 ★ (12 ریویوز)"
       }
     ];
 
-    let selectedCategory = "ALL";
+    let activeSticker = "ALL";
     let generatedOtp = "";
 
     function showToast(msg) {
@@ -676,71 +746,77 @@
       });
     }
 
-    function renderCategories() {
-      const grid = document.getElementById("categoryGrid");
-      const allList = document.getElementById("allCategoriesList");
+    function renderStickers() {
+      const grid = document.getElementById("stickerGrid");
+      const summary = document.getElementById("allStickersSummary");
       grid.innerHTML = "";
-      allList.innerHTML = CATEGORIES.map((c, idx) => `<div>${idx + 1}. ${c}</div>`).join("");
+      summary.innerHTML = STICKERS.map((s, idx) => `<div>${idx + 1}. ${s.emoji} ${s.label}</div>`).join("");
 
-      CATEGORIES.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.className = "cat-btn" + (selectedCategory === cat ? " active-cat" : "");
-        btn.innerHTML = `<span>${cat}</span><span>›</span>`;
-        btn.onclick = () => selectCategory(cat);
-        grid.appendChild(btn);
+      STICKERS.forEach(st => {
+        const card = document.createElement("div");
+        card.className = "sticker-card" + (activeSticker === st.key ? " selected" : "");
+        card.innerHTML = `<span class="sticker-emoji">${st.emoji}</span><span class="sticker-label">${st.label}</span>`;
+        card.onclick = () => selectSticker(st.key);
+        grid.appendChild(card);
       });
     }
 
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      renderCategories();
-      renderListings();
+    function selectSticker(key) {
+      activeSticker = key;
+      renderStickers();
+      renderProviders();
+      document.getElementById("selectedHeadingWrap").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function renderListings() {
+    function renderProviders() {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const filtered = LISTINGS.filter(item => {
-        const matchCat = selectedCategory === "ALL" || item.category === selectedCategory;
-        const matchSearch = !q ||
-          item.title.toLowerCase().includes(q) ||
-          item.category.toLowerCase().includes(q) ||
-          item.shop.toLowerCase().includes(q) ||
-          item.location.toLowerCase().includes(q);
-        return matchCat && matchSearch;
+      const filtered = PROVIDERS.filter(p => {
+        const matchSticker = activeSticker === "ALL" || p.sticker === activeSticker;
+        const matchQuery = !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.sticker.toLowerCase().includes(q) ||
+          p.area.toLowerCase().includes(q) ||
+          p.location.toLowerCase().includes(q) ||
+          p.rate.toLowerCase().includes(q);
+        return matchSticker && matchQuery;
       });
 
-      document.getElementById("resultCount").textContent = `${filtered.length} نتائج`;
-      const container = document.getElementById("listingsContainer");
+      const foundStickerObj = STICKERS.find(s => s.key === activeSticker);
+      document.getElementById("selectedStickerTitle").textContent =
+        activeSticker === "ALL"
+          ? "تمام سروسز اور بزنس اکاؤنٹس"
+          : `${foundStickerObj ? foundStickerObj.emoji + " " : ""}${activeSticker} — دستیاب اکاؤنٹس`;
+
+      document.getElementById("providerCount").textContent = `${filtered.length} اکاؤنٹس`;
+      const container = document.getElementById("providersContainer");
+
       if (!filtered.length) {
-        container.innerHTML = `<div class="card"><div class="meta-row">اس سرچ یا کیٹیگری میں کوئی آئٹم نہیں ملا۔</div></div>`;
+        container.innerHTML = `<div class="card"><div class="meta-row">اس اسٹیکر یا سرچ کے لیے ابھی کوئی اکاؤنٹ درج نہیں ہے۔</div></div>`;
         return;
       }
 
-      container.innerHTML = filtered.map(item => `
+      container.innerHTML = filtered.map(p => `
         <div class="card">
-          <div class="item-header">
+          <div class="provider-top">
             <div>
-              <h4 class="item-title">${item.title}</h4>
-              <div class="meta-row">کیٹیگری: ${item.category}</div>
-              <div class="meta-row">دکان: ${item.shop} | ${item.location}</div>
+              <h4 class="provider-name">${p.name}</h4>
+              <div class="meta-row">${p.area}</div>
+              <div class="meta-row">لوکیشن: ${p.location}</div>
             </div>
-            <div style="text-align:left;">
-              <div class="price-tag">${item.price}</div>
-              <div class="${item.stock ? "stock-in" : "stock-out"}">${item.stock ? "Stock Available" : "Out of Stock"}</div>
-            </div>
+            <span class="rate-badge">${p.rate}</span>
           </div>
-          <div class="meta-row">${item.delivery} • ${item.rating}</div>
+          <div class="meta-row">${p.extra} • ${p.rating}</div>
           <div class="btn-row">
-            <a class="btn btn-primary" href="https://wa.me/92${item.phone.slice(1)}?text=${encodeURIComponent("السلام علیکم، مجھے " + item.title + " کے بارے میں معلومات چاہیے۔")}" target="_blank">WhatsApp</a>
-            <a class="btn btn-outline" href="tel:${item.phone}">Call</a>
-            <button class="btn btn-warn" onclick="quickReport('${item.title}')">شکایت کریں</button>
+            <a class="btn btn-primary" href="https://wa.me/92${p.phone.slice(1)}?text=${encodeURIComponent("السلام علیکم، مجھے " + p.name + " (" + p.sticker + ") سے رابطہ کرنا ہے۔")}" target="_blank">WhatsApp</a>
+            <a class="btn btn-outline" href="tel:${p.phone}">Call</a>
+            <button class="btn btn-warn" onclick="reportProvider('${p.name}')">شکایت کریں</button>
           </div>
         </div>
       `).join("");
     }
 
-    function quickReport(itemName) {
-      document.getElementById("complaintTarget").value = itemName;
+    function reportProvider(name) {
+      document.getElementById("complaintTarget").value = name;
       openScreen("complaint");
       showToast("شکایت فارم کھل گیا ہے");
     }
@@ -894,8 +970,8 @@
       `).join("");
     }
 
-    renderCategories();
-    renderListings();
+    renderStickers();
+    renderProviders();
     syncUserUI();
     renderPosts();
     renderComplaints();
