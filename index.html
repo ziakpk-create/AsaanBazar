@@ -48,6 +48,84 @@
       line-height: 1.75;
     }
 
+    /* Full-Screen Gate for Phone + OTP on First Open */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .gate-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .gate-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      color: var(--text-main);
+    }
+
+    .gate-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin: 0 0 14px;
+    }
+
+    .role-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .role-choice-btn {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .role-choice-btn.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .role-choice-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .role-choice-desc {
+      font-size: 11px;
+      color: var(--text-sub);
+      display: block;
+    }
+
     /* Top Native App Bar */
     .topbar {
       position: sticky;
@@ -82,7 +160,6 @@
       justify-content: center;
       font-weight: 800;
       font-size: 16px;
-      letter-spacing: -0.5px;
     }
 
     .brand-name {
@@ -95,9 +172,6 @@
     .brand-loc {
       font-size: 11px;
       color: var(--text-sub);
-      display: flex;
-      align-items: center;
-      gap: 3px;
     }
 
     .top-actions {
@@ -173,7 +247,6 @@
       font-size: 13px;
       color: var(--text-main);
       outline: none;
-      transition: background 0.15s, border-color 0.15s;
     }
 
     html[dir="rtl"] .search-bar input {
@@ -199,7 +272,6 @@
       display: block;
     }
 
-    /* Clean Marketplace Promo Banner */
     .hero-card {
       background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%);
       color: #fff;
@@ -221,7 +293,6 @@
       padding: 2px 8px;
       border-radius: 999px;
       margin-bottom: 5px;
-      letter-spacing: 0.3px;
     }
 
     .hero-title {
@@ -249,7 +320,6 @@
       flex-shrink: 0;
     }
 
-    /* Horizontal Quick Strip */
     .section-head {
       display: flex;
       align-items: center;
@@ -261,7 +331,6 @@
       font-size: 14px;
       font-weight: 800;
       margin: 0;
-      color: var(--text-main);
     }
 
     .link-btn {
@@ -302,7 +371,6 @@
       box-shadow: var(--shadow-sm);
     }
 
-    /* Native App Launcher Grid (4 columns, clean vector icons) */
     .app-icon-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -328,11 +396,6 @@
       cursor: pointer;
       padding: 4px 2px;
       border-radius: 12px;
-      transition: transform 0.1s ease;
-    }
-
-    .app-tile:active {
-      transform: scale(0.94);
     }
 
     .tile-icon-box {
@@ -367,7 +430,6 @@
       overflow: hidden;
     }
 
-    /* Subcategory Drawer / Section */
     .sub-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -393,9 +455,6 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
     }
 
     .sub-chip.active {
@@ -404,7 +463,6 @@
       color: #fff;
     }
 
-    /* Provider / Product Cards */
     .listing-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -425,7 +483,6 @@
       font-size: 14px;
       font-weight: 700;
       margin: 0 0 3px;
-      color: var(--text-main);
     }
 
     .listing-meta {
@@ -494,7 +551,6 @@
       font-size: 13px;
     }
 
-    /* Forms */
     .panel-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -560,7 +616,6 @@
       color: #075985;
     }
 
-    /* Bottom Navigation Bar */
     .bottom-bar {
       position: fixed;
       bottom: 0;
@@ -609,12 +664,124 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      z-index: 70;
+      z-index: 95;
       display: none;
     }
   </style>
 </head>
 <body>
+
+  <!-- OPENING GATE: 1. PHONE + OTP -> 2. ROLE CHOICE -> 3. MANDATORY CNIC FORM -->
+  <div class="gate-overlay" id="onboardingGate">
+    <div class="gate-card">
+      <div class="gate-brand">
+        <div class="brand-wrap">
+          <div class="brand-logo">AB</div>
+          <div>
+            <div class="brand-name">AsaanBazar</div>
+            <div class="brand-loc" id="gateSubBrand">Bannu Secure Account Setup</div>
+          </div>
+        </div>
+        <div class="lang-switch">
+          <button type="button" class="lang-btn active" id="gateBtnEn" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" id="gateBtnUr" onclick="setLanguage('ur')">اردو</button>
+        </div>
+      </div>
+
+      <!-- STEP A: PHONE + SEND OTP + VERIFY OTP -->
+      <div id="gateOtpStep">
+        <h2 class="gate-title" id="gateOtpTitle">Sign In with Mobile & OTP</h2>
+        <p class="gate-sub" id="gateOtpDesc">Enter your mobile number, tap Send OTP, and paste the code to open your account.</p>
+
+        <div class="field">
+          <label id="gateLblPhone">Mobile Number</label>
+          <div style="display:flex;gap:6px;">
+            <input type="tel" id="gatePhone" placeholder="03XXXXXXXXX" />
+            <button type="button" class="btn btn-call" style="flex:0 0 auto;" id="gateBtnSendOtp" onclick="gateSendOtp()">Send OTP</button>
+          </div>
+          <div id="gateOtpMsg" style="font-size:11px;color:var(--brand);margin-top:4px;"></div>
+        </div>
+
+        <div class="field">
+          <label id="gateLblOtp">Paste OTP Code</label>
+          <input type="text" id="gateOtpInput" maxlength="6" placeholder="Paste OTP code here" />
+        </div>
+
+        <button type="button" class="btn btn-primary" id="gateBtnVerify" onclick="gateVerifyOtp()">Verify OTP & Continue</button>
+      </div>
+
+      <!-- STEP B & C: CHOOSE BUSINESS OR CUSTOMER + MANDATORY CNIC PROFILE FORM -->
+      <div id="gateProfileStep" style="display:none;">
+        <h2 class="gate-title" id="gateRoleTitle">Select Account Type</h2>
+        <p class="gate-sub" id="gateRoleDesc">CNIC number is mandatory for both Business and Customer accounts for security.</p>
+
+        <div class="role-choice-grid">
+          <button type="button" class="role-choice-btn active" id="choiceBusiness" onclick="selectGateRole('business')">
+            <span class="role-choice-title" id="roleBizTitle">Business Account</span>
+            <span class="role-choice-desc" id="roleBizDesc">Shop, Worker, Rate & Address</span>
+          </button>
+          <button type="button" class="role-choice-btn" id="choiceCustomer" onclick="selectGateRole('customer')">
+            <span class="role-choice-title" id="roleCustTitle">Customer Account</span>
+            <span class="role-choice-desc" id="roleCustDesc">Full Name, CNIC & Address</span>
+          </button>
+        </div>
+
+        <!-- BUSINESS FORM (WITH MANDATORY CNIC) -->
+        <div id="businessFormBox" style="margin-top:12px;">
+          <div class="field">
+            <label id="bizLblOwner">Full Name / Owner Name *</label>
+            <input type="text" id="bizOwnerName" placeholder="Enter your full name" />
+          </div>
+          <div class="field">
+            <label id="bizLblCnic">CNIC Number (Mandatory) *</label>
+            <input type="text" id="bizCnic" placeholder="12345-1234567-1" />
+          </div>
+          <div class="field">
+            <label id="bizLblShop">Shop / Business / Service Name *</label>
+            <input type="text" id="bizShopName" placeholder="e.g. Al-Noor Store / Gul Zaman Mason" />
+          </div>
+          <div class="field">
+            <label id="bizLblCat">Service / Category *</label>
+            <select id="bizCategorySelect"></select>
+          </div>
+          <div class="field">
+            <label id="bizLblRate">Price or Daily Wage *</label>
+            <input type="text" id="bizRate" placeholder="e.g. Rs. 2,000 / day or Rs. 500" />
+          </div>
+          <div class="field">
+            <label id="bizLblLoc">Location (Area / Village / District) *</label>
+            <input type="text" id="bizLocation" placeholder="e.g. Shamshi Khel, Bannu" />
+          </div>
+          <div class="field">
+            <label id="bizLblAddr">Complete Address *</label>
+            <textarea id="bizAddress" rows="2" placeholder="Street, landmark, full address..."></textarea>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSaveBusiness" onclick="saveBusinessOnboarding()">Save Business & Open App</button>
+        </div>
+
+        <!-- CUSTOMER FORM (WITH MANDATORY CNIC) -->
+        <div id="customerFormBox" style="display:none;margin-top:12px;">
+          <div class="field">
+            <label id="custLblName">Full Name *</label>
+            <input type="text" id="custFullName" placeholder="Enter your full name" />
+          </div>
+          <div class="field">
+            <label id="custLblCnic">CNIC Number (Mandatory) *</label>
+            <input type="text" id="custCnic" placeholder="12345-1234567-1" />
+          </div>
+          <div class="field">
+            <label id="custLblLoc">Area / Location *</label>
+            <input type="text" id="custLocation" placeholder="e.g. Shamshi Khel, Bannu" />
+          </div>
+          <div class="field">
+            <label id="custLblAddr">Complete Address *</label>
+            <textarea id="custAddress" rows="2" placeholder="House, street, full address..."></textarea>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSaveCustomer" onclick="saveCustomerOnboarding()">Save Customer & Open App</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- TOP APP BAR -->
   <header class="topbar">
@@ -632,7 +799,7 @@
           <button type="button" class="lang-btn active" id="btnEn" onclick="setLanguage('en')">EN</button>
           <button type="button" class="lang-btn" id="btnUr" onclick="setLanguage('ur')">اردو</button>
         </div>
-        <button type="button" class="account-chip" id="accountChip" onclick="switchTab('account')">Login</button>
+        <button type="button" class="account-chip" id="accountChip" onclick="switchTab('account')">Account</button>
       </div>
     </div>
 
@@ -650,7 +817,7 @@
         <div>
           <span class="hero-tag" id="heroTag">BANNU MARKETPLACE</span>
           <h1 class="hero-title" id="heroTitle">Find Trusted Shops & Skilled Workers</h1>
-          <p class="hero-sub" id="heroSub">Direct WhatsApp, Call, Daily Wages & Home Delivery</p>
+          <p class="hero-sub" id="heroSub">CNIC Verified Profiles • WhatsApp, Call & Home Delivery</p>
         </div>
         <button type="button" class="hero-cta" id="heroCta" onclick="switchTab('posts')">+ Post / Add</button>
       </div>
@@ -667,7 +834,6 @@
       </div>
       <div class="app-icon-grid" id="categoryGrid"></div>
 
-      <!-- Subcategories Panel -->
       <div class="sub-box" id="subPanel" style="display:none;">
         <div class="section-head" style="margin:0;">
           <h2 id="subPanelTitle">Subcategories</h2>
@@ -676,7 +842,6 @@
         <div class="sub-chips" id="subChips"></div>
       </div>
 
-      <!-- Results List -->
       <div class="section-head" id="resultsAnchor">
         <h2 id="resultsTitle">Available Shops & Services</h2>
         <span style="font-size:11px;color:var(--text-sub);" id="resultsCount"></span>
@@ -778,40 +943,15 @@
       <div id="complaintsList"></div>
     </section>
 
-    <!-- 4. OTP + PASSWORD ACCOUNT -->
+    <!-- 4. ACCOUNT DETAILS & SWITCH -->
     <section id="tab-account" class="screen">
-      <div class="panel-card" id="authBox">
-        <h3 id="authTitle">Mobile Number + OTP + Password Login</h3>
-        <div class="field">
-          <label id="lblAccountRole">Account Type</label>
-          <select id="regType">
-            <option value="Customer">Customer Account</option>
-            <option value="Seller">Seller / Business Account</option>
-          </select>
+      <div class="panel-card" id="accountSummaryCard">
+        <h3 id="accCardTitle">Verified Account Details</h3>
+        <div id="accountDetailsBody" class="listing-meta" style="margin:8px 0 12px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-call" id="btnEditAccount" onclick="reopenAccountSetup()">Change Account / Edit Details</button>
+          <button type="button" class="btn btn-report" id="btnResetSession" onclick="resetAccountSession()">Sign Out / New OTP</button>
         </div>
-        <div class="field">
-          <label id="lblPhone">Mobile Number</label>
-          <div style="display:flex;gap:6px;">
-            <input type="tel" id="phoneInput" placeholder="03XXXXXXXXX" />
-            <button type="button" class="btn btn-call" style="flex:0 0 auto;" id="btnSendOtp" onclick="sendOtp()">Send OTP</button>
-          </div>
-          <div id="otpHint" style="font-size:11px;color:var(--brand);margin-top:4px;"></div>
-        </div>
-        <div class="field">
-          <label id="lblOtp">Enter OTP Code</label>
-          <input type="text" id="otpInput" maxlength="6" placeholder="4-digit OTP" />
-        </div>
-        <div class="field">
-          <label id="lblPass">Password</label>
-          <input type="password" id="passwordInput" placeholder="Set or enter password" />
-        </div>
-        <button type="button" class="btn btn-primary" id="btnLoginSubmit" onclick="completeLogin()">Verify & Login</button>
-      </div>
-
-      <div class="panel-card" id="profileBox" style="display:none;">
-        <h3 id="profileActiveTitle">Account Active</h3>
-        <div id="profileInfo" style="font-size:13px;color:var(--text-sub);margin-bottom:10px;"></div>
-        <button type="button" class="btn btn-report" id="btnLogout" onclick="logout()">Logout</button>
       </div>
     </section>
 
@@ -837,14 +977,13 @@
     </button>
     <button type="button" class="tab-btn" onclick="toggleLanguage()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-      <span id="navLang">اردو / EN</span>
+      <span id="navLang">اردو</span>
     </button>
   </nav>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    // Clean minimal vector icon generator (no AI emoji look)
     const ICONS = {
       bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>',
       leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
@@ -1251,12 +1390,37 @@
 
     const UI_TEXT = {
       en: {
+        gateSubBrand: "Bannu Secure Account Setup",
+        gateOtpTitle: "Sign In with Mobile & OTP",
+        gateOtpDesc: "Enter your mobile number, tap Send OTP, and paste the code to open your account.",
+        gateLblPhone: "Mobile Number",
+        gateBtnSendOtp: "Send OTP",
+        gateLblOtp: "Paste OTP Code",
+        gateBtnVerify: "Verify OTP & Continue",
+        gateRoleTitle: "Select Account Type",
+        gateRoleDesc: "CNIC number is mandatory for both Business and Customer accounts for security.",
+        roleBizTitle: "Business Account",
+        roleBizDesc: "Shop, Worker, Rate & Address",
+        roleCustTitle: "Customer Account",
+        roleCustDesc: "Full Name, CNIC & Address",
+        bizLblOwner: "Full Name / Owner Name *",
+        bizLblCnic: "CNIC Number (Mandatory) *",
+        bizLblShop: "Shop / Business / Service Name *",
+        bizLblCat: "Service / Category *",
+        bizLblRate: "Price or Daily Wage *",
+        bizLblLoc: "Location (Area / Village / District) *",
+        bizLblAddr: "Complete Address *",
+        btnSaveBusiness: "Save Business & Open App",
+        custLblName: "Full Name *",
+        custLblCnic: "CNIC Number (Mandatory) *",
+        custLblLoc: "Area / Location *",
+        custLblAddr: "Complete Address *",
+        btnSaveCustomer: "Save Customer & Open App",
         locLabel: "Bannu • Local Services & Shops",
-        login: "Login",
         searchPlaceholder: "Search shops, mason, rickshaw, grocery, mechanic...",
         heroTag: "BANNU MARKETPLACE",
         heroTitle: "Find Trusted Shops & Skilled Workers",
-        heroSub: "Direct WhatsApp, Call, Daily Wages & Home Delivery",
+        heroSub: "CNIC Verified Profiles • WhatsApp, Call & Home Delivery",
         heroCta: "+ Post / Add",
         quickTitle: "Popular Services",
         resetBtn: "Show All",
@@ -1303,17 +1467,9 @@
         compLogTitle: "Admin Complaint Log",
         emptyComps: "No complaints submitted yet.",
         compStatus: "Received by Admin",
-        authTitle: "Mobile Number + OTP + Password Login",
-        lblAccountRole: "Account Type",
-        optRoleCust: "Customer Account",
-        optRoleSell: "Seller / Business Account",
-        lblPhone: "Mobile Number",
-        btnSendOtp: "Send OTP",
-        lblOtp: "Enter OTP Code",
-        lblPass: "Password",
-        btnLoginSubmit: "Verify & Login",
-        profileActiveTitle: "Account Active",
-        btnLogout: "Logout",
+        accCardTitle: "Verified Account Details",
+        btnEditAccount: "Change Account / Edit Details",
+        btnResetSession: "Sign Out / New OTP",
         navHome: "Home",
         navPosts: "Add / Posts",
         navComp: "Report",
@@ -1321,12 +1477,37 @@
         navLang: "اردو"
       },
       ur: {
+        gateSubBrand: "بنوں محفوظ اکاؤنٹ سیٹ اپ",
+        gateOtpTitle: "موبائل نمبر اور OTP سے اکاؤنٹ کھولیں",
+        gateOtpDesc: "موبائل نمبر لکھیں، Send OTP دبائیں، اور موصول شدہ OTP دوسرے خانے میں پیسٹ کر کے آگے بڑھیں۔",
+        gateLblPhone: "موبائل نمبر",
+        gateBtnSendOtp: "Send OTP",
+        gateLblOtp: "OTP کوڈ یہاں پیسٹ کریں",
+        gateBtnVerify: "OTP تصدیق کریں اور آگے بڑھیں",
+        gateRoleTitle: "اکاؤنٹ کی قسم منتخب کریں",
+        gateRoleDesc: "سیکیورٹی کے لیے بزنس اور کسٹمر دونوں اکاؤنٹس میں CNIC نمبر لازمی ہے۔",
+        roleBizTitle: "بزنس اکاؤنٹ",
+        roleBizDesc: "دکان، کاریگر، ریٹ اور پتہ",
+        roleCustTitle: "کسٹمر اکاؤنٹ",
+        roleCustDesc: "پورا نام، CNIC اور پتہ",
+        bizLblOwner: "پورا نام / مالک کا نام *",
+        bizLblCnic: "CNIC نمبر (لازمی) *",
+        bizLblShop: "دکان / بزنس / سروس کا نام *",
+        bizLblCat: "سروس / کیٹیگری *",
+        bizLblRate: "قیمت یا روزانہ دہاڑی *",
+        bizLblLoc: "لوکیشن (علاقہ / گاؤں / ضلع) *",
+        bizLblAddr: "مکمل پتہ (Address) *",
+        btnSaveBusiness: "بزنس اکاؤنٹ محفوظ کریں اور ایپ کھولیں",
+        custLblName: "پورا نام *",
+        custLblCnic: "CNIC نمبر (لازمی) *",
+        custLblLoc: "علاقہ / لوکیشن *",
+        custLblAddr: "مکمل پتہ (Address) *",
+        btnSaveCustomer: "کسٹمر اکاؤنٹ محفوظ کریں اور ایپ کھولیں",
         locLabel: "بنوں • مقامی دکانیں اور خدمات",
-        login: "لاگ ان",
         searchPlaceholder: "دکان، مستری، رکشہ، کریانہ، مکینک یا سروس تلاش کریں...",
         heroTag: "بنوں لوکل مارکیٹ پلیس",
         heroTitle: "قریبی دکانیں اور ہنرمند افراد تلاش کریں",
-        heroSub: "براہِ راست واٹس ایپ، کال، دہاڑی ریٹ اور ہوم ڈیلیوری",
+        heroSub: "CNIC تصدیق شدہ پروفائلز • واٹس ایپ، کال اور ہوم ڈیلیوری",
         heroCta: "+ پوسٹ / اضافہ",
         quickTitle: "اہم خدمات",
         resetBtn: "سب دکھائیں",
@@ -1373,17 +1554,9 @@
         compLogTitle: "ایڈمن شکایت لاگ",
         emptyComps: "ابھی کوئی شکایت درج نہیں ہوئی۔",
         compStatus: "ایڈمن کو موصول ہو گئی",
-        authTitle: "موبائل نمبر + OTP + پاسورڈ لاگ ان",
-        lblAccountRole: "اکاؤنٹ کی قسم",
-        optRoleCust: "کسٹمر اکاؤنٹ",
-        optRoleSell: "سیلر / بزنس اکاؤنٹ",
-        lblPhone: "موبائل نمبر",
-        btnSendOtp: "OTP بھیجیں",
-        lblOtp: "OTP کوڈ درج کریں",
-        lblPass: "پاسورڈ",
-        btnLoginSubmit: "تصدیق کریں اور لاگ ان ہوں",
-        profileActiveTitle: "اکاؤنٹ فعال ہے",
-        btnLogout: "لاگ آؤٹ کریں",
+        accCardTitle: "تصدیق شدہ اکاؤنٹ کی تفصیلات",
+        btnEditAccount: "اکاؤنٹ تبدیل / ترمیم کریں",
+        btnResetSession: "سائن آؤٹ / نیا OTP",
         navHome: "ہوم",
         navPosts: "پوسٹس",
         navComp: "شکایت",
@@ -1392,16 +1565,18 @@
       }
     };
 
-    let lang = localStorage.getItem("asaanbazar_lang") || "en";
+    let lang = localStorage.getItem("asaanbazar_lang") || "ur";
     let selectedMainId = null;
     let selectedSubIndex = null;
-    let generatedOtp = "";
+    let currentOtp = "";
+    let verifiedPhone = "";
+    let gateRole = "business";
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 2200);
+      setTimeout(() => { el.style.display = "none"; }, 2400);
     }
 
     function setLanguage(newLang) {
@@ -1412,8 +1587,40 @@
 
       document.getElementById("btnEn").classList.toggle("active", lang === "en");
       document.getElementById("btnUr").classList.toggle("active", lang === "ur");
+      document.getElementById("gateBtnEn").classList.toggle("active", lang === "en");
+      document.getElementById("gateBtnUr").classList.toggle("active", lang === "ur");
 
       const t = UI_TEXT[lang];
+      document.getElementById("gateSubBrand").textContent = t.gateSubBrand;
+      document.getElementById("gateOtpTitle").textContent = t.gateOtpTitle;
+      document.getElementById("gateOtpDesc").textContent = t.gateOtpDesc;
+      document.getElementById("gateLblPhone").textContent = t.gateLblPhone;
+      document.getElementById("gateBtnSendOtp").textContent = t.gateBtnSendOtp;
+      document.getElementById("gateLblOtp").textContent = t.gateLblOtp;
+      document.getElementById("gateBtnVerify").textContent = t.gateBtnVerify;
+
+      document.getElementById("gateRoleTitle").textContent = t.gateRoleTitle;
+      document.getElementById("gateRoleDesc").textContent = t.gateRoleDesc;
+      document.getElementById("roleBizTitle").textContent = t.roleBizTitle;
+      document.getElementById("roleBizDesc").textContent = t.roleBizDesc;
+      document.getElementById("roleCustTitle").textContent = t.roleCustTitle;
+      document.getElementById("roleCustDesc").textContent = t.roleCustDesc;
+
+      document.getElementById("bizLblOwner").textContent = t.bizLblOwner;
+      document.getElementById("bizLblCnic").textContent = t.bizLblCnic;
+      document.getElementById("bizLblShop").textContent = t.bizLblShop;
+      document.getElementById("bizLblCat").textContent = t.bizLblCat;
+      document.getElementById("bizLblRate").textContent = t.bizLblRate;
+      document.getElementById("bizLblLoc").textContent = t.bizLblLoc;
+      document.getElementById("bizLblAddr").textContent = t.bizLblAddr;
+      document.getElementById("btnSaveBusiness").textContent = t.btnSaveBusiness;
+
+      document.getElementById("custLblName").textContent = t.custLblName;
+      document.getElementById("custLblCnic").textContent = t.custLblCnic;
+      document.getElementById("custLblLoc").textContent = t.custLblLoc;
+      document.getElementById("custLblAddr").textContent = t.custLblAddr;
+      document.getElementById("btnSaveCustomer").textContent = t.btnSaveCustomer;
+
       document.getElementById("locLabel").textContent = t.locLabel;
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
       document.getElementById("heroTag").textContent = t.heroTag;
@@ -1462,18 +1669,9 @@
       document.getElementById("btnSubmitComp").textContent = t.btnSubmitComp;
       document.getElementById("compLogTitle").textContent = t.compLogTitle;
 
-      document.getElementById("authTitle").textContent = t.authTitle;
-      document.getElementById("lblAccountRole").textContent = t.lblAccountRole;
-      const roleSel = document.getElementById("regType");
-      roleSel.options[0].text = t.optRoleCust;
-      roleSel.options[1].text = t.optRoleSell;
-      document.getElementById("lblPhone").textContent = t.lblPhone;
-      document.getElementById("btnSendOtp").textContent = t.btnSendOtp;
-      document.getElementById("lblOtp").textContent = t.lblOtp;
-      document.getElementById("lblPass").textContent = t.lblPass;
-      document.getElementById("btnLoginSubmit").textContent = t.btnLoginSubmit;
-      document.getElementById("profileActiveTitle").textContent = t.profileActiveTitle;
-      document.getElementById("btnLogout").textContent = t.btnLogout;
+      document.getElementById("accCardTitle").textContent = t.accCardTitle;
+      document.getElementById("btnEditAccount").textContent = t.btnEditAccount;
+      document.getElementById("btnResetSession").textContent = t.btnResetSession;
 
       document.getElementById("navHome").textContent = t.navHome;
       document.getElementById("navPosts").textContent = t.navPosts;
@@ -1482,17 +1680,226 @@
       document.getElementById("navLang").textContent = t.navLang;
 
       initSellerSelects();
+      populateBizCategorySelect();
       renderQuickStrip();
       renderCategories();
       renderSubPanel();
       renderItems();
       renderPosts();
       renderComplaints();
-      syncUser();
+      syncAccountDisplay();
     }
 
     function toggleLanguage() {
       setLanguage(lang === "en" ? "ur" : "en");
+    }
+
+    function gateSendOtp() {
+      const phone = document.getElementById("gatePhone").value.trim();
+      const digits = phone.replace(/\D/g, "");
+      if (digits.length < 10) {
+        showToast(lang === "ur" ? "درست موبائل نمبر درج کریں" : "Enter a valid mobile number");
+        return;
+      }
+      currentOtp = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById("gateOtpMsg").textContent =
+        (lang === "ur" ? "OTP بھیج دیا گیا ہے (پیسٹ کریں): " : "OTP sent (paste below): ") + currentOtp;
+      document.getElementById("gateOtpInput").value = "";
+      showToast("OTP: " + currentOtp);
+    }
+
+    function gateVerifyOtp() {
+      const phone = document.getElementById("gatePhone").value.trim();
+      const entered = document.getElementById("gateOtpInput").value.trim();
+      const digits = phone.replace(/\D/g, "");
+      if (digits.length < 10) {
+        showToast(lang === "ur" ? "پہلے موبائل نمبر لکھیں" : "Enter mobile number first");
+        return;
+      }
+      if (!entered || (currentOtp && entered !== currentOtp)) {
+        showToast(lang === "ur" ? "صحیح OTP کوڈ پیسٹ کریں" : "Paste valid OTP code");
+        return;
+      }
+      verifiedPhone = phone;
+      document.getElementById("gateOtpStep").style.display = "none";
+      document.getElementById("gateProfileStep").style.display = "block";
+      showToast(lang === "ur" ? "اکاؤنٹ کھل گیا، اب قسم منتخب کریں" : "OTP verified, select account type");
+    }
+
+    function selectGateRole(role) {
+      gateRole = role;
+      document.getElementById("choiceBusiness").classList.toggle("active", role === "business");
+      document.getElementById("choiceCustomer").classList.toggle("active", role === "customer");
+      document.getElementById("businessFormBox").style.display = role === "business" ? "block" : "none";
+      document.getElementById("customerFormBox").style.display = role === "customer" ? "block" : "none";
+    }
+
+    function isValidCnic(val) {
+      return val.replace(/\D/g, "").length === 13;
+    }
+
+    function populateBizCategorySelect() {
+      const sel = document.getElementById("bizCategorySelect");
+      const prev = sel.value;
+      sel.innerHTML = CATEGORIES.map(c =>
+        `<option value="${c.id}">${c.id}. ${lang === "ur" ? c.ur : c.en}</option>`
+      ).join("");
+      if (prev) sel.value = prev;
+    }
+
+    function saveBusinessOnboarding() {
+      const ownerName = document.getElementById("bizOwnerName").value.trim();
+      const cnic = document.getElementById("bizCnic").value.trim();
+      const shopName = document.getElementById("bizShopName").value.trim();
+      const mainId = Number(document.getElementById("bizCategorySelect").value);
+      const rate = document.getElementById("bizRate").value.trim();
+      const location = document.getElementById("bizLocation").value.trim();
+      const address = document.getElementById("bizAddress").value.trim();
+
+      if (!ownerName || !cnic || !shopName || !rate || !location || !address) {
+        showToast(lang === "ur" ? "تمام لازمی خانے پُر کریں" : "Fill all required fields");
+        return;
+      }
+      if (!isValidCnic(cnic)) {
+        showToast(lang === "ur" ? "درست 13 ہندسوں کا CNIC نمبر لازمی ہے" : "Valid 13-digit CNIC is mandatory");
+        return;
+      }
+
+      const profile = {
+        role: "Business",
+        phone: verifiedPhone,
+        ownerName,
+        cnic,
+        shopName,
+        mainId,
+        rate,
+        location,
+        address,
+        savedAt: new Date().toLocaleString()
+      };
+      localStorage.setItem("asaanbazar_v4_account", JSON.stringify(profile));
+
+      // Also add this business directly into the app's service/shop directory
+      const custom = JSON.parse(localStorage.getItem("asaanbazar_v3_items") || "[]");
+      custom.unshift({
+        id: Date.now(),
+        mainId,
+        subIndex: 0,
+        shopEn: `${shopName} (${ownerName})`,
+        shopUr: `${shopName} (${ownerName})`,
+        priceEn: rate,
+        priceUr: rate,
+        locEn: `${location} — ${address}`,
+        locUr: `${location} — ${address}`,
+        statusKey: "service_ready",
+        phone: verifiedPhone,
+        rating: "CNIC Verified"
+      });
+      localStorage.setItem("asaanbazar_v3_items", JSON.stringify(custom));
+
+      document.getElementById("onboardingGate").style.display = "none";
+      renderItems();
+      syncAccountDisplay();
+      showToast(lang === "ur" ? "بزنس اکاؤنٹ محفوظ ہو گیا" : "Business account saved");
+    }
+
+    function saveCustomerOnboarding() {
+      const fullName = document.getElementById("custFullName").value.trim();
+      const cnic = document.getElementById("custCnic").value.trim();
+      const location = document.getElementById("custLocation").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+
+      if (!fullName || !cnic || !location || !address) {
+        showToast(lang === "ur" ? "تمام لازمی خانے پُر کریں" : "Fill all required fields");
+        return;
+      }
+      if (!isValidCnic(cnic)) {
+        showToast(lang === "ur" ? "درست 13 ہندسوں کا CNIC نمبر لازمی ہے" : "Valid 13-digit CNIC is mandatory");
+        return;
+      }
+
+      const profile = {
+        role: "Customer",
+        phone: verifiedPhone,
+        fullName,
+        cnic,
+        location,
+        address,
+        savedAt: new Date().toLocaleString()
+      };
+      localStorage.setItem("asaanbazar_v4_account", JSON.stringify(profile));
+      document.getElementById("onboardingGate").style.display = "none";
+      syncAccountDisplay();
+      showToast(lang === "ur" ? "کسٹمر اکاؤنٹ محفوظ ہو گیا" : "Customer account saved");
+    }
+
+    function reopenAccountSetup() {
+      const raw = localStorage.getItem("asaanbazar_v4_account");
+      verifiedPhone = raw ? (JSON.parse(raw).phone || "") : verifiedPhone;
+      document.getElementById("onboardingGate").style.display = "flex";
+      document.getElementById("gateOtpStep").style.display = "none";
+      document.getElementById("gateProfileStep").style.display = "block";
+    }
+
+    function resetAccountSession() {
+      localStorage.removeItem("asaanbazar_v4_account");
+      verifiedPhone = "";
+      currentOtp = "";
+      document.getElementById("gatePhone").value = "";
+      document.getElementById("gateOtpInput").value = "";
+      document.getElementById("gateOtpMsg").textContent = "";
+      document.getElementById("onboardingGate").style.display = "flex";
+      document.getElementById("gateOtpStep").style.display = "block";
+      document.getElementById("gateProfileStep").style.display = "none";
+      syncAccountDisplay();
+    }
+
+    function syncAccountDisplay() {
+      const raw = localStorage.getItem("asaanbazar_v4_account");
+      const chip = document.getElementById("accountChip");
+      const body = document.getElementById("accountDetailsBody");
+      const gate = document.getElementById("onboardingGate");
+
+      if (!raw) {
+        gate.style.display = "flex";
+        chip.textContent = lang === "ur" ? "لاگ ان" : "Login";
+        body.textContent = "";
+        return;
+      }
+
+      gate.style.display = "none";
+      const acc = JSON.parse(raw);
+      chip.textContent = `${acc.role}: ${acc.phone}`;
+
+      if (acc.role === "Business") {
+        body.innerHTML = lang === "ur"
+          ? `<div><strong>قسم:</strong> بزنس اکاؤنٹ</div>
+             <div><strong>مالک:</strong> ${acc.ownerName}</div>
+             <div><strong>موبائل:</strong> ${acc.phone}</div>
+             <div><strong>CNIC:</strong> ${acc.cnic}</div>
+             <div><strong>دکان / سروس:</strong> ${acc.shopName}</div>
+             <div><strong>ریٹ:</strong> ${acc.rate}</div>
+             <div><strong>لوکیشن / پتہ:</strong> ${acc.location} — ${acc.address}</div>`
+          : `<div><strong>Type:</strong> Business Account</div>
+             <div><strong>Owner:</strong> ${acc.ownerName}</div>
+             <div><strong>Mobile:</strong> ${acc.phone}</div>
+             <div><strong>CNIC:</strong> ${acc.cnic}</div>
+             <div><strong>Shop / Service:</strong> ${acc.shopName}</div>
+             <div><strong>Rate:</strong> ${acc.rate}</div>
+             <div><strong>Location & Address:</strong> ${acc.location} — ${acc.address}</div>`;
+      } else {
+        body.innerHTML = lang === "ur"
+          ? `<div><strong>قسم:</strong> کسٹمر اکاؤنٹ</div>
+             <div><strong>نام:</strong> ${acc.fullName}</div>
+             <div><strong>موبائل:</strong> ${acc.phone}</div>
+             <div><strong>CNIC:</strong> ${acc.cnic}</div>
+             <div><strong>لوکیشن / پتہ:</strong> ${acc.location} — ${acc.address}</div>`
+          : `<div><strong>Type:</strong> Customer Account</div>
+             <div><strong>Name:</strong> ${acc.fullName}</div>
+             <div><strong>Mobile:</strong> ${acc.phone}</div>
+             <div><strong>CNIC:</strong> ${acc.cnic}</div>
+             <div><strong>Location & Address:</strong> ${acc.location} — ${acc.address}</div>`;
+      }
     }
 
     function switchTab(tabName) {
@@ -1785,60 +2192,6 @@
           <div style="font-size:13px;margin-top:5px;">${c.desc}</div>
         </div>
       `).join("");
-    }
-
-    function sendOtp() {
-      const phone = document.getElementById("phoneInput").value.trim();
-      if (phone.length < 10) {
-        showToast(lang === "ur" ? "درست نمبر لکھیں" : "Enter valid mobile number");
-        return;
-      }
-      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById("otpHint").textContent =
-        (lang === "ur" ? "ٹیسٹ OTP کوڈ: " : "Test OTP Code: ") + generatedOtp;
-    }
-
-    function completeLogin() {
-      const role = document.getElementById("regType").value;
-      const phone = document.getElementById("phoneInput").value.trim();
-      const otp = document.getElementById("otpInput").value.trim();
-      const pass = document.getElementById("passwordInput").value.trim();
-      if (!phone || !otp || !pass) {
-        showToast(lang === "ur" ? "نمبر، OTP اور پاسورڈ درج کریں" : "Enter phone, OTP, and password");
-        return;
-      }
-      if (generatedOtp && otp !== generatedOtp) {
-        showToast(lang === "ur" ? "OTP درست نہیں ہے" : "Invalid OTP");
-        return;
-      }
-      localStorage.setItem("asaanbazar_user", JSON.stringify({ role, phone, time: new Date().toLocaleString() }));
-      syncUser();
-      showToast(lang === "ur" ? "لاگ ان مکمل ہو گیا" : "Logged in");
-    }
-
-    function logout() {
-      localStorage.removeItem("asaanbazar_user");
-      syncUser();
-    }
-
-    function syncUser() {
-      const t = UI_TEXT[lang];
-      const raw = localStorage.getItem("asaanbazar_user");
-      const chip = document.getElementById("accountChip");
-      const authBox = document.getElementById("authBox");
-      const profileBox = document.getElementById("profileBox");
-
-      if (raw) {
-        const u = JSON.parse(raw);
-        chip.textContent = u.phone;
-        authBox.style.display = "none";
-        profileBox.style.display = "block";
-        document.getElementById("profileInfo").innerHTML = `${u.role} • ${u.phone}<br>${u.time}`;
-      } else {
-        chip.textContent = t.login;
-        authBox.style.display = "block";
-        profileBox.style.display = "none";
-      }
     }
 
     setLanguage(lang);
