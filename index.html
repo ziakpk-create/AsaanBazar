@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AsaanBazar - اسٹیکر ایپ</title>
+  <title>AsaanBazar - مکمل اسٹیکر ایپ</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -32,7 +32,7 @@
       font-family: "Noto Nastaliq Urdu", "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
+      padding-bottom: 86px;
       overflow-x: hidden;
     }
 
@@ -82,7 +82,7 @@
 
     .container {
       padding: 12px;
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
     }
 
@@ -95,29 +95,37 @@
     }
 
     .section-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       margin: 12px 0 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .sticker-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 9px;
+    }
+
+    .sub-sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .sticker-card {
       background: var(--card);
       border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 8px;
+      border-radius: 15px;
+      padding: 11px 7px;
       text-align: center;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.12s ease;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
     }
 
     .sticker-card:active {
@@ -130,10 +138,10 @@
     }
 
     .sticker-emoji {
-      font-size: 32px;
+      font-size: 28px;
       line-height: 1.2;
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .sticker-label {
@@ -141,6 +149,31 @@
       font-weight: 700;
       color: var(--text);
       display: block;
+    }
+
+    .sub-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .sub-card.selected {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      color: var(--primary-dark);
+    }
+
+    .sub-emoji {
+      font-size: 20px;
+      flex-shrink: 0;
     }
 
     .card {
@@ -329,32 +362,77 @@
       <span class="badge-pill" id="userStatusBadge" onclick="openScreen('account')">لاگ ان کریں</span>
     </div>
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="مستری، رکشہ، مزدور، گاؤں/ضلع یا سروس تلاش کریں..." oninput="renderProviders()" />
+      <input type="text" id="searchInput" placeholder="آٹا، رکشہ، مکینک، دکان، گاؤں یا سروس تلاش کریں..." oninput="renderItems()" />
     </div>
   </header>
 
   <div class="container">
 
-    <!-- 1. HOME SCREEN WITH STICKERS -->
+    <!-- 1. HOME SCREEN: 30 MAIN STICKERS -> SUB-STICKERS -> ITEMS -->
     <section id="screen-home" class="screen active">
       <div class="section-title">
-        <span>اسٹیکر منتخب کریں</span>
-        <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="selectSticker('ALL')">سب دکھائیں</button>
+        <span>مین اسٹیکرز (1 سے 30)</span>
+        <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="resetHomeFilters()">سب دکھائیں</button>
       </div>
-      <div class="sticker-grid" id="stickerGrid"></div>
+      <div class="sticker-grid" id="mainStickerGrid"></div>
 
-      <div class="section-title" id="selectedHeadingWrap">
-        <span id="selectedStickerTitle">تمام سروسز اور بزنس اکاؤنٹس</span>
-        <span id="providerCount" style="font-size:12px;color:var(--muted);"></span>
+      <div id="subStickerPanel" class="card" style="display:none;margin-top:12px;">
+        <div class="section-title" style="margin-top:0;">
+          <span id="subStickerHeading">ذیلی آپشنز</span>
+          <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="clearSubSticker()">تمام ذیلی آپشنز</button>
+        </div>
+        <div class="sub-sticker-grid" id="subStickerGrid"></div>
       </div>
-      <div id="providersContainer"></div>
+
+      <div class="section-title" id="itemsHeadingWrap">
+        <span id="itemsHeadingTitle">دکانیں، اشیاء اور خدمات</span>
+        <span id="itemsCount" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div id="itemsContainer"></div>
     </section>
 
-    <!-- 2. COMMUNITY POSTS SCREEN (KEPT CLEAN AS APPROVED) -->
+    <!-- 2. SELLER / BUSINESS LISTING + COMMUNITY POSTS -->
     <section id="screen-posts" class="screen">
       <div class="card">
+        <h3 style="margin:0 0 8px;">دکاندار / سروس پروڈکٹ یا سروس شامل کریں</h3>
+        <div class="form-group">
+          <label>مین کیٹیگری (1 سے 30)</label>
+          <select id="sellerMainCat" onchange="populateSellerSubCats()"></select>
+        </div>
+        <div class="form-group">
+          <label>ذیلی کیٹیگری (Subcategory)</label>
+          <select id="sellerSubCat"></select>
+        </div>
+        <div class="form-group">
+          <label>دکان / سروس کا نام</label>
+          <input type="text" id="sellerShopName" placeholder="مثال: المدینہ جنرل اسٹور / بلال مکینک" />
+        </div>
+        <div class="form-group">
+          <label>قیمت یا دہاڑی</label>
+          <input type="text" id="sellerPrice" placeholder="مثال: Rs. 1,400 / بیگ یا دہاڑی Rs. 2,000" />
+        </div>
+        <div class="form-group">
+          <label>دکان کی لوکیشن / علاقہ</label>
+          <input type="text" id="sellerLocation" placeholder="مثال: شمشی خیل، بنوں" />
+        </div>
+        <div class="form-group">
+          <label>اسٹاک اور ہوم ڈیلیوری</label>
+          <select id="sellerStockDelivery">
+            <option value="Stock Available • Home Delivery دستیاب">Stock Available • Home Delivery دستیاب</option>
+            <option value="سروس دستیاب • موقع پر رابطہ کریں">سروس دستیاب • موقع پر رابطہ کریں</option>
+            <option value="Out of Stock">Out of Stock</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>رابطہ نمبر (WhatsApp / Call)</label>
+          <input type="tel" id="sellerPhone" placeholder="03XXXXXXXXX" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="addSellerListing()">لسٹنگ محفوظ کریں</button>
+      </div>
+
+      <div class="card">
         <h3 style="margin:0 0 8px;">نئی پوسٹ لگائیں (بزنس یا کسٹمر)</h3>
-        <p class="meta-row">بزنس اکاؤنٹ نیا اسٹاک/سروس بتا سکتا ہے اور کسٹمر اپنا سامان بیچنے کی پوسٹ کر سکتا ہے۔</p>
+        <p class="meta-row">بزنس اکاؤنٹ نیا اسٹاک/آفر بتا سکتا ہے اور کسٹمر اپنا سامان بیچنے کی پوسٹ کر سکتا ہے۔</p>
 
         <div class="form-group">
           <label>پوسٹ کی قسم</label>
@@ -395,7 +473,7 @@
 
         <div class="form-group">
           <label>متعلقہ دکان / شخص / آرڈر تفصیل</label>
-          <input type="text" id="complaintTarget" placeholder="مستری، رکشہ، مزدور یا دکان کا نام لکھیں" />
+          <input type="text" id="complaintTarget" placeholder="دکان، مکینک، سواری یا آرڈر کی تفصیل لکھیں" />
         </div>
 
         <div class="form-group">
@@ -419,7 +497,7 @@
           <label>اکاؤنٹ کی قسم</label>
           <select id="regType">
             <option value="Customer">Customer Registration (کسٹمر اکاؤنٹ)</option>
-            <option value="Seller / Business">Seller / Business Registration (بزنس / سروس اکاؤنٹ)</option>
+            <option value="Seller">Seller Registration (دکاندار / بزنس اکاؤنٹ)</option>
           </select>
         </div>
 
@@ -454,11 +532,11 @@
       </div>
     </section>
 
-    <!-- 5. FULL STICKER DIRECTORY -->
+    <!-- 5. ALL 30 CATEGORIES OVERVIEW -->
     <section id="screen-more" class="screen">
       <div class="card">
-        <h3 style="margin:0 0 8px;">تمام اسٹیکرز اور فیچرز</h3>
-        <div id="allStickersSummary" class="meta-row"></div>
+        <h3 style="margin:0 0 8px;">1 سے 30 تک تمام کیٹیگریز</h3>
+        <div id="allCategoriesOverview" class="meta-row"></div>
       </div>
     </section>
 
@@ -478,257 +556,327 @@
       <span>🔐</span><span>لاگ ان</span>
     </button>
     <button class="nav-item" data-target="more" onclick="openScreen('more')">
-      <span>☰</span><span>مزید</span>
+      <span>☰</span><span>30 کیٹیگریز</span>
     </button>
   </nav>
 
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STICKERS = [
-      { key: "مستری", label: "مستری", emoji: "🧱" },
-      { key: "رکشہ", label: "رکشہ", emoji: "🛺" },
-      { key: "مزدور", label: "مزدور", emoji: "👷" },
-      { key: "CCTV کیمرے", label: "CCTV کیمرے", emoji: "📷" },
-      { key: "سکیورٹی الارم", label: "سکیورٹی الارم", emoji: "🚨" },
-      { key: "فائر ایکسٹنگوئشر", label: "فائر ایکسٹنگوئشر", emoji: "🧯" },
-      { key: "سیفٹی ہیلمٹ", label: "سیفٹی ہیلمٹ", emoji: "🪖" },
-      { key: "حفاظتی دستانے", label: "حفاظتی دستانے", emoji: "🧤" },
-      { key: "سکیورٹی گارڈ سروس", label: "سکیورٹی گارڈ", emoji: "💂" },
-      { key: "لانڈری", label: "لانڈری", emoji: "🧺" },
-      { key: "کپڑوں کی استری", label: "کپڑوں کی استری", emoji: "👔" },
-      { key: "درزی", label: "درزی", emoji: "🧵" },
-      { key: "پانی کی بوتلیں", label: "پانی کی بوتلیں", emoji: "💧" },
-      { key: "گیس سلنڈر کی فراہمی", label: "گیس سلنڈر", emoji: "🔥" },
-      { key: "تالے اور چابیاں", label: "تالے اور چابیاں", emoji: "🔑" },
-      { key: "گھر کی دیکھ بھال", label: "گھر کی دیکھ بھال", emoji: "🛠️" },
-      { key: "دیگر ضروریات", label: "30. دیگر ضروریات", emoji: "📦" }
+    const MAIN_CATEGORIES = [
+      { id: 1, name: "Grocery & Food (کھانے پینے کی اشیاء)", short: "کھانے کی اشیاء", emoji: "🛒", subs: [
+        { label: "آٹا، میدہ، سوجی", emoji: "🌾" },
+        { label: "چاول، دالیں، چنے", emoji: "🍚" },
+        { label: "چینی، نمک، مصالحے", emoji: "🧂" },
+        { label: "گھی، کوکنگ آئل", emoji: "🫙" },
+        { label: "دودھ، دہی، مکھن، پنیر", emoji: "🥛" },
+        { label: "انڈے، گوشت، مرغی، مچھلی", emoji: "🍗" },
+        { label: "چائے، کافی، جوس، پانی", emoji: "🍵" },
+        { label: "بسکٹ، چپس، مٹھائیاں", emoji: "🍪" }
+      ]},
+      { id: 2, name: "Vegetables & Fruits (سبزیاں اور پھل)", short: "سبزیاں و پھل", emoji: "🥦", subs: [
+        { label: "ٹماٹر، آلو، پیاز", emoji: "🥔" },
+        { label: "لہسن، ادرک، مرچ", emoji: "🌶️" },
+        { label: "گوبھی، پالک، بھنڈی", emoji: "🥬" },
+        { label: "کھیرا، گاجر، مولی", emoji: "🥕" },
+        { label: "سیب، کیلا، آم، مالٹا", emoji: "🍎" },
+        { label: "انگور، انار، تربوز", emoji: "🍉" },
+        { label: "تازہ اور موسمی پھل", emoji: "🍊" }
+      ]},
+      { id: 3, name: "Mobile & Electronics (موبائل اور الیکٹرانکس)", short: "موبائل و الیکٹرانکس", emoji: "📱", subs: [
+        { label: "موبائل فون", emoji: "📲" },
+        { label: "چارجر، کیبل", emoji: "🔌" },
+        { label: "ہینڈز فری، ہیڈ فون", emoji: "🎧" },
+        { label: "موبائل کور، گلاس", emoji: "🛡️" },
+        { label: "پاور بینک", emoji: "🔋" },
+        { label: "اسمارٹ واچ", emoji: "⌚" },
+        { label: "لیپ ٹاپ، کمپیوٹر", emoji: "💻" },
+        { label: "پرنٹر، اسکینر", emoji: "🖨️" },
+        { label: "موبائل اور کمپیوٹر مرمت", emoji: "🛠️" }
+      ]},
+      { id: 4, name: "Clothing & Fashion (کپڑے اور فیشن)", short: "کپڑے و فیشن", emoji: "👕", subs: [
+        { label: "مردانہ کپڑے", emoji: "👔" },
+        { label: "زنانہ کپڑے", emoji: "👗" },
+        { label: "بچوں کے کپڑے", emoji: "🧒" },
+        { label: "شلوار قمیض", emoji: "🧥" },
+        { label: "جینز، شرٹس", emoji: "👖" },
+        { label: "جوتے، چپل", emoji: "👞" },
+        { label: "جرابیں", emoji: "🧦" },
+        { label: "ٹوپیاں، بیلٹ", emoji: "🧢" },
+        { label: "درزی اور سلائی", emoji: "🧵" }
+      ]},
+      { id: 5, name: "Cosmetics & Beauty (کاسمیٹکس اور بیوٹی)", short: "کاسمیٹکس و بیوٹی", emoji: "💄", subs: [
+        { label: "صابن، شیمپو", emoji: "🧼" },
+        { label: "فیس واش، کریم", emoji: "🧴" },
+        { label: "پرفیوم، باڈی اسپرے", emoji: "🌸" },
+        { label: "میک اپ کا سامان", emoji: "💅" },
+        { label: "ہیئر آئل", emoji: "🫗" },
+        { label: "کنگھی، برش", emoji: "🪮" },
+        { label: "بیوٹی پارلر", emoji: "💆" },
+        { label: "حجام / باربر", emoji: "✂️" }
+      ]},
+      { id: 6, name: "Home & Household (گھر کا سامان)", short: "گھر کا سامان", emoji: "🛋️", subs: [
+        { label: "فرنیچر", emoji: "🪑" },
+        { label: "بیڈ، صوفہ", emoji: "🛏️" },
+        { label: "الماری، میز، کرسیاں", emoji: "🗄️" },
+        { label: "برتن، پلیٹیں، گلاس", emoji: "🍽️" },
+        { label: "پردے، قالین", emoji: "🪟" },
+        { label: "گدے، تکیے", emoji: "🛌" },
+        { label: "پنکھے، بلب", emoji: "💡" },
+        { label: "فریج، واشنگ مشین", emoji: "🧊" },
+        { label: "کچن کا سامان", emoji: "🍳" }
+      ]},
+      { id: 7, name: "Cleaning Supplies (صفائی کا سامان)", short: "صفائی کا سامان", emoji: "🧹", subs: [
+        { label: "واشنگ پاؤڈر", emoji: "🧺" },
+        { label: "ڈش واش", emoji: "🧽" },
+        { label: "فینائل", emoji: "🧴" },
+        { label: "بلیچ", emoji: "🧪" },
+        { label: "جھاڑو، پوچا", emoji: "🧹" },
+        { label: "ٹشو پیپر", emoji: "🧻" },
+        { label: "ٹوائلٹ کلینر", emoji: "🚿" },
+        { label: "کچرے کے تھیلے", emoji: "🗑️" }
+      ]},
+      { id: 8, name: "Medical & Health (میڈیکل اور صحت)", short: "میڈیکل و صحت", emoji: "🏥", subs: [
+        { label: "میڈیکل اسٹور", emoji: "💊" },
+        { label: "ڈاکٹر", emoji: "🩺" },
+        { label: "جنرل فزیشن", emoji: "👨‍⚕️" },
+        { label: "بچوں کے ڈاکٹر", emoji: "👶" },
+        { label: "ڈینٹسٹ", emoji: "🦷" },
+        { label: "لیبارٹری ٹیسٹ", emoji: "🔬" },
+        { label: "الٹراساؤنڈ", emoji: "🩻" },
+        { label: "ایمبولینس", emoji: "🚑" },
+        { label: "فرسٹ ایڈ سامان", emoji: "🩹" }
+      ]},
+      { id: 9, name: "Motorcycle & Bike (موٹر سائیکل)", short: "موٹر سائیکل", emoji: "🏍️", subs: [
+        { label: "موٹر سائیکل خرید و فروخت", emoji: "🤝" },
+        { label: "مکینک", emoji: "🔧" },
+        { label: "انجن آئل", emoji: "🛢️" },
+        { label: "ٹائر، ٹیوب", emoji: "🛞" },
+        { label: "بیٹری", emoji: "🔋" },
+        { label: "چین، سپروکٹ", emoji: "⚙️" },
+        { label: "ہیلمٹ", emoji: "🪖" },
+        { label: "موٹر سائیکل واش", emoji: "🚿" },
+        { label: "اسپیئر پارٹس", emoji: "🔩" }
+      ]},
+      { id: 10, name: "Cars & Vehicles (گاڑی)", short: "گاڑی", emoji: "🚗", subs: [
+        { label: "کار خرید و فروخت", emoji: "🚘" },
+        { label: "کار مکینک", emoji: "🔧" },
+        { label: "کار الیکٹریشن", emoji: "⚡" },
+        { label: "ٹائر، بیٹری", emoji: "🛞" },
+        { label: "کار واش", emoji: "🧽" },
+        { label: "آئل چینج", emoji: "🛢️" },
+        { label: "گاڑی کے اسپیئر پارٹس", emoji: "⚙️" },
+        { label: "کار رینٹ", emoji: "🔑" }
+      ]},
+      { id: 11, name: "Rickshaw & Chingchi (رکشہ اور چنگچی)", short: "رکشہ و چنگچی", emoji: "🛺", subs: [
+        { label: "رکشہ سروس", emoji: "🛺" },
+        { label: "چنگچی سروس", emoji: "🚐" },
+        { label: "رکشہ خرید و فروخت", emoji: "🤝" },
+        { label: "رکشہ مکینک", emoji: "🔧" },
+        { label: "رکشہ پارٹس", emoji: "⚙️" },
+        { label: "مسافر پک اینڈ ڈراپ", emoji: "📍" }
+      ]},
+      { id: 12, name: "Solar & Electricity (سولر اور بجلی)", short: "سولر و بجلی", emoji: "☀️", subs: [
+        { label: "سولر پینل", emoji: "🔆" },
+        { label: "سولر انورٹر", emoji: "🔌" },
+        { label: "بیٹری", emoji: "🔋" },
+        { label: "سولر انسٹالیشن", emoji: "🛠️" },
+        { label: "الیکٹریشن", emoji: "⚡" },
+        { label: "UPS", emoji: "🔋" },
+        { label: "وائرنگ", emoji: "🧵" },
+        { label: "پنکھے اور بجلی کا سامان", emoji: "💡" }
+      ]},
+      { id: 13, name: "Construction (تعمیرات اور گھر کی مرمت)", short: "تعمیرات و مرمت", emoji: "🧱", subs: [
+        { label: "مستری", emoji: "🧱" },
+        { label: "مزدور", emoji: "👷" },
+        { label: "پلمبر", emoji: "🚰" },
+        { label: "پینٹر", emoji: "🖌️" },
+        { label: "ٹائل لگانے والے", emoji: "⬜" },
+        { label: "سیمنٹ، سریا", emoji: "🏗️" },
+        { label: "اینٹ، ریت، بجری", emoji: "🪨" },
+        { label: "پائپ اور فٹنگ", emoji: "🔧" },
+        { label: "دروازے، کھڑکیاں", emoji: "🚪" }
+      ]},
+      { id: 14, name: "Home Services (گھریلو خدمات)", short: "گھریلو خدمات", emoji: "🏠", subs: [
+        { label: "گھر کی صفائی", emoji: "🧹" },
+        { label: "پانی کی موٹر مرمت", emoji: "💧" },
+        { label: "بجلی کا کام", emoji: "⚡" },
+        { label: "پلمبنگ", emoji: "🔧" },
+        { label: "AC اور فریج مرمت", emoji: "❄️" },
+        { label: "کارپینٹر", emoji: "🪚" },
+        { label: "تالے اور چابیاں", emoji: "🔑" },
+        { label: "گھر کی شفٹنگ", emoji: "📦" }
+      ]},
+      { id: 15, name: "Restaurants & Food (کھانے پینے کے ہوٹل)", short: "ہوٹل و کھانے", emoji: "🍽️", subs: [
+        { label: "ہوٹل", emoji: "🏨" },
+        { label: "ریسٹورنٹ", emoji: "🍴" },
+        { label: "فاسٹ فوڈ", emoji: "🍟" },
+        { label: "پیزا", emoji: "🍕" },
+        { label: "برگر", emoji: "🍔" },
+        { label: "بریانی", emoji: "🍛" },
+        { label: "کباب", emoji: "🍢" },
+        { label: "بیکری", emoji: "🥐" },
+        { label: "مٹھائی کی دکان", emoji: "🍬" }
+      ]},
+      { id: 16, name: "Education & Learning (تعلیم)", short: "تعلیم", emoji: "🎓", subs: [
+        { label: "اسکول", emoji: "🏫" },
+        { label: "کالج", emoji: "🏛️" },
+        { label: "اکیڈمی", emoji: "📚" },
+        { label: "ٹیوشن ٹیچر", emoji: "👨‍🏫" },
+        { label: "آن لائن کلاسز", emoji: "💻" },
+        { label: "کمپیوٹر کورس", emoji: "🖥️" },
+        { label: "انگلش کورس", emoji: "🗣️" },
+        { label: "کتابیں اور اسٹیشنری", emoji: "📖" }
+      ]},
+      { id: 17, name: "Office & Online Services (آفس اور آن لائن کام)", short: "آفس و آن لائن", emoji: "🖨️", subs: [
+        { label: "فوٹو کاپی", emoji: "📄" },
+        { label: "پرنٹنگ", emoji: "🖨️" },
+        { label: "پاسپورٹ سائز تصاویر", emoji: "🪪" },
+        { label: "آن لائن فارم", emoji: "📝" },
+        { label: "CV بنانا", emoji: "📑" },
+        { label: "داخلہ فارم", emoji: "✍️" },
+        { label: "ٹائپنگ", emoji: "⌨️" },
+        { label: "گرافک ڈیزائننگ", emoji: "🎨" },
+        { label: "ڈاکومنٹ اسکیننگ", emoji: "📠" },
+        { label: "ای سہولت خدمات", emoji: "🏛️" }
+      ]},
+      { id: 18, name: "Agriculture (زراعت)", short: "زراعت", emoji: "🌾", subs: [
+        { label: "کھاد", emoji: "🌱" },
+        { label: "بیج", emoji: "🌾" },
+        { label: "زرعی ادویات", emoji: "🧪" },
+        { label: "ٹریکٹر", emoji: "🚜" },
+        { label: "زرعی مشینری", emoji: "⚙️" },
+        { label: "فصلوں کی خرید و فروخت", emoji: "🧺" },
+        { label: "اسپرے سروس", emoji: "🚿" },
+        { label: "ٹیوب ویل مرمت", emoji: "💧" }
+      ]},
+      { id: 19, name: "Livestock & Animals (جانور اور مویشی)", short: "جانور و مویشی", emoji: "🐄", subs: [
+        { label: "گائے، بھینس", emoji: "🐄" },
+        { label: "بکری، بھیڑ", emoji: "🐐" },
+        { label: "مرغیاں", emoji: "🐔" },
+        { label: "جانوروں کی خوراک", emoji: "🌿" },
+        { label: "دودھ کی خرید و فروخت", emoji: "🥛" },
+        { label: "ویٹرنری ڈاکٹر", emoji: "🩺" },
+        { label: "جانوروں کی ادویات", emoji: "💊" }
+      ]},
+      { id: 20, name: "Transport & Delivery (ٹرانسپورٹ اور ڈیلیوری)", short: "ٹرانسپورٹ و ڈیلیوری", emoji: "🚚", subs: [
+        { label: "سامان کی ڈیلیوری", emoji: "📦" },
+        { label: "پارسل سروس", emoji: "📮" },
+        { label: "لوڈر رکشہ", emoji: "🛺" },
+        { label: "پک اپ", emoji: "Pickup".length ? "🛻" : "🚚" },
+        { label: "ٹرک", emoji: "🚛" },
+        { label: "ٹیکسی", emoji: "🚕" },
+        { label: "موٹر سائیکل رائیڈر", emoji: "🛵" },
+        { label: "گھر سے سامان اٹھانا", emoji: "🏠" }
+      ]},
+      { id: 21, name: "Travel & Tourism (سفر اور ٹریول)", short: "سفر و ٹریول", emoji: "🚌", subs: [
+        { label: "بس ٹکٹ", emoji: "🚌" },
+        { label: "ٹرین ٹکٹ", emoji: "🚆" },
+        { label: "ہوائی ٹکٹ", emoji: "✈️" },
+        { label: "ہوٹل بکنگ", emoji: "🏨" },
+        { label: "ٹریول ایجنسی", emoji: "🗺️" },
+        { label: "ٹور گائیڈ", emoji: "🧭" },
+        { label: "گاڑی کرایہ پر", emoji: "🚗" }
+      ]},
+      { id: 22, name: "Events & Wedding (شادی اور تقریبات)", short: "شادی و تقریبات", emoji: "🎉", subs: [
+        { label: "شادی ہال", emoji: "🏛️" },
+        { label: "ڈیکوریشن", emoji: "🎊" },
+        { label: "فوٹوگرافر", emoji: "📷" },
+        { label: "ویڈیو گرافر", emoji: "🎥" },
+        { label: "کیٹرنگ", emoji: "🍽️" },
+        { label: "ٹینٹ سروس", emoji: "⛺" },
+        { label: "ساؤنڈ سسٹم", emoji: "🔊" },
+        { label: "دلہن کے کپڑے", emoji: "👰" }
+      ]},
+      { id: 23, name: "Photography & Video (فوٹوگرافی اور ویڈیو)", short: "فوٹوگرافی و ویڈیو", emoji: "📷", subs: [
+        { label: "فوٹو اسٹوڈیو", emoji: "📸" },
+        { label: "پاسپورٹ تصاویر", emoji: "🪪" },
+        { label: "شادی فوٹوگرافی", emoji: "💍" },
+        { label: "ویڈیو ایڈیٹنگ", emoji: "🎬" },
+        { label: "کیمرہ کرایہ", emoji: "🎥" },
+        { label: "فوٹو پرنٹنگ", emoji: "🖼️" }
+      ]},
+      { id: 24, name: "Workers & Skilled People (ہنرمند اور مزدور)", short: "ہنرمند و مزدور", emoji: "👷", subs: [
+        { label: "ویلڈر", emoji: "🔥" },
+        { label: "لوہار", emoji: "🔨" },
+        { label: "بڑھئی", emoji: "🪚" },
+        { label: "پینٹر", emoji: "🖌️" },
+        { label: "درزی", emoji: "🧵" },
+        { label: "الیکٹریشن", emoji: "⚡" },
+        { label: "پلمبر", emoji: "🚰" },
+        { label: "عام مزدور", emoji: "👷" },
+        { label: "ڈرائیور", emoji: "🚘" }
+      ]},
+      { id: 25, name: "Sports & Entertainment (کھیل اور تفریح)", short: "کھیل و تفریح", emoji: "🏏", subs: [
+        { label: "کرکٹ سامان", emoji: "🏏" },
+        { label: "فٹ بال", emoji: "⚽" },
+        { label: "بیڈمنٹن", emoji: "🏸" },
+        { label: "جم سامان", emoji: "🏋️" },
+        { label: "سائیکل", emoji: "🚲" },
+        { label: "کھلونے", emoji: "🧸" },
+        { label: "بچوں کے کھیل", emoji: "🛝" },
+        { label: "جم اور فٹنس سینٹر", emoji: "💪" }
+      ]},
+      { id: 26, name: "Baby & Kids (بچوں کی ضروریات)", short: "بچوں کی ضروریات", emoji: "👶", subs: [
+        { label: "ڈائپر", emoji: "🧷" },
+        { label: "بچوں کا دودھ", emoji: "🍼" },
+        { label: "بچوں کے کپڑے", emoji: "👕" },
+        { label: "فیڈر", emoji: "🍼" },
+        { label: "بیبی شیمپو", emoji: "🧴" },
+        { label: "بچوں کے کھلونے", emoji: "🧸" },
+        { label: "بیبی کیئر سامان", emoji: "👶" },
+        { label: "بچوں کا فرنیچر", emoji: "🛏️" }
+      ]},
+      { id: 27, name: "Pet Supplies (پالتو جانور)", short: "پالتو جانور", emoji: "🐾", subs: [
+        { label: "بلیوں کا سامان", emoji: "🐱" },
+        { label: "کتوں کا سامان", emoji: "🐶" },
+        { label: "جانوروں کی خوراک", emoji: "🦴" },
+        { label: "پنجرے", emoji: "🪤" },
+        { label: "پالتو جانوروں کی دیکھ بھال", emoji: " veterinaries".length ? "🐾" : "🐶" }
+      ]},
+      { id: 28, name: "Stationery & Office Supplies (اسٹیشنری اور دفتری سامان)", short: "اسٹیشنری", emoji: "✏️", subs: [
+        { label: "قلم، پنسل", emoji: "✏️" },
+        { label: "کاپیاں، رجسٹر", emoji: "📓" },
+        { label: "فائلیں", emoji: "🗂️" },
+        { label: "کاغذ", emoji: "📄" },
+        { label: "مارکر", emoji: "🖍️" },
+        { label: "اسکول بیگ", emoji: "🎒" },
+        { label: "آفس فرنیچر", emoji: "🪑" },
+        { label: "پرنٹر انک", emoji: "🖨️" }
+      ]},
+      { id: 29, name: "Security & Safety (سکیورٹی اور حفاظت)", short: "سکیورٹی و حفاظت", emoji: "🚨", subs: [
+        { label: "CCTV کیمرے", emoji: "📷" },
+        { label: "سکیورٹی الارم", emoji: "🚨" },
+        { label: "فائر ایکسٹنگوئشر", emoji: "🧯" },
+        { label: "سیفٹی ہیلمٹ", emoji: "🪖" },
+        { label: "حفاظتی دستانے", emoji: "🧤" },
+        { label: "سکیورٹی گارڈ سروس", emoji: "💂" }
+      ]},
+      { id: 30, name: "Other Services (دیگر ضروریات)", short: "30. دیگر ضروریات", emoji: "📦", subs: [
+        { label: "لانڈری", emoji: "🧺" },
+        { label: "کپڑوں کی استری", emoji: "👔" },
+        { label: "درزی", emoji: "🧵" },
+        { label: "پانی کی بوتلیں", emoji: "💧" },
+        { label: "گیس سلنڈر کی فراہمی", emoji: "🔥" },
+        { label: "تالے اور چابیاں", emoji: "🔑" },
+        { label: "گھر کی دیکھ بھال", emoji: "🛠️" },
+        { label: "دیگر مقامی خدمات", emoji: "📍" }
+      ]}
     ];
 
-    const PROVIDERS = [
-      {
-        id: 1,
-        sticker: "مستری",
-        name: "حاجی گل زمان — سینئر مستری",
-        area: "گاؤں: شمشی خیل • ضلع: بنوں",
-        rate: "روزانہ دہاڑی: Rs. 2,200",
-        location: "شمشی خیل مین روڈ (قریبی لوکیشن)",
-        extra: "چنائی، پلستر اور مرمت کا کام • Stock/Availability: دستیاب",
-        phone: "03000000000",
-        rating: "4.9 ★ (18 ریویوز)"
-      },
-      {
-        id: 2,
-        sticker: "مستری",
-        name: "طارق خان — کنسٹرکشن مستری",
-        area: "گاؤں: میراخیل • ضلع: بنوں",
-        rate: "روزانہ دہاڑی: Rs. 2,000",
-        location: "میراخیل بازار کے قریب",
-        extra: "گھروں کی تعمیر و ٹائلز کام • Home/Site Visit دستیاب",
-        phone: "03000000000",
-        rating: "4.7 ★ (12 ریویوز)"
-      },
-      {
-        id: 3,
-        sticker: "رکشہ",
-        name: "بلال رکشہ سروس",
-        area: "علاقہ: سٹی چوک • ضلع: بنوں",
-        rate: "کرایہ: لوکل / طے شدہ ریٹ",
-        location: "سٹی چوک اسٹینڈ (لوکیشن دستیاب)",
-        extra: "سواری اور ہلکا سامان • تیز سروس",
-        phone: "03000000000",
-        rating: "4.8 ★ (25 ریویوز)"
-      },
-      {
-        id: 4,
-        sticker: "رکشہ",
-        name: "عمران رکشہ پوائنٹ",
-        area: "علاقہ: شمشی خیل روڈ • ضلع: بنوں",
-        rate: "کرایہ: منصفانہ ریٹ",
-        location: "شمشی خیل اسٹاپ کے قریب",
-        extra: "صبح سے رات تک دستیاب",
-        phone: "03000000000",
-        rating: "4.6 ★ (14 ریویوز)"
-      },
-      {
-        id: 5,
-        sticker: "مزدور",
-        name: "ساجد مزدور (ہیلپر / لوڈنگ)",
-        area: "گاؤں: ککی • ضلع: بنوں",
-        rate: "روزانہ دہاڑی: Rs. 1,300",
-        location: "ککی / بنوں شہر کے قریب",
-        extra: "سامان لوڈنگ، صفائی اور تعمیری مدد",
-        phone: "03000000000",
-        rating: "4.8 ★ (16 ریویوز)"
-      },
-      {
-        id: 6,
-        sticker: "مزدور",
-        name: "فہد مزدور",
-        area: "گاؤں: شمشی خیل • ضلع: بنوں",
-        rate: "روزانہ دہاڑی: Rs. 1,400",
-        location: "شمشی خیل کے قریب",
-        extra: "فوری دستیاب • محنتی ورکر",
-        phone: "03000000000",
-        rating: "4.7 ★ (11 ریویوز)"
-      },
-      {
-        id: 7,
-        sticker: "CCTV کیمرے",
-        name: "بنوں سکیورٹی کیمرہ شاپ",
-        area: "مین بازار • ضلع: بنوں",
-        rate: "قیمت: Rs. 24,500 سے شروع",
-        location: "مین بازار دکان نمبر 4",
-        extra: "Stock Available • Home Delivery اور انسٹالیشن",
-        phone: "03000000000",
-        rating: "4.9 ★ (21 ریویوز)"
-      },
-      {
-        id: 8,
-        sticker: "سکیورٹی الارم",
-        name: "سیف ہوم الارم سینٹر",
-        area: "سٹی روڈ • ضلع: بنوں",
-        rate: "قیمت: Rs. 6,800",
-        location: "سٹی روڈ قریبی دکان",
-        extra: "Stock Available • Home Delivery دستیاب",
-        phone: "03000000000",
-        rating: "4.6 ★ (10 ریویوز)"
-      },
-      {
-        id: 9,
-        sticker: "فائر ایکسٹنگوئشر",
-        name: "سیفٹی فائر پوائنٹ",
-        area: "کمرشل ایریا • ضلع: بنوں",
-        rate: "قیمت: Rs. 5,200",
-        location: "کمرشل ایریا قریبی دکان",
-        extra: "Stock Available • Home Delivery دستیاب",
-        phone: "03000000000",
-        rating: "4.8 ★ (13 ریویوز)"
-      },
-      {
-        id: 10,
-        sticker: "سیفٹی ہیلمٹ",
-        name: "ورک سیفٹی ہیلمٹ شاپ",
-        area: "مین چوک • ضلع: بنوں",
-        rate: "قیمت: Rs. 1,150",
-        location: "مین چوک قریبی دکان",
-        extra: "Stock Available • Home Delivery دستیاب",
-        phone: "03000000000",
-        rating: "4.6 ★ (9 ریویوز)"
-      },
-      {
-        id: 11,
-        sticker: "حفاظتی دستانے",
-        name: "پروٹیکٹ گلوز ہب",
-        area: "مین چوک • ضلع: بنوں",
-        rate: "قیمت: Rs. 950",
-        location: "مین چوک قریبی دکان",
-        extra: "Stock Available • Home Delivery دستیاب",
-        phone: "03000000000",
-        rating: "4.7 ★ (8 ریویوز)"
-      },
-      {
-        id: 12,
-        sticker: "سکیورٹی گارڈ سروس",
-        name: "الگارڈ سکیورٹی سروسز",
-        area: "پورے ضلع بنوں میں",
-        rate: "ماہانہ / شفٹ ریٹ",
-        location: "بنوں سٹی آفس",
-        extra: "تربیت یافتہ گارڈز دستیاب",
-        phone: "03000000000",
-        rating: "4.9 ★ (19 ریویوز)"
-      },
-      {
-        id: 13,
-        sticker: "لانڈری",
-        name: "کلین ویو لانڈری",
-        area: "شمشی خیل / سٹی • ضلع: بنوں",
-        rate: "ریٹ: Rs. 180 / کلو",
-        location: "قریبی دکان",
-        extra: "پک اینڈ ڈراپ دستیاب",
-        phone: "03000000000",
-        rating: "4.7 ★ (15 ریویوز)"
-      },
-      {
-        id: 14,
-        sticker: "کپڑوں کی استری",
-        name: "پریس ماسٹر",
-        area: "ہاؤسنگ ایریا • ضلع: بنوں",
-        rate: "ریٹ: Rs. 40 / جوڑا",
-        location: "قریبی دکان",
-        extra: "Home Delivery دستیاب",
-        phone: "03000000000",
-        rating: "4.6 ★ (11 ریویوز)"
-      },
-      {
-        id: 15,
-        sticker: "درزی",
-        name: "شاہکار ٹیلرز",
-        area: "بازار • ضلع: بنوں",
-        rate: "سلائی: Rs. 1,400 سے شروع",
-        location: "بازار قریبی دکان",
-        extra: "وقت پر آرڈر تیار",
-        phone: "03000000000",
-        rating: "4.8 ★ (22 ریویوز)"
-      },
-      {
-        id: 16,
-        sticker: "پانی کی بوتلیں",
-        name: "پیور واٹر ڈپو",
-        area: "قریبی محلہ • ضلع: بنوں",
-        rate: "قیمت: Rs. 120 / کین",
-        location: "قریبی ڈپو",
-        extra: "فوری Home Delivery دستیاب",
-        phone: "03000000000",
-        rating: "4.9 ★ (30 ریویوز)"
-      },
-      {
-        id: 17,
-        sticker: "گیس سلنڈر کی فراہمی",
-        name: "ایل پی جی گیس پوائنٹ",
-        area: "قریبی ایجنسی • ضلع: بنوں",
-        rate: "مارکیٹ ریٹ کے مطابق",
-        location: "قریبی ایجنسی",
-        extra: "Home Delivery دستیاب",
-        phone: "03000000000",
-        rating: "4.7 ★ (17 ریویوز)"
-      },
-      {
-        id: 18,
-        sticker: "تالے اور چابیاں",
-        name: "کی ماسٹر شاپ",
-        area: "بازار • ضلع: بنوں",
-        rate: "ریٹ: Rs. 300 سے شروع",
-        location: "بازار قریبی دکان",
-        extra: "چابی سازی اور تالا مرمت",
-        phone: "03000000000",
-        rating: "4.8 ★ (14 ریویوز)"
-      },
-      {
-        id: 19,
-        sticker: "گھر کی دیکھ بھال",
-        name: "ہوم کیئر ٹیکنیشنز",
-        area: "پورے بنوں میں",
-        rate: "وزٹ: Rs. 500 سے شروع",
-        location: "مقامی سروس ٹیم",
-        extra: "پلمبنگ، الیکٹریکل اور مرمت",
-        phone: "03000000000",
-        rating: "4.8 ★ (20 ریویوز)"
-      },
-      {
-        id: 20,
-        sticker: "دیگر ضروریات",
-        name: "30. دیگر ضروریات (Other Services)",
-        area: "مقامی علاقہ • ضلع: بنوں",
-        rate: "حسب ضرورت",
-        location: "قریبی سروس پوائنٹ",
-        extra: "دیگر مقامی ضروریات اور خدمات",
-        phone: "03000000000",
-        rating: "4.7 ★ (12 ریویوز)"
-      }
+    const DEFAULT_ITEMS = [
+      { id: 1, mainId: 1, sub: "آٹا، میدہ، سوجی", shop: "بنوں فلور اینڈ کریانہ اسٹور", price: "Rs. 2,650 / تھیلا", location: "شمشی خیل مین روڈ، بنوں", stockText: "Stock Available • Home Delivery دستیاب", phone: "03000000000", rating: "4.8 ★" },
+      { id: 2, mainId: 1, sub: "گھی، کوکنگ آئل", shop: "المدینہ گروسری پوائنٹ", price: "Rs. 520 / کلو", location: "سٹی روڈ، بنوں", stockText: "Stock Available • Home Delivery دستیاب", phone: "03000000000", rating: "4.7 ★" },
+      { id: 3, mainId: 11, sub: "رکشہ سروس", shop: "بلال رکشہ سروس", price: "لوکل / طے شدہ کرایہ", location: "سٹی چوک، بنوں", stockText: "سروس دستیاب • موقع پر رابطہ کریں", phone: "03000000000", rating: "4.8 ★" },
+      { id: 4, mainId: 11, sub: "چنگچی سروس", shop: "عمران چنگچی سروس", price: "منصفانہ کرایہ", location: "شمشی خیل اسٹاپ، بنوں", stockText: "سروس دستیاب • موقع پر رابطہ کریں", phone: "03000000000", rating: "4.6 ★" },
+      { id: 5, mainId: 9, sub: "مکینک", shop: "طارق موٹر سائیکل مکینک", price: "حسب ضرورت / وزٹ", location: "مین بازار، بنوں", stockText: "سروس دستیاب • موقع پر رابطہ کریں", phone: "03000000000", rating: "4.8 ★" },
+      { id: 6, mainId: 10, sub: "کار مکینک", shop: "گل زمان کار ورکشاپ", price: "حسب ضرورت", location: "کمرشل روڈ، بنوں", stockText: "سروس دستیاب • موقع پر رابطہ کریں", phone: "03000000000", rating: "4.9 ★" },
+      { id: 7, mainId: 13, sub: "مستری", shop: "حاجی گل زمان مستری", price: "دہاڑی: Rs. 2,200", location: "شمشی خیل، بنوں", stockText: "سروس دستیاب • موقع پر رابطہ کریں", phone: "03000000000", rating: "4.9 ★" },
+      { id: 8, mainId: 13, sub: "مزدور", shop: "ساجد مزدور", price: "دہاڑی: Rs. 1,300", location: "ککی / بنوں", stockText: "سروس دستیاب • موقع پر رابطہ کریں", phone: "03000000000", rating: "4.7 ★" }
     ];
 
-    let activeSticker = "ALL";
+    let selectedMainId = null;
+    let selectedSub = null;
     let generatedOtp = "";
 
     function showToast(msg) {
@@ -746,77 +894,186 @@
       });
     }
 
-    function renderStickers() {
-      const grid = document.getElementById("stickerGrid");
-      const summary = document.getElementById("allStickersSummary");
-      grid.innerHTML = "";
-      summary.innerHTML = STICKERS.map((s, idx) => `<div>${idx + 1}. ${s.emoji} ${s.label}</div>`).join("");
+    function getAllItems() {
+      const custom = JSON.parse(localStorage.getItem("asaanbazar_custom_items") || "[]");
+      return [...custom, ...DEFAULT_ITEMS];
+    }
 
-      STICKERS.forEach(st => {
+    function renderMainStickers() {
+      const grid = document.getElementById("mainStickerGrid");
+      const overview = document.getElementById("allCategoriesOverview");
+      grid.innerHTML = "";
+      overview.innerHTML = MAIN_CATEGORIES.map(c =>
+        `<div style="margin-bottom:6px;"><strong>${c.id}. ${c.emoji} ${c.name}</strong><br><span style="font-size:11px;">${c.subs.map(s => s.emoji + " " + s.label).join(" • ")}</span></div>`
+      ).join("");
+
+      MAIN_CATEGORIES.forEach(cat => {
         const card = document.createElement("div");
-        card.className = "sticker-card" + (activeSticker === st.key ? " selected" : "");
-        card.innerHTML = `<span class="sticker-emoji">${st.emoji}</span><span class="sticker-label">${st.label}</span>`;
-        card.onclick = () => selectSticker(st.key);
+        card.className = "sticker-card" + (selectedMainId === cat.id ? " selected" : "");
+        card.innerHTML = `<span class="sticker-emoji">${cat.emoji}</span><span class="sticker-label">${cat.id}. ${cat.short}</span>`;
+        card.onclick = () => selectMainSticker(cat.id);
         grid.appendChild(card);
       });
     }
 
-    function selectSticker(key) {
-      activeSticker = key;
-      renderStickers();
-      renderProviders();
-      document.getElementById("selectedHeadingWrap").scrollIntoView({ behavior: "smooth", block: "start" });
+    function selectMainSticker(id) {
+      selectedMainId = id;
+      selectedSub = null;
+      renderMainStickers();
+      renderSubStickers();
+      renderItems();
+      document.getElementById("subStickerPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function renderProviders() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const filtered = PROVIDERS.filter(p => {
-        const matchSticker = activeSticker === "ALL" || p.sticker === activeSticker;
-        const matchQuery = !q ||
-          p.name.toLowerCase().includes(q) ||
-          p.sticker.toLowerCase().includes(q) ||
-          p.area.toLowerCase().includes(q) ||
-          p.location.toLowerCase().includes(q) ||
-          p.rate.toLowerCase().includes(q);
-        return matchSticker && matchQuery;
-      });
+    function clearSubSticker() {
+      selectedSub = null;
+      renderSubStickers();
+      renderItems();
+    }
 
-      const foundStickerObj = STICKERS.find(s => s.key === activeSticker);
-      document.getElementById("selectedStickerTitle").textContent =
-        activeSticker === "ALL"
-          ? "تمام سروسز اور بزنس اکاؤنٹس"
-          : `${foundStickerObj ? foundStickerObj.emoji + " " : ""}${activeSticker} — دستیاب اکاؤنٹس`;
+    function resetHomeFilters() {
+      selectedMainId = null;
+      selectedSub = null;
+      document.getElementById("searchInput").value = "";
+      renderMainStickers();
+      renderSubStickers();
+      renderItems();
+    }
 
-      document.getElementById("providerCount").textContent = `${filtered.length} اکاؤنٹس`;
-      const container = document.getElementById("providersContainer");
+    function renderSubStickers() {
+      const panel = document.getElementById("subStickerPanel");
+      const grid = document.getElementById("subStickerGrid");
+      const heading = document.getElementById("subStickerHeading");
 
-      if (!filtered.length) {
-        container.innerHTML = `<div class="card"><div class="meta-row">اس اسٹیکر یا سرچ کے لیے ابھی کوئی اکاؤنٹ درج نہیں ہے۔</div></div>`;
+      if (!selectedMainId) {
+        panel.style.display = "none";
         return;
       }
 
-      container.innerHTML = filtered.map(p => `
-        <div class="card">
-          <div class="provider-top">
-            <div>
-              <h4 class="provider-name">${p.name}</h4>
-              <div class="meta-row">${p.area}</div>
-              <div class="meta-row">لوکیشن: ${p.location}</div>
-            </div>
-            <span class="rate-badge">${p.rate}</span>
-          </div>
-          <div class="meta-row">${p.extra} • ${p.rating}</div>
-          <div class="btn-row">
-            <a class="btn btn-primary" href="https://wa.me/92${p.phone.slice(1)}?text=${encodeURIComponent("السلام علیکم، مجھے " + p.name + " (" + p.sticker + ") سے رابطہ کرنا ہے۔")}" target="_blank">WhatsApp</a>
-            <a class="btn btn-outline" href="tel:${p.phone}">Call</a>
-            <button class="btn btn-warn" onclick="reportProvider('${p.name}')">شکایت کریں</button>
-          </div>
-        </div>
-      `).join("");
+      const cat = MAIN_CATEGORIES.find(c => c.id === selectedMainId);
+      panel.style.display = "block";
+      heading.textContent = `${cat.emoji} ${cat.name} — ذیلی آپشنز`;
+      grid.innerHTML = "";
+
+      cat.subs.forEach(subObj => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sub-card" + (selectedSub === subObj.label ? " selected" : "");
+        btn.innerHTML = `<span class="sub-emoji">${subObj.emoji}</span><span>${subObj.label}</span>`;
+        btn.onclick = () => {
+          selectedSub = (selectedSub === subObj.label) ? null : subObj.label;
+          renderSubStickers();
+          renderItems();
+        };
+        grid.appendChild(btn);
+      });
     }
 
-    function reportProvider(name) {
-      document.getElementById("complaintTarget").value = name;
+    function renderItems() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const all = getAllItems();
+
+      const filtered = all.filter(it => {
+        const matchMain = !selectedMainId || it.mainId === selectedMainId;
+        const matchSub = !selectedSub || it.sub === selectedSub;
+        const mainObj = MAIN_CATEGORIES.find(c => c.id === it.mainId);
+        const mainName = mainObj ? mainObj.name : "";
+        const matchSearch = !q ||
+          it.shop.toLowerCase().includes(q) ||
+          it.sub.toLowerCase().includes(q) ||
+          it.location.toLowerCase().includes(q) ||
+          it.price.toLowerCase().includes(q) ||
+          mainName.toLowerCase().includes(q);
+        return matchMain && matchSub && matchSearch;
+      });
+
+      const mainObj = MAIN_CATEGORIES.find(c => c.id === selectedMainId);
+      let titleText = "تمام دکانیں، اشیاء اور خدمات";
+      if (mainObj && selectedSub) titleText = `${mainObj.emoji} ${selectedSub}`;
+      else if (mainObj) titleText = `${mainObj.emoji} ${mainObj.short}`;
+
+      document.getElementById("itemsHeadingTitle").textContent = titleText;
+      document.getElementById("itemsCount").textContent = `${filtered.length} نتائج`;
+
+      const container = document.getElementById("itemsContainer");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card"><div class="meta-row">اس ذیلی اسٹیکر کے لیے ابھی کوئی لسٹنگ موجود نہیں۔ "پوسٹس" ٹیب سے سیلر/سروس شامل کی جا سکتی ہے۔</div></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(it => {
+        const m = MAIN_CATEGORIES.find(x => x.id === it.mainId);
+        const cleanPhone = (it.phone || "03000000000").replace(/\D/g, "");
+        const waNum = cleanPhone.startsWith("0") ? "92" + cleanPhone.slice(1) : cleanPhone;
+        return `
+          <div class="card">
+            <div class="provider-top">
+              <div>
+                <h4 class="provider-name">${it.shop}</h4>
+                <div class="meta-row">کیٹیگری: ${m ? m.short : ""} • ذیلی آپشن: <strong>${it.sub}</strong></div>
+                <div class="meta-row">لوکیشن: ${it.location}</div>
+              </div>
+              <span class="rate-badge">${it.price}</span>
+            </div>
+            <div class="meta-row">${it.stockText} • ${it.rating || "4.8 ★"}</div>
+            <div class="btn-row">
+              <a class="btn btn-primary" href="https://wa.me/${waNum}?text=${encodeURIComponent("السلام علیکم، مجھے " + it.sub + " (" + it.shop + ") کے بارے میں بات کرنی ہے۔")}" target="_blank">WhatsApp</a>
+              <a class="btn btn-outline" href="tel:${cleanPhone}">Call</a>
+              <button class="btn btn-warn" onclick="reportItem('${it.shop} - ${it.sub}')">شکایت کریں</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function populateSellerSubCats() {
+      const mainId = Number(document.getElementById("sellerMainCat").value);
+      const subSel = document.getElementById("sellerSubCat");
+      const cat = MAIN_CATEGORIES.find(c => c.id === mainId);
+      subSel.innerHTML = (cat ? cat.subs : []).map(s => `<option value="${s.label}">${s.emoji} ${s.label}</option>`).join("");
+    }
+
+    function initSellerForm() {
+      const mainSel = document.getElementById("sellerMainCat");
+      mainSel.innerHTML = MAIN_CATEGORIES.map(c => `<option value="${c.id}">${c.id}. ${c.emoji} ${c.name}</option>`).join("");
+      populateSellerSubCats();
+    }
+
+    function addSellerListing() {
+      const mainId = Number(document.getElementById("sellerMainCat").value);
+      const sub = document.getElementById("sellerSubCat").value;
+      const shop = document.getElementById("sellerShopName").value.trim();
+      const price = document.getElementById("sellerPrice").value.trim();
+      const location = document.getElementById("sellerLocation").value.trim();
+      const stockText = document.getElementById("sellerStockDelivery").value;
+      const phone = document.getElementById("sellerPhone").value.trim();
+
+      if (!shop || !price || !location || !phone) {
+        showToast("دکان/سروس کا نام، قیمت، لوکیشن اور نمبر درج کریں");
+        return;
+      }
+
+      const custom = JSON.parse(localStorage.getItem("asaanbazar_custom_items") || "[]");
+      custom.unshift({
+        id: Date.now(),
+        mainId,
+        sub,
+        shop,
+        price,
+        location,
+        stockText,
+        phone,
+        rating: "نیا اکاؤنٹ ★"
+      });
+      localStorage.setItem("asaanbazar_custom_items", JSON.stringify(custom));
+      document.getElementById("sellerShopName").value = "";
+      document.getElementById("sellerPrice").value = "";
+      renderItems();
+      showToast("لسٹنگ محفوظ ہو گئی ہے");
+    }
+
+    function reportItem(label) {
+      document.getElementById("complaintTarget").value = label;
       openScreen("complaint");
       showToast("شکایت فارم کھل گیا ہے");
     }
@@ -970,8 +1227,10 @@
       `).join("");
     }
 
-    renderStickers();
-    renderProviders();
+    initSellerForm();
+    renderMainStickers();
+    renderSubStickers();
+    renderItems();
     syncUserUI();
     renderPosts();
     renderComplaints();
