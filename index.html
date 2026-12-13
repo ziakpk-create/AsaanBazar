@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ur" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AsaanBazar - Bannu Marketplace</title>
+  <title>AsaanBazar - KPK Verified Marketplace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
@@ -48,7 +48,7 @@
       line-height: 1.75;
     }
 
-    /* Full-Screen Gate for Phone + OTP on First Open */
+    /* Onboarding Gate */
     .gate-overlay {
       position: fixed;
       inset: 0;
@@ -63,7 +63,7 @@
 
     .gate-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: var(--surface);
       border-radius: 20px;
       padding: 20px 18px;
@@ -81,7 +81,6 @@
       font-size: 18px;
       font-weight: 800;
       margin: 0 0 4px;
-      color: var(--text-main);
     }
 
     .gate-sub {
@@ -101,10 +100,9 @@
       background: #f8fafc;
       border: 2px solid var(--border);
       border-radius: 14px;
-      padding: 14px 10px;
+      padding: 12px 10px;
       text-align: center;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
     }
 
     .role-choice-btn.active {
@@ -115,7 +113,6 @@
     .role-choice-title {
       font-size: 13px;
       font-weight: 800;
-      color: var(--text-main);
       display: block;
       margin-bottom: 2px;
     }
@@ -126,7 +123,7 @@
       display: block;
     }
 
-    /* Top Native App Bar */
+    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -165,7 +162,6 @@
     .brand-name {
       font-size: 17px;
       font-weight: 800;
-      color: var(--text-main);
       line-height: 1.1;
     }
 
@@ -217,43 +213,27 @@
       white-space: nowrap;
     }
 
-    .search-bar {
-      margin-top: 10px;
-      position: relative;
-      display: flex;
-      align-items: center;
+    .filter-controls {
+      margin-top: 9px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
     }
 
-    .search-bar svg {
-      position: absolute;
-      left: 12px;
-      width: 16px;
-      height: 16px;
-      color: var(--text-sub);
-      pointer-events: none;
-    }
-
-    html[dir="rtl"] .search-bar svg {
-      left: auto;
-      right: 12px;
-    }
-
-    .search-bar input {
+    .filter-controls select,
+    .filter-controls input {
       width: 100%;
       background: #f1f5f9;
-      border: 1px solid transparent;
-      border-radius: 12px;
-      padding: 9px 12px 9px 36px;
-      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 12px;
       color: var(--text-main);
       outline: none;
     }
 
-    html[dir="rtl"] .search-bar input {
-      padding: 9px 36px 9px 12px;
-    }
-
-    .search-bar input:focus {
+    .filter-controls select:focus,
+    .filter-controls input:focus {
       background: var(--surface);
       border-color: var(--brand);
     }
@@ -491,6 +471,16 @@
       margin: 2px 0;
     }
 
+    .verified-addr-box {
+      margin-top: 7px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      font-size: 11px;
+      color: var(--text-main);
+    }
+
     .price-pill {
       background: #ecfdf5;
       color: #065f46;
@@ -564,6 +554,12 @@
       margin: 0 0 6px;
       font-size: 15px;
       font-weight: 800;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .field {
@@ -671,7 +667,7 @@
 </head>
 <body>
 
-  <!-- OPENING GATE: 1. PHONE + OTP -> 2. ROLE CHOICE -> 3. MANDATORY CNIC FORM -->
+  <!-- ONBOARDING GATE -->
   <div class="gate-overlay" id="onboardingGate">
     <div class="gate-card">
       <div class="gate-brand">
@@ -679,22 +675,22 @@
           <div class="brand-logo">AB</div>
           <div>
             <div class="brand-name">AsaanBazar</div>
-            <div class="brand-loc" id="gateSubBrand">Bannu Secure Account Setup</div>
+            <div class="brand-loc" id="gateSubBrand">خیبر پختونخوا تصدیق شدہ اکاؤنٹ سیٹ اپ</div>
           </div>
         </div>
         <div class="lang-switch">
-          <button type="button" class="lang-btn active" id="gateBtnEn" onclick="setLanguage('en')">EN</button>
-          <button type="button" class="lang-btn" id="gateBtnUr" onclick="setLanguage('ur')">اردو</button>
+          <button type="button" class="lang-btn" id="gateBtnEn" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn active" id="gateBtnUr" onclick="setLanguage('ur')">اردو</button>
         </div>
       </div>
 
-      <!-- STEP A: PHONE + SEND OTP + VERIFY OTP -->
+      <!-- STEP A: PHONE + OTP -->
       <div id="gateOtpStep">
-        <h2 class="gate-title" id="gateOtpTitle">Sign In with Mobile & OTP</h2>
-        <p class="gate-sub" id="gateOtpDesc">Enter your mobile number, tap Send OTP, and paste the code to open your account.</p>
+        <h2 class="gate-title" id="gateOtpTitle">موبائل نمبر اور OTP سے اکاؤنٹ کھولیں</h2>
+        <p class="gate-sub" id="gateOtpDesc">موبائل نمبر لکھیں، Send OTP دبائیں، کوڈ پیسٹ کریں، اور پاسورڈ سیٹ کریں۔</p>
 
         <div class="field">
-          <label id="gateLblPhone">Mobile Number</label>
+          <label id="gateLblPhone">موبائل نمبر</label>
           <div style="display:flex;gap:6px;">
             <input type="tel" id="gatePhone" placeholder="03XXXXXXXXX" />
             <button type="button" class="btn btn-call" style="flex:0 0 auto;" id="gateBtnSendOtp" onclick="gateSendOtp()">Send OTP</button>
@@ -703,109 +699,134 @@
         </div>
 
         <div class="field">
-          <label id="gateLblOtp">Paste OTP Code</label>
-          <input type="text" id="gateOtpInput" maxlength="6" placeholder="Paste OTP code here" />
+          <label id="gateLblOtp">OTP کوڈ یہاں پیسٹ کریں</label>
+          <input type="text" id="gateOtpInput" maxlength="6" placeholder="OTP کوڈ پیسٹ کریں" />
         </div>
 
-        <button type="button" class="btn btn-primary" id="gateBtnVerify" onclick="gateVerifyOtp()">Verify OTP & Continue</button>
+        <div class="field">
+          <label id="gateLblPass">پاسورڈ</label>
+          <input type="password" id="gatePassword" placeholder="پاسورڈ سیٹ کریں" />
+        </div>
+
+        <button type="button" class="btn btn-primary" id="gateBtnVerify" onclick="gateVerifyOtp()">OTP تصدیق کریں اور آگے بڑھیں</button>
       </div>
 
-      <!-- STEP B & C: CHOOSE BUSINESS OR CUSTOMER + MANDATORY CNIC PROFILE FORM -->
+      <!-- STEP B & C: ROLE CHOICE + MANDATORY CNIC & KPK ADDRESS -->
       <div id="gateProfileStep" style="display:none;">
-        <h2 class="gate-title" id="gateRoleTitle">Select Account Type</h2>
-        <p class="gate-sub" id="gateRoleDesc">CNIC number is mandatory for both Business and Customer accounts for security.</p>
+        <h2 class="gate-title" id="gateRoleTitle">اکاؤنٹ کی قسم منتخب کریں</h2>
+        <p class="gate-sub" id="gateRoleDesc">اعتماد اور حفاظت کے لیے CNIC، موبائل نمبر، ضلع، علاقہ، بازار اور گلی درج کرنا لازمی ہے۔</p>
 
         <div class="role-choice-grid">
           <button type="button" class="role-choice-btn active" id="choiceBusiness" onclick="selectGateRole('business')">
-            <span class="role-choice-title" id="roleBizTitle">Business Account</span>
-            <span class="role-choice-desc" id="roleBizDesc">Shop, Worker, Rate & Address</span>
+            <span class="role-choice-title" id="roleBizTitle">بزنس / سیلر اکاؤنٹ</span>
+            <span class="role-choice-desc" id="roleBizDesc">دکان، CNIC، بازار اور ڈیلیوری</span>
           </button>
           <button type="button" class="role-choice-btn" id="choiceCustomer" onclick="selectGateRole('customer')">
-            <span class="role-choice-title" id="roleCustTitle">Customer Account</span>
-            <span class="role-choice-desc" id="roleCustDesc">Full Name, CNIC & Address</span>
+            <span class="role-choice-title" id="roleCustTitle">کسٹمر اکاؤنٹ</span>
+            <span class="role-choice-desc" id="roleCustDesc">نام، CNIC اور مکمل پتہ</span>
           </button>
         </div>
 
-        <!-- BUSINESS FORM (WITH MANDATORY CNIC) -->
+        <!-- BUSINESS FORM -->
         <div id="businessFormBox" style="margin-top:12px;">
           <div class="field">
-            <label id="bizLblOwner">Full Name / Owner Name *</label>
-            <input type="text" id="bizOwnerName" placeholder="Enter your full name" />
+            <label id="bizLblOwner">مالک کا پورا نام *</label>
+            <input type="text" id="bizOwnerName" placeholder="پورا نام" />
           </div>
           <div class="field">
-            <label id="bizLblCnic">CNIC Number (Mandatory) *</label>
+            <label id="bizLblCnic">CNIC نمبر (لازمی) *</label>
             <input type="text" id="bizCnic" placeholder="12345-1234567-1" />
           </div>
           <div class="field">
-            <label id="bizLblShop">Shop / Business / Service Name *</label>
-            <input type="text" id="bizShopName" placeholder="e.g. Al-Noor Store / Gul Zaman Mason" />
+            <label id="bizLblShop">دکان / بزنس کا نام *</label>
+            <input type="text" id="bizShopName" placeholder="مثلاً بلال الیکٹرانکس / مین بازار بنوں" />
           </div>
           <div class="field">
-            <label id="bizLblCat">Service / Category *</label>
+            <label id="bizLblCat">مین کیٹیگری (1 سے 30) *</label>
             <select id="bizCategorySelect"></select>
           </div>
-          <div class="field">
-            <label id="bizLblRate">Price or Daily Wage *</label>
-            <input type="text" id="bizRate" placeholder="e.g. Rs. 2,000 / day or Rs. 500" />
+          <div class="two-col">
+            <div class="field">
+              <label id="bizLblDist">ضلع (KPK) *</label>
+              <select id="bizDistrict" onchange="syncBazaarsFor('bizDistrict', 'bizBazaarList')"></select>
+            </div>
+            <div class="field">
+              <label id="bizLblArea">علاقہ / ٹاؤن *</label>
+              <input type="text" id="bizArea" placeholder="مثلاً شمشی خیل / حیات آباد" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label id="bizLblBazaar">بازار / مارکیٹ *</label>
+              <input type="text" id="bizBazaar" list="bizBazaarList" placeholder="ضلع کے مطابق بازار چنیں یا لکھیں" />
+              <datalist id="bizBazaarList"></datalist>
+            </div>
+            <div class="field">
+              <label id="bizLblStreet">گلی / اسٹریٹ *</label>
+              <input type="text" id="bizStreet" placeholder="مثلاً گلی نمبر 1" />
+            </div>
           </div>
           <div class="field">
-            <label id="bizLblLoc">Location (Area / Village / District) *</label>
-            <input type="text" id="bizLocation" placeholder="e.g. Shamshi Khel, Bannu" />
+            <label id="bizLblRate">قیمت یا روزانہ دہاڑی *</label>
+            <input type="text" id="bizRate" placeholder="مثلاً Rs. 2,000 / دن یا Rs. 1,500" />
           </div>
-          <div class="field">
-            <label id="bizLblAddr">Complete Address *</label>
-            <textarea id="bizAddress" rows="2" placeholder="Street, landmark, full address..."></textarea>
-          </div>
-          <button type="button" class="btn btn-primary" id="btnSaveBusiness" onclick="saveBusinessOnboarding()">Save Business & Open App</button>
+          <button type="button" class="btn btn-primary" id="btnSaveBusiness" onclick="saveBusinessOnboarding()">بزنس اکاؤنٹ محفوظ کریں اور ایپ کھولیں</button>
         </div>
 
-        <!-- CUSTOMER FORM (WITH MANDATORY CNIC) -->
+        <!-- CUSTOMER FORM -->
         <div id="customerFormBox" style="display:none;margin-top:12px;">
           <div class="field">
-            <label id="custLblName">Full Name *</label>
-            <input type="text" id="custFullName" placeholder="Enter your full name" />
+            <label id="custLblName">پورا نام *</label>
+            <input type="text" id="custFullName" placeholder="اپنا پورا نام لکھیں" />
           </div>
           <div class="field">
-            <label id="custLblCnic">CNIC Number (Mandatory) *</label>
+            <label id="custLblCnic">CNIC نمبر (لازمی) *</label>
             <input type="text" id="custCnic" placeholder="12345-1234567-1" />
           </div>
-          <div class="field">
-            <label id="custLblLoc">Area / Location *</label>
-            <input type="text" id="custLocation" placeholder="e.g. Shamshi Khel, Bannu" />
+          <div class="two-col">
+            <div class="field">
+              <label id="custLblDist">ضلع (KPK) *</label>
+              <select id="custDistrict"></select>
+            </div>
+            <div class="field">
+              <label id="custLblArea">علاقہ / ٹاؤن *</label>
+              <input type="text" id="custArea" placeholder="مثلاً شمشی خیل / حیات آباد" />
+            </div>
           </div>
           <div class="field">
-            <label id="custLblAddr">Complete Address *</label>
-            <textarea id="custAddress" rows="2" placeholder="House, street, full address..."></textarea>
+            <label id="custLblAddr">بازار، گلی اور مکمل پتہ *</label>
+            <textarea id="custAddress" rows="2" placeholder="بازار کا نام، گلی نمبر، مکان/دکان نمبر..."></textarea>
           </div>
-          <button type="button" class="btn btn-primary" id="btnSaveCustomer" onclick="saveCustomerOnboarding()">Save Customer & Open App</button>
+          <button type="button" class="btn btn-primary" id="btnSaveCustomer" onclick="saveCustomerOnboarding()">کسٹمر اکاؤنٹ محفوظ کریں اور ایپ کھولیں</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- TOP APP BAR -->
+  <!-- TOP BAR WITH KPK DISTRICT / BAZAAR FILTER & SEARCH -->
   <header class="topbar">
     <div class="topbar-row">
       <div class="brand-wrap">
         <div class="brand-logo">AB</div>
         <div>
           <div class="brand-name">AsaanBazar</div>
-          <div class="brand-loc" id="locLabel">Bannu • Local Services & Shops</div>
+          <div class="brand-loc" id="locLabel">خیبر پختونخوا • تمام 21 اضلاع اور بازار</div>
         </div>
       </div>
 
       <div class="top-actions">
         <div class="lang-switch">
-          <button type="button" class="lang-btn active" id="btnEn" onclick="setLanguage('en')">EN</button>
-          <button type="button" class="lang-btn" id="btnUr" onclick="setLanguage('ur')">اردو</button>
+          <button type="button" class="lang-btn" id="btnEn" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn active" id="btnUr" onclick="setLanguage('ur')">اردو</button>
         </div>
-        <button type="button" class="account-chip" id="accountChip" onclick="switchTab('account')">Account</button>
+        <button type="button" class="account-chip" id="accountChip" onclick="switchTab('account')">اکاؤنٹ</button>
       </div>
     </div>
 
-    <div class="search-bar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input type="text" id="searchInput" placeholder="Search shops, mason, rickshaw, grocery, mechanic..." oninput="renderItems()" />
+    <div class="filter-controls">
+      <select id="filterDistrict" onchange="onFilterDistrictChange()"></select>
+      <input type="text" id="searchInput" list="topBazaarList" placeholder="بازار، علاقہ، گلی، دکان یا سامان تلاش کریں..." oninput="renderItems()" />
+      <datalist id="topBazaarList"></datalist>
     </div>
   </header>
 
@@ -815,101 +836,128 @@
     <section id="tab-home" class="screen active">
       <div class="hero-card">
         <div>
-          <span class="hero-tag" id="heroTag">BANNU MARKETPLACE</span>
-          <h1 class="hero-title" id="heroTitle">Find Trusted Shops & Skilled Workers</h1>
-          <p class="hero-sub" id="heroSub">CNIC Verified Profiles • WhatsApp, Call & Home Delivery</p>
+          <span class="hero-tag" id="heroTag">KPK تصدیق شدہ دکاندار اور ڈیلیوری</span>
+          <h1 class="hero-title" id="heroTitle">خیبر پختونخوا کے تمام بازاروں میں محفوظ خرید و فروخت</h1>
+          <p class="hero-sub" id="heroSub">ہر سیلر کا موبائل نمبر، CNIC، ضلع، علاقہ، بازار اور گلی واضح دکھائی دیتی ہے</p>
         </div>
-        <button type="button" class="hero-cta" id="heroCta" onclick="switchTab('posts')">+ Post / Add</button>
+        <button type="button" class="hero-cta" id="heroCta" onclick="switchTab('posts')">+ بیچیں / پوسٹ</button>
       </div>
 
       <div class="section-head">
-        <h2 id="quickTitle">Popular Services</h2>
-        <button type="button" class="link-btn" id="resetBtn" onclick="resetFilters()">Show All</button>
+        <h2 id="quickTitle">اہم کیٹیگریز</h2>
+        <button type="button" class="link-btn" id="resetBtn" onclick="resetFilters()">سب دکھائیں</button>
       </div>
       <div class="quick-strip" id="quickStrip"></div>
 
       <div class="section-head">
-        <h2 id="allCatTitle">All Categories (1–30)</h2>
-        <span style="font-size:11px;color:var(--text-sub);" id="catHint">Tap icon to open</span>
+        <h2 id="allCatTitle">تمام کیٹیگریز (1 سے 30)</h2>
+        <span style="font-size:11px;color:var(--text-sub);" id="catHint">کھولنے کے لیے آئیکن دبائیں</span>
       </div>
       <div class="app-icon-grid" id="categoryGrid"></div>
 
       <div class="sub-box" id="subPanel" style="display:none;">
         <div class="section-head" style="margin:0;">
-          <h2 id="subPanelTitle">Subcategories</h2>
-          <button type="button" class="link-btn" id="allSubBtn" onclick="clearSubFilter()">All</button>
+          <h2 id="subPanelTitle">ذیلی کیٹیگریز</h2>
+          <button type="button" class="link-btn" id="allSubBtn" onclick="clearSubFilter()">سب</button>
         </div>
         <div class="sub-chips" id="subChips"></div>
       </div>
 
       <div class="section-head" id="resultsAnchor">
-        <h2 id="resultsTitle">Available Shops & Services</h2>
+        <h2 id="resultsTitle">دستیاب دکانیں، سامان اور خدمات</h2>
         <span style="font-size:11px;color:var(--text-sub);" id="resultsCount"></span>
       </div>
       <div id="itemsList"></div>
     </section>
 
-    <!-- 2. SELLER ADD & COMMUNITY POSTS -->
+    <!-- 2. SELLER SELL / DELIVERY FORM & COMMUNITY POSTS -->
     <section id="tab-posts" class="screen">
       <div class="panel-card">
-        <h3 id="sellerFormTitle">Add Shop Product or Service (Seller)</h3>
-        <div class="field">
-          <label id="lblMainCat">Main Category (1–30)</label>
-          <select id="sellerMainCat" onchange="populateSellerSubs()"></select>
+        <h3 id="sellerFormTitle">سامان بیچیں / ڈیلیوری دیں (مکمل پتہ اور CNIC کے ساتھ)</h3>
+        <div class="two-col">
+          <div class="field">
+            <label id="lblMainCat">مین کیٹیگری (1 سے 30)</label>
+            <select id="sellerMainCat" onchange="populateSellerSubs()"></select>
+          </div>
+          <div class="field">
+            <label id="lblSubCat">ذیلی کیٹیگری</label>
+            <select id="sellerSubCat"></select>
+          </div>
         </div>
         <div class="field">
-          <label id="lblSubCat">Subcategory</label>
-          <select id="sellerSubCat"></select>
+          <label id="lblShopName">سامان / سروس اور دکان کا نام *</label>
+          <input type="text" id="sellerShopName" placeholder="مثلاً موبائل چارجر - المدینہ شاپ" />
         </div>
-        <div class="field">
-          <label id="lblShopName">Shop / Worker Name</label>
-          <input type="text" id="sellerShopName" placeholder="e.g. Al-Madina Store / Bilal Mechanic" />
+        <div class="two-col">
+          <div class="field">
+            <label id="lblPrice">قیمت یا روزانہ دہاڑی *</label>
+            <input type="text" id="sellerPrice" placeholder="مثلاً Rs. 1,200" />
+          </div>
+          <div class="field">
+            <label id="lblSellerCnic">سیلر CNIC *</label>
+            <input type="text" id="sellerCnic" placeholder="12345-1234567-1" />
+          </div>
         </div>
-        <div class="field">
-          <label id="lblPrice">Price or Daily Wage</label>
-          <input type="text" id="sellerPrice" placeholder="e.g. Rs. 2,200 / day or Rs. 500" />
+        <div class="two-col">
+          <div class="field">
+            <label id="lblSellerDist">ضلع (KPK) *</label>
+            <select id="sellerDistrict" onchange="syncBazaarsFor('sellerDistrict', 'sellerBazaarList')"></select>
+          </div>
+          <div class="field">
+            <label id="lblSellerArea">علاقہ / ٹاؤن *</label>
+            <input type="text" id="sellerArea" placeholder="مثلاً شمشی خیل / حیات آباد" />
+          </div>
         </div>
-        <div class="field">
-          <label id="lblLocation">Shop / Area Location</label>
-          <input type="text" id="sellerLocation" placeholder="e.g. Shamshi Khel, Bannu" />
+        <div class="two-col">
+          <div class="field">
+            <label id="lblSellerBazaar">بازار / مارکیٹ *</label>
+            <input type="text" id="sellerBazaar" list="sellerBazaarList" placeholder="بازار کا نام چنیں یا لکھیں" />
+            <datalist id="sellerBazaarList"></datalist>
+          </div>
+          <div class="field">
+            <label id="lblSellerStreet">گلی / اسٹریٹ *</label>
+            <input type="text" id="sellerStreet" placeholder="مثلاً گلی نمبر 1" />
+          </div>
         </div>
-        <div class="field">
-          <label id="lblStock">Availability & Delivery</label>
-          <select id="sellerStock">
-            <option value="stock_delivery">Stock Available • Home Delivery</option>
-            <option value="service_ready">Service Available • On-Site / Visit</option>
-            <option value="out_stock">Out of Stock</option>
-          </select>
+        <div class="two-col">
+          <div class="field">
+            <label id="lblStock">اسٹاک اور ڈیلیوری</label>
+            <select id="sellerStock">
+              <option value="stock_delivery">اسٹاک دستیاب • ڈیلیوری</option>
+              <option value="service_ready">سروس دستیاب • موقع پر وزٹ</option>
+              <option value="out_stock">اسٹاک ختم</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="lblSellerPhone">واٹس ایپ / کال نمبر *</label>
+            <input type="tel" id="sellerPhone" placeholder="03XXXXXXXXX" />
+          </div>
         </div>
-        <div class="field">
-          <label id="lblSellerPhone">WhatsApp / Call Number</label>
-          <input type="tel" id="sellerPhone" placeholder="03XXXXXXXXX" />
-        </div>
-        <button type="button" class="btn btn-primary" id="btnSaveListing" onclick="saveSellerItem()">Save Listing</button>
+        <button type="button" class="btn btn-primary" id="btnSaveListing" onclick="saveSellerItem()">سامان / ڈیلیوری شائع کریں</button>
       </div>
 
       <div class="panel-card">
-        <h3 id="postFormTitle">Create Post (Business Stock or Customer Sale)</h3>
+        <h3 id="postFormTitle">نئی پوسٹ لگائیں (بزنس یا کسٹمر)</h3>
         <div class="field">
-          <label id="lblPostType">Post Type</label>
+          <label id="lblPostType">پوسٹ کی قسم</label>
           <select id="postRole">
-            <option value="business">Business Post (New Stock / Offer Arrived)</option>
-            <option value="customer">Customer Post (Sell Personal Item)</option>
+            <option value="business">بزنس پوسٹ (نیا سامان / آفر آیا ہے)</option>
+            <option value="customer">کسٹمر پوسٹ (ذاتی چیز بیچنی ہے)</option>
           </select>
         </div>
         <div class="field">
-          <label id="lblPostDesc">Description</label>
-          <textarea id="postText" rows="3" placeholder="Write details about new stock or item to sell..."></textarea>
+          <label id="lblPostDesc">تفصیل</label>
+          <textarea id="postText" rows="2" placeholder="نیا اسٹاک یا فروخت کی تفصیل..."></textarea>
         </div>
         <div class="field">
-          <label id="lblPostPhone">Contact Number</label>
+          <label id="lblPostPhone">رابطہ نمبر</label>
           <input type="tel" id="postPhone" placeholder="03XXXXXXXXX" />
         </div>
-        <button type="button" class="btn btn-primary" id="btnPublishPost" onclick="publishPost()">Publish Post</button>
+        <button type="button" class="btn btn-primary" id="btnPublishPost" onclick="publishPost()">پوسٹ شائع کریں</button>
       </div>
 
       <div class="section-head">
-        <h2 id="feedTitle">Recent Community Posts</h2>
+        <h2 id="feedTitle">تازہ ترین پوسٹس</h2>
       </div>
       <div id="postsList"></div>
     </section>
@@ -917,73 +965,228 @@
     <!-- 3. COMPLAINT SYSTEM -->
     <section id="tab-complaint" class="screen">
       <div class="panel-card">
-        <h3 id="compTitle">Report Wrong Info or Fake Order (To Admin)</h3>
+        <h3 id="compTitle">غلط معلومات، دھوکہ یا غلط آرڈر کی شکایت (ایڈمن کو)</h3>
         <div class="field">
-          <label id="lblCompType">Complaint Category</label>
+          <label id="lblCompType">شکایت کی قسم</label>
           <select id="complaintType">
-            <option value="Wrong Information">Wrong Information</option>
-            <option value="Wrong / Fake Order">Wrong / Fake Order</option>
-            <option value="Service / Delivery Issue">Service / Delivery Issue</option>
+            <option value="Wrong Information">غلط معلومات</option>
+            <option value="Wrong / Fake Order">غلط / جعلی آرڈر</option>
+            <option value="Delivery / Fraud Issue">ڈیلیوری یا فراڈ کا مسئلہ</option>
           </select>
         </div>
         <div class="field">
-          <label id="lblCompTarget">Shop, Worker, or Order Reference</label>
-          <input type="text" id="complaintTarget" placeholder="Enter shop name, worker, or phone" />
+          <label id="lblCompTarget">سیلر / دکان / آرڈر کی تفصیل</label>
+          <input type="text" id="complaintTarget" placeholder="دکان کا نام، بازار، یا فون نمبر" />
         </div>
         <div class="field">
-          <label id="lblCompDesc">Details</label>
-          <textarea id="complaintDesc" rows="3" placeholder="Describe the issue clearly..."></textarea>
+          <label id="lblCompDesc">مکمل تفصیل</label>
+          <textarea id="complaintDesc" rows="3" placeholder="مسئلہ تفصیل سے لکھیں..."></textarea>
         </div>
-        <button type="button" class="btn btn-primary" id="btnSubmitComp" onclick="submitComplaint()">Send to Admin</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitComp" onclick="submitComplaint()">ایڈمن کو بھیجیں</button>
       </div>
 
       <div class="section-head">
-        <h2 id="compLogTitle">Admin Complaint Log</h2>
+        <h2 id="compLogTitle">ایڈمن شکایت لاگ</h2>
       </div>
       <div id="complaintsList"></div>
     </section>
 
-    <!-- 4. ACCOUNT DETAILS & SWITCH -->
+    <!-- 4. ACCOUNT DETAILS -->
     <section id="tab-account" class="screen">
       <div class="panel-card" id="accountSummaryCard">
-        <h3 id="accCardTitle">Verified Account Details</h3>
+        <h3 id="accCardTitle">تصدیق شدہ اکاؤنٹ کی تفصیلات</h3>
         <div id="accountDetailsBody" class="listing-meta" style="margin:8px 0 12px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-call" id="btnEditAccount" onclick="reopenAccountSetup()">Change Account / Edit Details</button>
-          <button type="button" class="btn btn-report" id="btnResetSession" onclick="resetAccountSession()">Sign Out / New OTP</button>
+          <button type="button" class="btn btn-call" id="btnEditAccount" onclick="reopenAccountSetup()">اکاؤنٹ تبدیل / ترمیم کریں</button>
+          <button type="button" class="btn btn-report" id="btnResetSession" onclick="resetAccountSession()">سائن آؤٹ / نیا OTP</button>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-bar">
     <button type="button" class="tab-btn active" data-tab="home" onclick="switchTab('home')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
-      <span id="navHome">Home</span>
+      <span id="navHome">ہوم</span>
     </button>
     <button type="button" class="tab-btn" data-tab="posts" onclick="switchTab('posts')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
-      <span id="navPosts">Add / Posts</span>
+      <span id="navPosts">بیچیں / پوسٹ</span>
     </button>
     <button type="button" class="tab-btn" data-tab="complaint" onclick="switchTab('complaint')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0z"/></svg>
-      <span id="navComp">Report</span>
+      <span id="navComp">شکایت</span>
     </button>
     <button type="button" class="tab-btn" data-tab="account" onclick="switchTab('account')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
-      <span id="navAcc">Account</span>
+      <span id="navAcc">اکاؤنٹ</span>
     </button>
     <button type="button" class="tab-btn" onclick="toggleLanguage()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-      <span id="navLang">اردو</span>
+      <span id="navLang">English</span>
     </button>
   </nav>
 
   <div class="toast" id="toast"></div>
 
   <script>
+    const KPK_DISTRICTS = [
+      {
+        id: "Peshawar", en: "Peshawar", ur: "پشاور",
+        bazaars: [
+          "قصہ خوانی بازار", "صدر بازار", "کارخانو مارکیٹ", "نمک منڈی", "چوک یادگار بازار",
+          "اندرون شہر بازار", "گورا بازار", "شاہی باغ بازار", "اشرف روڈ بازار", "خیبر بازار",
+          "رامداس بازار", "کریم پورہ بازار", "مینا بازار", "سبزی منڈی", "ریتی بازار",
+          "شفیع مارکیٹ", "ڈبگری گارڈن مارکیٹ", "ہشت نگری بازار", "یونیورسٹی ٹاؤن مارکیٹ",
+          "حیات آباد مارکیٹ", "بورڈ بازار", "تہکال بازار", "یکہ توت بازار", "کوہاٹی گیٹ بازار", "گنج بازار"
+        ]
+      },
+      {
+        id: "Bannu", en: "Bannu", ur: "بنوں",
+        bazaars: [
+          "مین بازار بنوں", "مروت بازار", "کینٹ بازار", "صدر بازار", "حوید بازار",
+          "ڈومیل بازار", "بکاخیل بازار", "سرائے نورنگ بازار", "بازار احمد خان", "منڈان بازار",
+          "ککی بازار", "میریان بازار", "جانی خیل بازار", "نورڑ بازار", "غوریوالہ بازار",
+          "ممند خیل بازار", "سبزی منڈی بنوں", "غلہ منڈی بنوں"
+        ]
+      },
+      {
+        id: "Lakki Marwat", en: "Lakki Marwat", ur: "لکی مروت",
+        bazaars: [
+          "لکی مین بازار", "سرائے نورنگ مین بازار", "تختی خیل بازار", "نورنگ بازار",
+          "غزنی خیل بازار", "پیزو بازار", "وانڈہ امیر بازار", "تاجوری بازار",
+          "درہ پیزو بازار", "میلہ منڈی", "سبزی منڈی", "غلہ منڈی"
+        ]
+      },
+      {
+        id: "Kohat", en: "Kohat", ur: "کوہاٹ",
+        bazaars: [
+          "کوہاٹ مین بازار", "کچہری بازار", "صدر بازار", "بنوں روڈ بازار", "پشاور روڈ مارکیٹ",
+          "ٹل بازار", "لاچی بازار", "درہ آدم خیل بازار", "استرزئی بازار", "گمبٹ بازار",
+          "سبزی منڈی", "غلہ منڈی"
+        ]
+      },
+      {
+        id: "Karak", en: "Karak", ur: "کرک",
+        bazaars: [
+          "کرک مین بازار", "تخت نصرتی بازار", "بانڈہ داؤد شاہ بازار", "صابر آباد بازار",
+          "امبیری کلے بازار", "ٹیری بازار", "گرگری بازار", "میٹھا خیل بازار",
+          "چوکارہ بازار", "سبزی منڈی", "غلہ منڈی"
+        ]
+      },
+      {
+        id: "Mardan", en: "Mardan", ur: "مردان",
+        bazaars: [
+          "مردان مین بازار", "تخت بھائی بازار", "رستم بازار", "کاٹلنگ بازار", "شیرگڑھ بازار",
+          "پار ہوتی بازار", "گوجر گڑھی بازار", "بخشالی بازار", "جبر بازار", "سبزی منڈی", "غلہ منڈی"
+        ]
+      },
+      {
+        id: "Swabi", en: "Swabi", ur: "صوابی",
+        bazaars: [
+          "صوابی مین بازار", "ٹوپی بازار", "لاہور بازار", "رزڑ بازار", "چھوٹا لاہور بازار",
+          "یار حسین بازار", "گدون بازار", "زیدہ بازار", "ترلائی بازار", "سبزی منڈی"
+        ]
+      },
+      {
+        id: "Nowshera", en: "Nowshera", ur: "نوشہرہ",
+        bazaars: [
+          "نوشہرہ کینٹ بازار", "نوشہرہ کلاں بازار", "رسالپور بازار", "اکوڑہ خٹک بازار",
+          "پبی بازار", "جہانگیرہ بازار", "خیرآباد بازار", "حکیم آباد بازار", "مانکی شریف بازار"
+        ]
+      },
+      {
+        id: "Charsadda", en: "Charsadda", ur: "چارسدہ",
+        bazaars: [
+          "چارسدہ مین بازار", "شبقدر بازار", "تنگی بازار", "اتمانزئی بازار",
+          "ترنگزئی بازار", "پڑانگ بازار", "عمرزئی بازار", "ڈھیری زرداد بازار"
+        ]
+      },
+      {
+        id: "Haripur", en: "Haripur", ur: "ہری پور",
+        bazaars: [
+          "ہری پور مین بازار", "خانپور بازار", "غازی بازار", "سرائے صالح بازار",
+          "تربیلا بازار", "حطار مارکیٹ", "پنڈ ہاشم خان بازار"
+        ]
+      },
+      {
+        id: "Abbottabad", en: "Abbottabad", ur: "ایبٹ آباد",
+        bazaars: [
+          "ایبٹ آباد مین بازار", "کینٹ بازار", "منڈیاں بازار", "سپلائی بازار",
+          "جناح آباد مارکیٹ", "نواں شہر بازار", "حویلیاں بازار", "لورہ بازار", "قلندر آباد بازار"
+        ]
+      },
+      {
+        id: "Swat", en: "Swat", ur: "سوات",
+        bazaars: [
+          "مینگورہ مین بازار", "سیدو شریف بازار", "رحیم آباد بازار", "مٹہ بازار",
+          "خوازہ خیلہ بازار", "کبل بازار", "بریکوٹ بازار", "چارباغ بازار",
+          "مدین بازار", "بحرین بازار", "کالام بازار", "شموزئی بازار"
+        ]
+      },
+      {
+        id: "Dir", en: "Dir", ur: "دیر",
+        bazaars: [
+          "تیمرگرہ مین بازار", "دیر بازار", "چکدرہ بازار", "واری بازار",
+          "ثمر باغ بازار", "میدان بازار", "تالاش بازار", "براول بازار", "واڑی بازار"
+        ]
+      },
+      {
+        id: "Malakand", en: "Malakand", ur: "مالاکنڈ",
+        bazaars: [
+          "بٹ خیلہ مین بازار", "درگئی بازار", "تھانہ بازار", "سخاکوٹ بازار",
+          "آلہ ڈھنڈ بازار", "پلئی بازار"
+        ]
+      },
+      {
+        id: "Mansehra", en: "Mansehra", ur: "مانسہرہ",
+        bazaars: [
+          "مانسہرہ مین بازار", "بالاکوٹ بازار", "اوگی بازار", "شنکیاری بازار",
+          "بفہ بازار", "دربند بازار", "گڑھی حبیب اللہ بازار"
+        ]
+      },
+      {
+        id: "Buner", en: "Buner", ur: "بونیر",
+        bazaars: [
+          "ڈگر بازار", "سواڑی بازار", "پیر بابا بازار", "چغرزئی بازار", "گاگرہ بازار", "امبیلہ بازار"
+        ]
+      },
+      {
+        id: "Shangla", en: "Shangla", ur: "شانگلہ",
+        bazaars: [
+          "الپوری بازار", "بشام بازار", "پورن بازار", "کروڑہ بازار", "چکیسر بازار", "مارتونگ بازار"
+        ]
+      },
+      {
+        id: "Chitral", en: "Chitral", ur: "چترال",
+        bazaars: [
+          "چترال مین بازار", "دروش بازار", "بونی بازار", "مستوج بازار",
+          "گرم چشمہ بازار", "ایون بازار", "مستوج روڈ مارکیٹ"
+        ]
+      },
+      {
+        id: "Kohistan", en: "Kohistan", ur: "کوہستان",
+        bazaars: [
+          "داسو بازار", "پٹن بازار", "کمیلہ بازار", "دوبیر بازار", "رانولیا بازار"
+        ]
+      },
+      {
+        id: "Tank", en: "Tank", ur: "ٹانک",
+        bazaars: [
+          "ٹانک مین بازار", "جنڈولہ بازار", "گومل بازار"
+        ]
+      },
+      {
+        id: "Dera Ismail Khan", en: "Dera Ismail Khan", ur: "ڈیرہ اسماعیل خان",
+        bazaars: [
+          "توپانوالہ بازار", "کلاں بازار", "صدر بازار", "بنوں اڈہ بازار", "کوٹلی امام بازار",
+          "پہاڑپور بازار", "درابن بازار", "پروآ بازار", "کلاچی بازار", "یارک بازار",
+          "سبزی منڈی", "غلہ منڈی"
+        ]
+      }
+    ];
+
     const ICONS = {
       bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>',
       leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
@@ -1017,434 +1220,112 @@
     };
 
     const CATEGORIES = [
-      { id: 1, icon: "bag", bg: "#eff6ff", fg: "#1d4ed8", en: "Grocery & Food", ur: "کھانے پینے کی اشیاء",
-        subs: [
-          { en: "Flour, Maida, Suji", ur: "آٹا، میدہ، سوجی" },
-          { en: "Rice, Pulses, Chickpeas", ur: "چاول، دالیں، چنے" },
-          { en: "Sugar, Salt, Spices", ur: "چینی، نمک، مصالحے" },
-          { en: "Ghee & Cooking Oil", ur: "گھی، کوکنگ آئل" },
-          { en: "Milk, Yogurt, Butter, Cheese", ur: "دودھ، دہی، مکھن، پنیر" },
-          { en: "Eggs, Meat, Chicken, Fish", ur: "انڈے، گوشت، مرغی، مچھلی" },
-          { en: "Tea, Coffee, Juice, Water", ur: "چائے، کافی، جوس، پانی" },
-          { en: "Biscuits, Chips, Sweets", ur: "بسکٹ، چپس، مٹھائیاں" }
-        ]
-      },
-      { id: 2, icon: "leaf", bg: "#ecfdf5", fg: "#059669", en: "Vegetables & Fruits", ur: "سبزیاں اور پھل",
-        subs: [
-          { en: "Tomato, Potato, Onion", ur: "ٹماٹر، آلو، پیاز" },
-          { en: "Garlic, Ginger, Chili", ur: "لہسن، ادرک، مرچ" },
-          { en: "Cabbage, Spinach, Okra", ur: "گوبھی، پالک، بھنڈی" },
-          { en: "Cucumber, Carrot, Radish", ur: "کھیرا، گاجر، مولی" },
-          { en: "Apple, Banana, Mango, Orange", ur: "سیب، کیلا، آم، مالٹا" },
-          { en: "Grapes, Pomegranate, Watermelon", ur: "انگور، انار، تربوز" },
-          { en: "Fresh & Seasonal Fruits", ur: "تازہ اور موسمی پھل" }
-        ]
-      },
-      { id: 3, icon: "phone", bg: "#f5f3ff", fg: "#6d28d9", en: "Mobile & Electronics", ur: "موبائل اور الیکٹرانکس",
-        subs: [
-          { en: "Mobile Phones", ur: "موبائل فون" },
-          { en: "Chargers & Cables", ur: "چارجر، کیبل" },
-          { en: "Handsfree & Headphones", ur: "ہینڈز فری، ہیڈ فون" },
-          { en: "Mobile Covers & Glass", ur: "موبائل کور، گلاس" },
-          { en: "Power Banks", ur: "پاور بینک" },
-          { en: "Smart Watches", ur: "اسمارٹ واچ" },
-          { en: "Laptop & Computer", ur: "لیپ ٹاپ، کمپیوٹر" },
-          { en: "Printer & Scanner", ur: "پرنٹر، اسکینر" },
-          { en: "Mobile & PC Repair", ur: "موبائل اور کمپیوٹر مرمت" }
-        ]
-      },
-      { id: 4, icon: "shirt", bg: "#fff1f2", fg: "#e11d48", en: "Clothing & Fashion", ur: "کپڑے اور فیشن",
-        subs: [
-          { en: "Men's Clothing", ur: "مردانہ کپڑے" },
-          { en: "Women's Clothing", ur: "زنانہ کپڑے" },
-          { en: "Kids' Clothing", ur: "بچوں کے کپڑے" },
-          { en: "Shalwar Kameez", ur: "شلوار قمیض" },
-          { en: "Jeans & Shirts", ur: "جینز، شرٹس" },
-          { en: "Shoes & Slippers", ur: "جوتے، چپل" },
-          { en: "Socks", ur: "جرابیں" },
-          { en: "Caps & Belts", ur: "ٹوپیاں، بیلٹ" },
-          { en: "Tailor & Stitching", ur: "درزی اور سلائی" }
-        ]
-      },
-      { id: 5, icon: "spark", bg: "#fdf2f8", fg: "#db2777", en: "Cosmetics & Beauty", ur: "کاسمیٹکس اور بیوٹی",
-        subs: [
-          { en: "Soap & Shampoo", ur: "صابن، شیمپو" },
-          { en: "Face Wash & Cream", ur: "فیس واش، کریم" },
-          { en: "Perfume & Body Spray", ur: "پرفیوم، باڈی اسپرے" },
-          { en: "Makeup Items", ur: "میک اپ کا سامان" },
-          { en: "Hair Oil", ur: "ہیئر آئل" },
-          { en: "Combs & Brushes", ur: "کنگھی، برش" },
-          { en: "Beauty Parlor", ur: "بیوٹی پارلر" },
-          { en: "Barber / Hair Salon", ur: "حجام / باربر" }
-        ]
-      },
-      { id: 6, icon: "sofa", bg: "#fffbeb", fg: "#d97706", en: "Home & Household", ur: "گھر کا سامان",
-        subs: [
-          { en: "Furniture", ur: "فرنیچر" },
-          { en: "Bed & Sofa", ur: "بیڈ، صوفہ" },
-          { en: "Wardrobe, Table, Chairs", ur: "الماری، میز، کرسیاں" },
-          { en: "Utensils, Plates, Glasses", ur: "برتن، پلیٹیں، گلاس" },
-          { en: "Curtains & Carpets", ur: "پردے، قالین" },
-          { en: "Mattresses & Pillows", ur: "گدے، تکیے" },
-          { en: "Fans & Bulbs", ur: "پنکھے، بلب" },
-          { en: "Fridge & Washing Machine", ur: "فریج، واشنگ مشین" },
-          { en: "Kitchenware", ur: "کچن کا سامان" }
-        ]
-      },
-      { id: 7, icon: "clean", bg: "#ecfeff", fg: "#0891b2", en: "Cleaning Supplies", ur: "صفائی کا سامان",
-        subs: [
-          { en: "Washing Powder", ur: "واشنگ پاؤڈر" },
-          { en: "Dish Wash", ur: "ڈش واش" },
-          { en: "Phenyl", ur: "فینائل" },
-          { en: "Bleach", ur: "بلیچ" },
-          { en: "Broom & Mop", ur: "جھاڑو، پوچا" },
-          { en: "Tissue Paper", ur: "ٹشو پیپر" },
-          { en: "Toilet Cleaner", ur: "ٹوائلٹ کلینر" },
-          { en: "Garbage Bags", ur: "کچرے کے تھیلے" }
-        ]
-      },
-      { id: 8, icon: "med", bg: "#fef2f2", fg: "#dc2626", en: "Medical & Health", ur: "میڈیکل اور صحت",
-        subs: [
-          { en: "Medical Store / Pharmacy", ur: "میڈیکل اسٹور" },
-          { en: "Doctor", ur: "ڈاکٹر" },
-          { en: "General Physician", ur: "جنرل فزیشن" },
-          { en: "Child Specialist", ur: "بچوں کے ڈاکٹر" },
-          { en: "Dentist", ur: "ڈینٹسٹ" },
-          { en: "Laboratory Tests", ur: "لیبارٹری ٹیسٹ" },
-          { en: "Ultrasound", ur: "الٹراساؤنڈ" },
-          { en: "Ambulance", ur: "ایمبولینس" },
-          { en: "First Aid Supplies", ur: "فرسٹ ایڈ سامان" }
-        ]
-      },
-      { id: 9, icon: "bike", bg: "#f1f5f9", fg: "#334155", en: "Motorcycle & Bike", ur: "موٹر سائیکل",
-        subs: [
-          { en: "Bike Buy & Sell", ur: "موٹر سائیکل خرید و فروخت" },
-          { en: "Bike Mechanic", ur: "مکینک" },
-          { en: "Engine Oil", ur: "انجن آئل" },
-          { en: "Tyre & Tube", ur: "ٹائر، ٹیوب" },
-          { en: "Bike Battery", ur: "بیٹری" },
-          { en: "Chain & Sprocket", ur: "چین، سپروکٹ" },
-          { en: "Helmet", ur: "ہیلمٹ" },
-          { en: "Bike Wash", ur: "موٹر سائیکل واش" },
-          { en: "Spare Parts", ur: "اسپیئر پارٹس" }
-        ]
-      },
-      { id: 10, icon: "car", bg: "#eff6ff", fg: "#2563eb", en: "Cars & Vehicles", ur: "گاڑی",
-        subs: [
-          { en: "Car Buy & Sell", ur: "کار خرید و فروخت" },
-          { en: "Car Mechanic", ur: "کار مکینک" },
-          { en: "Car Electrician", ur: "کار الیکٹریشن" },
-          { en: "Tyres & Battery", ur: "ٹائر، بیٹری" },
-          { en: "Car Wash", ur: "کار واش" },
-          { en: "Oil Change", ur: "آئل چینج" },
-          { en: "Car Spare Parts", ur: "گاڑی کے اسپیئر پارٹس" },
-          { en: "Rent a Car", ur: "کار رینٹ" }
-        ]
-      },
-      { id: 11, icon: "auto", bg: "#fefce8", fg: "#ca8a04", en: "Rickshaw & Chingchi", ur: "رکشہ اور چنگچی",
-        subs: [
-          { en: "Rickshaw Service", ur: "رکشہ سروس" },
-          { en: "Chingchi Service", ur: "چنگچی سروس" },
-          { en: "Rickshaw Buy & Sell", ur: "رکشہ خرید و فروخت" },
-          { en: "Rickshaw Mechanic", ur: "رکشہ مکینک" },
-          { en: "Rickshaw Parts", ur: "رکشہ پارٹس" },
-          { en: "Passenger Pick & Drop", ur: "مسافر پک اینڈ ڈراپ" }
-        ]
-      },
-      { id: 12, icon: "sun", bg: "#fff7ed", fg: "#ea580c", en: "Solar & Electricity", ur: "سولر اور بجلی",
-        subs: [
-          { en: "Solar Panels", ur: "سولر پینل" },
-          { en: "Solar Inverter", ur: "سولر انورٹر" },
-          { en: "Solar Battery", ur: "بیٹری" },
-          { en: "Solar Installation", ur: "سولر انسٹالیشن" },
-          { en: "Electrician", ur: "الیکٹریشن" },
-          { en: "UPS Systems", ur: "UPS" },
-          { en: "Electrical Wiring", ur: "وائرنگ" },
-          { en: "Fans & Electrical Goods", ur: "پنکھے اور بجلی کا سامان" }
-        ]
-      },
-      { id: 13, icon: "build", bg: "#fef2f2", fg: "#b91c1c", en: "Construction & Repair", ur: "تعمیرات اور گھر کی مرمت",
-        subs: [
-          { en: "Mason (Mistri)", ur: "مستری" },
-          { en: "Labor (Mazdoor)", ur: "مزدور" },
-          { en: "Plumber", ur: "پلمبر" },
-          { en: "Painter", ur: "پینٹر" },
-          { en: "Tile Setter", ur: "ٹائل لگانے والے" },
-          { en: "Cement & Steel (Saria)", ur: "سیمنٹ، سریا" },
-          { en: "Bricks, Sand, Gravel", ur: "اینٹ، ریت، بجری" },
-          { en: "Pipes & Fittings", ur: "پائپ اور فٹنگ" },
-          { en: "Doors & Windows", ur: "دروازے، کھڑکیاں" }
-        ]
-      },
-      { id: 14, icon: "wrench", bg: "#f0fdf4", fg: "#15803d", en: "Home Services", ur: "گھریلو خدمات",
-        subs: [
-          { en: "Home Cleaning", ur: "گھر کی صفائی" },
-          { en: "Water Motor Repair", ur: "پانی کی موٹر مرمت" },
-          { en: "Electrical Work", ur: "بجلی کا کام" },
-          { en: "Plumbing Service", ur: "پلمبنگ" },
-          { en: "AC & Fridge Repair", ur: "AC اور فریج مرمت" },
-          { en: "Carpenter", ur: "کارپینٹر" },
-          { en: "Locks & Keys", ur: "تالے اور چابیاں" },
-          { en: "Home Shifting", ur: "گھر کی شفٹنگ" }
-        ]
-      },
-      { id: 15, icon: "food", bg: "#fff7ed", fg: "#c2410c", en: "Restaurants & Food", ur: "کھانے پینے کے ہوٹل",
-        subs: [
-          { en: "Hotel", ur: "ہوٹل" },
-          { en: "Restaurant", ur: "ریسٹورنٹ" },
-          { en: "Fast Food", ur: "فاسٹ فوڈ" },
-          { en: "Pizza", ur: "پیزا" },
-          { en: "Burger", ur: "برگر" },
-          { en: "Biryani", ur: "بریانی" },
-          { en: "Kabab", ur: "کباب" },
-          { en: "Bakery", ur: "بیکری" },
-          { en: "Sweet Shop", ur: "مٹھائی کی دکان" }
-        ]
-      },
-      { id: 16, icon: "grad", bg: "#eef2ff", fg: "#4338ca", en: "Education & Learning", ur: "تعلیم",
-        subs: [
-          { en: "School", ur: "اسکول" },
-          { en: "College", ur: "کالج" },
-          { en: "Academy", ur: "اکیڈمی" },
-          { en: "Home Tuition Teacher", ur: "ٹیوشن ٹیچر" },
-          { en: "Online Classes", ur: "آن لائن کلاسز" },
-          { en: "Computer Courses", ur: "کمپیوٹر کورس" },
-          { en: "English Language Course", ur: "انگلش کورس" },
-          { en: "Books & Stationery", ur: "کتابیں اور اسٹیشنری" }
-        ]
-      },
-      { id: 17, icon: "print", bg: "#f8fafc", fg: "#0f172a", en: "Office & Online Services", ur: "آفس اور آن لائن کام",
-        subs: [
-          { en: "Photocopy", ur: "فوٹو کاپی" },
-          { en: "Printing", ur: "پرنٹنگ" },
-          { en: "Passport Size Photos", ur: "پاسپورٹ سائز تصاویر" },
-          { en: "Online Forms", ur: "آن لائن فارم" },
-          { en: "CV / Resume Making", ur: "CV بنانا" },
-          { en: "Admission Forms", ur: "داخلہ فارم" },
-          { en: "Typing Service", ur: "ٹائپنگ" },
-          { en: "Graphic Designing", ur: "گرافک ڈیزائننگ" },
-          { en: "Document Scanning", ur: "ڈاکومنٹ اسکیننگ" },
-          { en: "E-Sahulat Services", ur: "ای سہولت خدمات" }
-        ]
-      },
-      { id: 18, icon: "agri", bg: "#f7fee7", fg: "#4d7c0f", en: "Agriculture", ur: "زراعت",
-        subs: [
-          { en: "Fertilizers", ur: "کھاد" },
-          { en: "Seeds", ur: "بیج" },
-          { en: "Pesticides", ur: "زرعی ادویات" },
-          { en: "Tractor", ur: "ٹریکٹر" },
-          { en: "Farm Machinery", ur: "زرعی مشینری" },
-          { en: "Crop Trading", ur: "فصلوں کی خرید و فروخت" },
-          { en: "Spray Service", ur: "اسپرے سروس" },
-          { en: "Tubewell Repair", ur: "ٹیوب ویل مرمت" }
-        ]
-      },
-      { id: 19, icon: "paw", bg: "#fefce8", fg: "#a16207", en: "Livestock & Animals", ur: "جانور اور مویشی",
-        subs: [
-          { en: "Cow & Buffalo", ur: "گائے، بھینس" },
-          { en: "Goat & Sheep", ur: "بکری، بھیڑ" },
-          { en: "Poultry / Chickens", ur: "مرغیاں" },
-          { en: "Animal Feed", ur: "جانوروں کی خوراک" },
-          { en: "Fresh Milk Trading", ur: "دودھ کی خرید و فروخت" },
-          { en: "Veterinary Doctor", ur: "ویٹرنری ڈاکٹر" },
-          { en: "Animal Medicines", ur: "جانوروں کی ادویات" }
-        ]
-      },
-      { id: 20, icon: "truck", bg: "#eff6ff", fg: "#1e40af", en: "Transport & Delivery", ur: "ٹرانسپورٹ اور ڈیلیوری",
-        subs: [
-          { en: "Goods Delivery", ur: "سامان کی ڈیلیوری" },
-          { en: "Parcel Service", ur: "پارسل سروس" },
-          { en: "Loader Rickshaw", ur: "لوڈر رکشہ" },
-          { en: "Pickup Van", ur: "پک اپ" },
-          { en: "Truck Transport", ur: "ٹرک" },
-          { en: "Taxi Service", ur: "ٹیکسی" },
-          { en: "Bike Rider", ur: "موٹر سائیکل رائیڈر" },
-          { en: "Home Moving Pickup", ur: "گھر سے سامان اٹھانا" }
-        ]
-      },
-      { id: 21, icon: "plane", bg: "#f0f9ff", fg: "#0369a1", en: "Travel & Tourism", ur: "سفر اور ٹریول",
-        subs: [
-          { en: "Bus Tickets", ur: "بس ٹکٹ" },
-          { en: "Train Tickets", ur: "ٹرین ٹکٹ" },
-          { en: "Air Tickets", ur: "ہوائی ٹکٹ" },
-          { en: "Hotel Booking", ur: "ہوٹل بکنگ" },
-          { en: "Travel Agency", ur: "ٹریول ایجنسی" },
-          { en: "Tour Guide", ur: "ٹور گائیڈ" },
-          { en: "Rental Vehicle", ur: "گاڑی کرایہ پر" }
-        ]
-      },
-      { id: 22, icon: "event", bg: "#fdf4ff", fg: "#a21caf", en: "Events & Wedding", ur: "شادی اور تقریبات",
-        subs: [
-          { en: "Marriage Hall", ur: "شادی ہال" },
-          { en: "Event Decoration", ur: "ڈیکوریشن" },
-          { en: "Photographer", ur: "فوٹوگرافر" },
-          { en: "Videographer", ur: "ویڈیو گرافر" },
-          { en: "Catering Service", ur: "کیٹرنگ" },
-          { en: "Tent Service", ur: "ٹینٹ سروس" },
-          { en: "Sound System", ur: "ساؤنڈ سسٹم" },
-          { en: "Bridal Wear", ur: "دلہن کے کپڑے" }
-        ]
-      },
-      { id: 23, icon: "cam", bg: "#f5f3ff", fg: "#5b21b6", en: "Photography & Video", ur: "فوٹوگرافی اور ویڈیو",
-        subs: [
-          { en: "Photo Studio", ur: "فوٹو اسٹوڈیو" },
-          { en: "Passport Photos", ur: "پاسپورٹ تصاویر" },
-          { en: "Wedding Photography", ur: "شادی فوٹوگرافی" },
-          { en: "Video Editing", ur: "ویڈیو ایڈیٹنگ" },
-          { en: "Camera Rental", ur: "کیمرہ کرایہ" },
-          { en: "Photo Printing", ur: "فوٹو پرنٹنگ" }
-        ]
-      },
-      { id: 24, icon: "worker", bg: "#fffbeb", fg: "#b45309", en: "Workers & Skilled", ur: "ہنرمند اور مزدور",
-        subs: [
-          { en: "Welder", ur: "ویلڈر" },
-          { en: "Blacksmith (Lohar)", ur: "لوہار" },
-          { en: "Carpenter", ur: "بڑھئی" },
-          { en: "Painter", ur: "پینٹر" },
-          { en: "Tailor", ur: "درزی" },
-          { en: "Electrician", ur: "الیکٹریشن" },
-          { en: "Plumber", ur: "پلمبر" },
-          { en: "General Labor", ur: "عام مزدور" },
-          { en: "Driver", ur: "ڈرائیور" }
-        ]
-      },
-      { id: 25, icon: "sport", bg: "#ecfdf5", fg: "#047857", en: "Sports & Fitness", ur: "کھیل اور تفریح",
-        subs: [
-          { en: "Cricket Gear", ur: "کرکٹ سامان" },
-          { en: "Football", ur: "فٹ بال" },
-          { en: "Badminton", ur: "بیڈمنٹن" },
-          { en: "Gym Equipment", ur: "جم سامان" },
-          { en: "Bicycles", ur: "سائیکل" },
-          { en: "Toys", ur: "کھلونے" },
-          { en: "Kids Play", ur: "بچوں کے کھیل" },
-          { en: "Gym & Fitness Center", ur: "جم اور فٹنس سینٹر" }
-        ]
-      },
-      { id: 26, icon: "baby", bg: "#fdf2f8", fg: "#be185d", en: "Baby & Kids", ur: "بچوں کی ضروریات",
-        subs: [
-          { en: "Diapers", ur: "ڈائپر" },
-          { en: "Baby Milk", ur: "بچوں کا دودھ" },
-          { en: "Baby Clothes", ur: "بچوں کے کپڑے" },
-          { en: "Feeders", ur: "فیڈر" },
-          { en: "Baby Shampoo", ur: "بیبی شیمپو" },
-          { en: "Kids Toys", ur: "بچوں کے کھلونے" },
-          { en: "Baby Care Items", ur: "بیبی کیئر سامان" },
-          { en: "Kids Furniture", ur: "بچوں کا فرنیچر" }
-        ]
-      },
-      { id: 27, icon: "paw", bg: "#f7fee7", fg: "#3f6212", en: "Pet Supplies", ur: "پالتو جانور",
-        subs: [
-          { en: "Cat Supplies", ur: "بلیوں کا سامان" },
-          { en: "Dog Supplies", ur: "کتوں کا سامان" },
-          { en: "Pet Food", ur: "جانوروں کی خوراک" },
-          { en: "Cages", ur: "پنجرے" },
-          { en: "Pet Care", ur: "پالتو جانوروں کی دیکھ بھال" }
-        ]
-      },
-      { id: 28, icon: "book", bg: "#eef2ff", fg: "#3730a3", en: "Stationery & Office", ur: "اسٹیشنری اور دفتری سامان",
-        subs: [
-          { en: "Pens & Pencils", ur: "قلم، پنسل" },
-          { en: "Notebooks & Registers", ur: "کاپیاں، رجسٹر" },
-          { en: "Files & Folders", ur: "فائلیں" },
-          { en: "Paper Rims", ur: "کاغذ" },
-          { en: "Markers", ur: "مارکر" },
-          { en: "School Bags", ur: "اسکول بیگ" },
-          { en: "Office Furniture", ur: "آفس فرنیچر" },
-          { en: "Printer Ink", ur: "پرنٹر انک" }
-        ]
-      },
-      { id: 29, icon: "shield", bg: "#fef2f2", fg: "#991b1b", en: "Security & Safety", ur: "سکیورٹی اور حفاظت",
-        subs: [
-          { en: "CCTV Cameras", ur: "CCTV کیمرے" },
-          { en: "Security Alarms", ur: "سکیورٹی الارم" },
-          { en: "Fire Extinguishers", ur: "فائر ایکسٹنگوئشر" },
-          { en: "Safety Helmets", ur: "سیفٹی ہیلمٹ" },
-          { en: "Safety Gloves", ur: "حفاظتی دستانے" },
-          { en: "Security Guard Service", ur: "سکیورٹی گارڈ سروس" }
-        ]
-      },
-      { id: 30, icon: "grid", bg: "#f1f5f9", fg: "#1e293b", en: "Other Services", ur: "دیگر ضروریات",
-        subs: [
-          { en: "Laundry", ur: "لانڈری" },
-          { en: "Clothes Ironing", ur: "کپڑوں کی استری" },
-          { en: "Tailor", ur: "درزی" },
-          { en: "Water Bottles / Cans", ur: "پانی کی بوتلیں" },
-          { en: "Gas Cylinder Supply", ur: "گیس سلنڈر کی فراہمی" },
-          { en: "Locks & Keys", ur: "تالے اور چابیاں" },
-          { en: "Home Maintenance", ur: "گھر کی دیکھ بھال" },
-          { en: "Other Local Services", ur: "دیگر مقامی خدمات" }
-        ]
-      }
+      { id: 1, icon: "bag", bg: "#eff6ff", fg: "#1d4ed8", en: "Grocery & Food", ur: "کھانے پینے کی اشیاء", subs: [{ en: "Flour, Maida, Suji", ur: "آٹا، میدہ، سوجی" }, { en: "Rice, Pulses, Chickpeas", ur: "چاول، دالیں، چنے" }, { en: "Sugar, Salt, Spices", ur: "چینی، نمک، مصالحے" }, { en: "Ghee & Cooking Oil", ur: "گھی، کوکنگ آئل" }, { en: "Milk, Yogurt, Butter, Cheese", ur: "دودھ، دہی، مکھن، پنیر" }, { en: "Eggs, Meat, Chicken, Fish", ur: "انڈے، گوشت، مرغی، مچھلی" }, { en: "Tea, Coffee, Juice, Water", ur: "چائے، کافی، جوس، پانی" }, { en: "Biscuits, Chips, Sweets", ur: "بسکٹ، چپس، مٹھائیاں" }] },
+      { id: 2, icon: "leaf", bg: "#ecfdf5", fg: "#059669", en: "Vegetables & Fruits", ur: "سبزیاں اور پھل", subs: [{ en: "Tomato, Potato, Onion", ur: "ٹماٹر، آلو، پیاز" }, { en: "Garlic, Ginger, Chili", ur: "لہسن، ادرک، مرچ" }, { en: "Cabbage, Spinach, Okra", ur: "گوبھی، پالک، بھنڈی" }, { en: "Cucumber, Carrot, Radish", ur: "کھیرا، گاجر، مولی" }, { en: "Apple, Banana, Mango, Orange", ur: "سیب، کیلا، آم، مالٹا" }, { en: "Grapes, Pomegranate, Watermelon", ur: "انگور، انار، تربوز" }, { en: "Fresh & Seasonal Fruits", ur: "تازہ اور موسمی پھل" }] },
+      { id: 3, icon: "phone", bg: "#f5f3ff", fg: "#6d28d9", en: "Mobile & Electronics", ur: "موبائل اور الیکٹرانکس", subs: [{ en: "Mobile Phones", ur: "موبائل فون" }, { en: "Chargers & Cables", ur: "چارجر، کیبل" }, { en: "Handsfree & Headphones", ur: "ہینڈز فری، ہیڈ فون" }, { en: "Mobile Covers & Glass", ur: "موبائل کور، گلاس" }, { en: "Power Banks", ur: "پاور بینک" }, { en: "Smart Watches", ur: "اسمارٹ واچ" }, { en: "Laptop & Computer", ur: "لیپ ٹاپ، کمپیوٹر" }, { en: "Printer & Scanner", ur: "پرنٹر، اسکینر" }, { en: "Mobile & PC Repair", ur: "موبائل اور کمپیوٹر مرمت" }] },
+      { id: 4, icon: "shirt", bg: "#fff1f2", fg: "#e11d48", en: "Clothing & Fashion", ur: "کپڑے اور فیشن", subs: [{ en: "Men's Clothing", ur: "مردانہ کپڑے" }, { en: "Women's Clothing", ur: "زنانہ کپڑے" }, { en: "Kids' Clothing", ur: "بچوں کے کپڑے" }, { en: "Shalwar Kameez", ur: "شلوار قمیض" }, { en: "Jeans & Shirts", ur: "جینز، شرٹس" }, { en: "Shoes & Slippers", ur: "جوتے، چپل" }, { en: "Socks", ur: "جرابیں" }, { en: "Caps & Belts", ur: "ٹوپیاں، بیلٹ" }, { en: "Tailor & Stitching", ur: "درزی اور سلائی" }] },
+      { id: 5, icon: "spark", bg: "#fdf2f8", fg: "#db2777", en: "Cosmetics & Beauty", ur: "کاسمیٹکس اور بیوٹی", subs: [{ en: "Soap & Shampoo", ur: "صابن، شیمپو" }, { en: "Face Wash & Cream", ur: "فیس واش، کریم" }, { en: "Perfume & Body Spray", ur: "پرفیوم، باڈی اسپرے" }, { en: "Makeup Items", ur: "میک اپ کا سامان" }, { en: "Hair Oil", ur: "ہیئر آئل" }, { en: "Combs & Brushes", ur: "کنگھی، برش" }, { en: "Beauty Parlor", ur: "بیوٹی پارلر" }, { en: "Barber / Hair Salon", ur: "حجام / باربر" }] },
+      { id: 6, icon: "sofa", bg: "#fffbeb", fg: "#d97706", en: "Home & Household", ur: "گھر کا سامان", subs: [{ en: "Furniture", ur: "فرنیچر" }, { en: "Bed & Sofa", ur: "بیڈ، صوفہ" }, { en: "Wardrobe, Table, Chairs", ur: "الماری، میز، کرسیاں" }, { en: "Utensils, Plates, Glasses", ur: "برتن، پلیٹیں، گلاس" }, { en: "Curtains & Carpets", ur: "پردے، قالین" }, { en: "Mattresses & Pillows", ur: "گدے، تکیے" }, { en: "Fans & Bulbs", ur: "پنکھے، بلب" }, { en: "Fridge & Washing Machine", ur: "فریج، واشنگ مشین" }, { en: "Kitchenware", ur: "کچن کا سامان" }] },
+      { id: 7, icon: "clean", bg: "#ecfeff", fg: "#0891b2", en: "Cleaning Supplies", ur: "صفائی کا سامان", subs: [{ en: "Washing Powder", ur: "واشنگ پاؤڈر" }, { en: "Dish Wash", ur: "ڈش واش" }, { en: "Phenyl", ur: "فینائل" }, { en: "Bleach", ur: "بلیچ" }, { en: "Broom & Mop", ur: "جھاڑو، پوچا" }, { en: "Tissue Paper", ur: "ٹشو پیپر" }, { en: "Toilet Cleaner", ur: "ٹوائلٹ کلینر" }, { en: "Garbage Bags", ur: "کچرے کے تھیلے" }] },
+      { id: 8, icon: "med", bg: "#fef2f2", fg: "#dc2626", en: "Medical & Health", ur: "میڈیکل اور صحت", subs: [{ en: "Medical Store / Pharmacy", ur: "میڈیکل اسٹور" }, { en: "Doctor", ur: "ڈاکٹر" }, { en: "General Physician", ur: "جنرل فزیشن" }, { en: "Child Specialist", ur: "بچوں کے ڈاکٹر" }, { en: "Dentist", ur: "ڈینٹسٹ" }, { en: "Laboratory Tests", ur: "لیبارٹری ٹیسٹ" }, { en: "Ultrasound", ur: "الٹراساؤنڈ" }, { en: "Ambulance", ur: "ایمبولینس" }, { en: "First Aid Supplies", ur: "فرسٹ ایڈ سامان" }] },
+      { id: 9, icon: "bike", bg: "#f1f5f9", fg: "#334155", en: "Motorcycle & Bike", ur: "موٹر سائیکل", subs: [{ en: "Bike Buy & Sell", ur: "موٹر سائیکل خرید و فروخت" }, { en: "Bike Mechanic", ur: "مکینک" }, { en: "Engine Oil", ur: "انجن آئل" }, { en: "Tyre & Tube", ur: "ٹائر، ٹیوب" }, { en: "Bike Battery", ur: "بیٹری" }, { en: "Chain & Sprocket", ur: "چین، سپروکٹ" }, { en: "Helmet", ur: "ہیلمٹ" }, { en: "Bike Wash", ur: "موٹر سائیکل واش" }, { en: "Spare Parts", ur: "اسپیئر پارٹس" }] },
+      { id: 10, icon: "car", bg: "#eff6ff", fg: "#2563eb", en: "Cars & Vehicles", ur: "گاڑی", subs: [{ en: "Car Buy & Sell", ur: "کار خرید و فروخت" }, { en: "Car Mechanic", ur: "کار مکینک" }, { en: "Car Electrician", ur: "کار الیکٹریشن" }, { en: "Tyres & Battery", ur: "ٹائر، بیٹری" }, { en: "Car Wash", ur: "کار واش" }, { en: "Oil Change", ur: "آئل چینج" }, { en: "Car Spare Parts", ur: "گاڑی کے اسپیئر پارٹس" }, { en: "Rent a Car", ur: "کار رینٹ" }] },
+      { id: 11, icon: "auto", bg: "#fefce8", fg: "#ca8a04", en: "Rickshaw & Chingchi", ur: "رکشہ اور چنگچی", subs: [{ en: "Rickshaw Service", ur: "رکشہ سروس" }, { en: "Chingchi Service", ur: "چنگچی سروس" }, { en: "Rickshaw Buy & Sell", ur: "رکشہ خرید و فروخت" }, { en: "Rickshaw Mechanic", ur: "رکشہ مکینک" }, { en: "Rickshaw Parts", ur: "رکشہ پارٹس" }, { en: "Passenger Pick & Drop", ur: "مسافر پک اینڈ ڈراپ" }] },
+      { id: 12, icon: "sun", bg: "#fff7ed", fg: "#ea580c", en: "Solar & Electricity", ur: "سولر اور بجلی", subs: [{ en: "Solar Panels", ur: "سولر پینل" }, { en: "Solar Inverter", ur: "سولر انورٹر" }, { en: "Solar Battery", ur: "بیٹری" }, { en: "Solar Installation", ur: "سولر انسٹالیشن" }, { en: "Electrician", ur: "الیکٹریشن" }, { en: "UPS Systems", ur: "UPS" }, { en: "Electrical Wiring", ur: "وائرنگ" }, { en: "Fans & Electrical Goods", ur: "پنکھے اور بجلی کا سامان" }] },
+      { id: 13, icon: "build", bg: "#fef2f2", fg: "#b91c1c", en: "Construction & Repair", ur: "تعمیرات اور گھر کی مرمت", subs: [{ en: "Mason (Mistri)", ur: "مستری" }, { en: "Labor (Mazdoor)", ur: "مزدور" }, { en: "Plumber", ur: "پلمبر" }, { en: "Painter", ur: "پینٹر" }, { en: "Tile Setter", ur: "ٹائل لگانے والے" }, { en: "Cement & Steel (Saria)", ur: "سیمنٹ، سریا" }, { en: "Bricks, Sand, Gravel", ur: "اینٹ، ریت، بجری" }, { en: "Pipes & Fittings", ur: "پائپ اور فٹنگ" }, { en: "Doors & Windows", ur: "دروازے، کھڑکیاں" }] },
+      { id: 14, icon: "wrench", bg: "#f0fdf4", fg: "#15803d", en: "Home Services", ur: "گھریلو خدمات", subs: [{ en: "Home Cleaning", ur: "گھر کی صفائی" }, { en: "Water Motor Repair", ur: "پانی کی موٹر مرمت" }, { en: "Electrical Work", ur: "بجلی کا کام" }, { en: "Plumbing Service", ur: "پلمبنگ" }, { en: "AC & Fridge Repair", ur: "AC اور فریج مرمت" }, { en: "Carpenter", ur: "کارپینٹر" }, { en: "Locks & Keys", ur: "تالے اور چابیاں" }, { en: "Home Shifting", ur: "گھر کی شفٹنگ" }] },
+      { id: 15, icon: "food", bg: "#fff7ed", fg: "#c2410c", en: "Restaurants & Food", ur: "کھانے پینے کے ہوٹل", subs: [{ en: "Hotel", ur: "ہوٹل" }, { en: "Restaurant", ur: "ریسٹورنٹ" }, { en: "Fast Food", ur: "فاسٹ فوڈ" }, { en: "Pizza", ur: "پیزا" }, { en: "Burger", ur: "برگر" }, { en: "Biryani", ur: "بریانی" }, { en: "Kabab", ur: "کباب" }, { en: "Bakery", ur: "بیکری" }, { en: "Sweet Shop", ur: "مٹھائی کی دکان" }] },
+      { id: 16, icon: "grad", bg: "#eef2ff", fg: "#4338ca", en: "Education & Learning", ur: "تعلیم", subs: [{ en: "School", ur: "اسکول" }, { en: "College", ur: "کالج" }, { en: "Academy", ur: "اکیڈمی" }, { en: "Home Tuition Teacher", ur: "ٹیوشن ٹیچر" }, { en: "Online Classes", ur: "آن لائن کلاسز" }, { en: "Computer Courses", ur: "کمپیوٹر کورس" }, { en: "English Language Course", ur: "انگلش کورس" }, { en: "Books & Stationery", ur: "کتابیں اور اسٹیشنری" }] },
+      { id: 17, icon: "print", bg: "#f8fafc", fg: "#0f172a", en: "Office & Online Services", ur: "آفس اور آن لائن کام", subs: [{ en: "Photocopy", ur: "فوٹو کاپی" }, { en: "Printing", ur: "پرنٹنگ" }, { en: "Passport Size Photos", ur: "پاسپورٹ سائز تصاویر" }, { en: "Online Forms", ur: "آن لائن فارم" }, { en: "CV / Resume Making", ur: "CV بنانا" }, { en: "Admission Forms", ur: "داخلہ فارم" }, { en: "Typing Service", ur: "ٹائپنگ" }, { en: "Graphic Designing", ur: "گرافک ڈیزائننگ" }, { en: "Document Scanning", ur: "ڈاکومنٹ اسکیننگ" }, { en: "E-Sahulat Services", ur: "ای سہولت خدمات" }] },
+      { id: 18, icon: "agri", bg: "#f7fee7", fg: "#4d7c0f", en: "Agriculture", ur: "زراعت", subs: [{ en: "Fertilizers", ur: "کھاد" }, { en: "Seeds", ur: "بیج" }, { en: "Pesticides", ur: "زرعی ادویات" }, { en: "Tractor", ur: "ٹریکٹر" }, { en: "Farm Machinery", ur: "زرعی مشینری" }, { en: "Crop Trading", ur: "فصلوں کی خرید و فروخت" }, { en: "Spray Service", ur: "اسپرے سروس" }, { en: "Tubewell Repair", ur: "ٹیوب ویل مرمت" }] },
+      { id: 19, icon: "paw", bg: "#fefce8", fg: "#a16207", en: "Livestock & Animals", ur: "جانور اور مویشی", subs: [{ en: "Cow & Buffalo", ur: "گائے، بھینس" }, { en: "Goat & Sheep", ur: "بکری، بھیڑ" }, { en: "Poultry / Chickens", ur: "مرغیاں" }, { en: "Animal Feed", ur: "جانوروں کی خوراک" }, { en: "Fresh Milk Trading", ur: "دودھ کی خرید و فروخت" }, { en: "Veterinary Doctor", ur: "ویٹرنری ڈاکٹر" }, { en: "Animal Medicines", ur: "جانوروں کی ادویات" }] },
+      { id: 20, icon: "truck", bg: "#eff6ff", fg: "#1e40af", en: "Transport & Delivery", ur: "ٹرانسپورٹ اور ڈیلیوری", subs: [{ en: "Goods Delivery", ur: "سامان کی ڈیلیوری" }, { en: "Parcel Service", ur: "پارسل سروس" }, { en: "Loader Rickshaw", ur: "لوڈر رکشہ" }, { en: "Pickup Van", ur: "پک اپ" }, { en: "Truck Transport", ur: "ٹرک" }, { en: "Taxi Service", ur: "ٹیکسی" }, { en: "Bike Rider", ur: "موٹر سائیکل رائیڈر" }, { en: "Home Moving Pickup", ur: "گھر سے سامان اٹھانا" }] },
+      { id: 21, icon: "plane", bg: "#f0f9ff", fg: "#0369a1", en: "Travel & Tourism", ur: "سفر اور ٹریول", subs: [{ en: "Bus Tickets", ur: "بس ٹکٹ" }, { en: "Train Tickets", ur: "ٹرین ٹکٹ" }, { en: "Air Tickets", ur: "ہوائی ٹکٹ" }, { en: "Hotel Booking", ur: "ہوٹل بکنگ" }, { en: "Travel Agency", ur: "ٹریول ایجنسی" }, { en: "Tour Guide", ur: "ٹور گائیڈ" }, { en: "Rental Vehicle", ur: "گاڑی کرایہ پر" }] },
+      { id: 22, icon: "event", bg: "#fdf4ff", fg: "#a21caf", en: "Events & Wedding", ur: "شادی اور تقریبات", subs: [{ en: "Marriage Hall", ur: "شادی ہال" }, { en: "Event Decoration", ur: "ڈیکوریشن" }, { en: "Photographer", ur: "فوٹوگرافر" }, { en: "Videographer", ur: "ویڈیو گرافر" }, { en: "Catering Service", ur: "کیٹرنگ" }, { en: "Tent Service", ur: "ٹینٹ سروس" }, { en: "Sound System", ur: "ساؤنڈ سسٹم" }, { en: "Bridal Wear", ur: "دلہن کے کپڑے" }] },
+      { id: 23, icon: "cam", bg: "#f5f3ff", fg: "#5b21b6", en: "Photography & Video", ur: "فوٹوگرافی اور ویڈیو", subs: [{ en: "Photo Studio", ur: "فوٹو اسٹوڈیو" }, { en: "Passport Photos", ur: "پاسپورٹ تصاویر" }, { en: "Wedding Photography", ur: "شادی فوٹوگرافی" }, { en: "Video Editing", ur: "ویڈیو ایڈیٹنگ" }, { en: "Camera Rental", ur: "کیمرہ کرایہ" }, { en: "Photo Printing", ur: "فوٹو پرنٹنگ" }] },
+      { id: 24, icon: "worker", bg: "#fffbeb", fg: "#b45309", en: "Workers & Skilled", ur: "ہنرمند اور مزدور", subs: [{ en: "Welder", ur: "ویلڈر" }, { en: "Blacksmith (Lohar)", ur: "لوہار" }, { en: "Carpenter", ur: "بڑھئی" }, { en: "Painter", ur: "پینٹر" }, { en: "Tailor", ur: "درزی" }, { en: "Electrician", ur: "الیکٹریشن" }, { en: "Plumber", ur: "پلمبر" }, { en: "General Labor", ur: "عام مزدور" }, { en: "Driver", ur: "ڈرائیور" }] },
+      { id: 25, icon: "sport", bg: "#ecfdf5", fg: "#047857", en: "Sports & Fitness", ur: "کھیل اور تفریح", subs: [{ en: "Cricket Gear", ur: "کرکٹ سامان" }, { en: "Football", ur: "فٹ بال" }, { en: "Badminton", ur: "بیڈمنٹن" }, { en: "Gym Equipment", ur: "جم سامان" }, { en: "Bicycles", ur: "سائیکل" }, { en: "Toys", ur: "کھلونے" }, { en: "Kids Play", ur: "بچوں کے کھیل" }, { en: "Gym & Fitness Center", ur: "جم اور فٹنس سینٹر" }] },
+      { id: 26, icon: "baby", bg: "#fdf2f8", fg: "#be185d", en: "Baby & Kids", ur: "بچوں کی ضروریات", subs: [{ en: "Diapers", ur: "ڈائپر" }, { en: "Baby Milk", ur: "بچوں کا دودھ" }, { en: "Baby Clothes", ur: "بچوں کے کپڑے" }, { en: "Feeders", ur: "فیڈر" }, { en: "Baby Shampoo", ur: "بیبی شیمپو" }, { en: "Kids Toys", ur: "بچوں کے کھلونے" }, { en: "Baby Care Items", ur: "بیبی کیئر سامان" }, { en: "Kids Furniture", ur: "بچوں کا فرنیچر" }] },
+      { id: 27, icon: "paw", bg: "#f7fee7", fg: "#3f6212", en: "Pet Supplies", ur: "پالتو جانور", subs: [{ en: "Cat Supplies", ur: "بلیوں کا سامان" }, { en: "Dog Supplies", ur: "کتوں کا سامان" }, { en: "Pet Food", ur: "جانوروں کی خوراک" }, { en: "Cages", ur: "پنجرے" }, { en: "Pet Care", ur: "پالتو جانوروں کی دیکھ بھال" }] },
+      { id: 28, icon: "book", bg: "#eef2ff", fg: "#3730a3", en: "Stationery & Office", ur: "اسٹیشنری اور دفتری سامان", subs: [{ en: "Pens & Pencils", ur: "قلم، پنسل" }, { en: "Notebooks & Registers", ur: "کاپیاں، رجسٹر" }, { en: "Files & Folders", ur: "فائلیں" }, { en: "Paper Rims", ur: "کاغذ" }, { en: "Markers", ur: "مارکر" }, { en: "School Bags", ur: "اسکول بیگ" }, { en: "Office Furniture", ur: "آفس فرنیچر" }, { en: "Printer Ink", ur: "پرنٹر انک" }] },
+      { id: 29, icon: "shield", bg: "#fef2f2", fg: "#991b1b", en: "Security & Safety", ur: "سکیورٹی اور حفاظت", subs: [{ en: "CCTV Cameras", ur: "CCTV کیمرے" }, { en: "Security Alarms", ur: "سکیورٹی الارم" }, { en: "Fire Extinguishers", ur: "فائر ایکسٹنگوئشر" }, { en: "Safety Helmets", ur: "سیفٹی ہیلمٹ" }, { en: "Safety Gloves", ur: "حفاظتی دستانے" }, { en: "Security Guard Service", ur: "سکیورٹی گارڈ سروس" }] },
+      { id: 30, icon: "grid", bg: "#f1f5f9", fg: "#1e293b", en: "Other Services", ur: "دیگر ضروریات", subs: [{ en: "Laundry", ur: "لانڈری" }, { en: "Clothes Ironing", ur: "کپڑوں کی استری" }, { en: "Tailor", ur: "درزی" }, { en: "Water Bottles / Cans", ur: "پانی کی بوتلیں" }, { en: "Gas Cylinder Supply", ur: "گیس سلنڈر کی فراہمی" }, { en: "Locks & Keys", ur: "تالے اور چابیاں" }, { en: "Home Maintenance", ur: "گھر کی دیکھ بھال" }, { en: "Other Local Services", ur: "دیگر مقامی خدمات" }] }
     ];
 
     const DEFAULT_ITEMS = [
-      { id: 1, mainId: 13, subIndex: 0, shopEn: "Haji Gul Zaman — Senior Mason", shopUr: "حاجی گل زمان — سینئر مستری", priceEn: "Rs. 2,200 / day", priceUr: "دہاڑی: Rs. 2,200", locEn: "Shamshi Khel, Bannu", locUr: "شمشی خیل، بنوں", statusKey: "service_ready", phone: "03000000000", rating: "4.9" },
-      { id: 2, mainId: 13, subIndex: 1, shopEn: "Sajid Construction Labor", shopUr: "ساجد مزدور (تعمیرات و لوڈنگ)", priceEn: "Rs. 1,300 / day", priceUr: "دہاڑی: Rs. 1,300", locEn: "Kakki Road, Bannu", locUr: "ککی روڈ، بنوں", statusKey: "service_ready", phone: "03000000000", rating: "4.7" },
-      { id: 3, mainId: 11, subIndex: 0, shopEn: "Bilal Rickshaw Service", shopUr: "بلال رکشہ سروس", priceEn: "Fair Local Fare", priceUr: "مناسب مقامی کرایہ", locEn: "City Chowk, Bannu", locUr: "سٹی چوک، بنوں", statusKey: "service_ready", phone: "03000000000", rating: "4.8" },
-      { id: 4, mainId: 11, subIndex: 1, shopEn: "Imran Chingchi Point", shopUr: "عمران چنگچی سروس", priceEn: "Per Stop / Booking", priceUr: "روٹ / بکنگ ریٹ", locEn: "Shamshi Khel Stop, Bannu", locUr: "شمشی خیل اسٹاپ، بنوں", statusKey: "service_ready", phone: "03000000000", rating: "4.6" },
-      { id: 5, mainId: 1, subIndex: 0, shopEn: "Bannu Flour & Karyana Store", shopUr: "بنوں فلور اینڈ کریانہ اسٹور", priceEn: "Rs. 2,650 / Bag", priceUr: "Rs. 2,650 / تھیلا", locEn: "Main Bazaar, Bannu", locUr: "مین بازار، بنوں", statusKey: "stock_delivery", phone: "03000000000", rating: "4.8" },
-      { id: 6, mainId: 10, subIndex: 1, shopEn: "Gul Zaman Car Workshop", shopUr: "گل زمان کار ورکشاپ", priceEn: "Inspection & Repair", priceUr: "معائنہ اور مرمت", locEn: "Commercial Area, Bannu", locUr: "کمرشل ایریا، بنوں", statusKey: "service_ready", phone: "03000000000", rating: "4.9" },
-      { id: 7, mainId: 9, subIndex: 1, shopEn: "Tariq Motorcycle Mechanic", shopUr: "طارق موٹر سائیکل مکینک", priceEn: "Tuning & Repair", priceUr: "ٹیوننگ اور مرمت", locEn: "City Road, Bannu", locUr: "سٹی روڈ، بنوں", statusKey: "service_ready", phone: "03000000000", rating: "4.8" },
-      { id: 8, mainId: 29, subIndex: 0, shopEn: "Bannu CCTV & Security Hub", shopUr: "بنوں CCTV اینڈ سکیورٹی ہب", priceEn: "Rs. 24,500 Set", priceUr: "Rs. 24,500 مکمل سیٹ", locEn: "Main Market, Bannu", locUr: "مین مارکیٹ، بنوں", statusKey: "stock_delivery", phone: "03000000000", rating: "4.9" }
+      { id: 1, mainId: 13, subIndex: 0, shopEn: "Haji Gul Zaman — Senior Mason", shopUr: "حاجی گل زمان — سینئر مستری", priceEn: "Rs. 2,200 / day", priceUr: "دہاڑی: Rs. 2,200", district: "Bannu", areaEn: "Shamshi Khel", areaUr: "شمشی خیل", bazaarEn: "مین بازار بنوں", bazaarUr: "مین بازار بنوں", streetEn: "گلی نمبر 1", streetUr: "گلی نمبر 1", cnic: "21103-1122334-1", statusKey: "service_ready", phone: "03000000000" },
+      { id: 2, mainId: 11, subIndex: 0, shopEn: "Bilal Rickshaw Service", shopUr: "بلال رکشہ سروس", priceEn: "Fair Local Fare", priceUr: "مناسب مقامی کرایہ", district: "Bannu", areaEn: "Domel", areaUr: "ڈومیل", bazaarEn: "ڈومیل بازار", bazaarUr: "ڈومیل بازار", streetEn: "اسٹینڈ نمبر 2", streetUr: "اسٹینڈ نمبر 2", cnic: "21103-5544332-3", statusKey: "service_ready", phone: "03000000000" },
+      { id: 3, mainId: 3, subIndex: 0, shopEn: "Karkhano Mobile & Electronics", shopUr: "کارخانو موبائل اور الیکٹرانکس", priceEn: "Rs. 1,500+", priceUr: "Rs. 1,500 سے شروع", district: "Peshawar", areaEn: "Hayatabad", areaUr: "حیات آباد", bazaarEn: "حیات آباد مارکیٹ", bazaarUr: "حیات آباد مارکیٹ", streetEn: "اسٹریٹ نمبر 1", streetUr: "اسٹریٹ نمبر 1", cnic: "17301-9988776-5", statusKey: "stock_delivery", phone: "03000000000" },
+      { id: 4, mainId: 1, subIndex: 0, shopEn: "Mardan Karyana & Flour Store", shopUr: "مردان کریانہ اینڈ فلور اسٹور", priceEn: "Rs. 2,650 / Bag", priceUr: "Rs. 2,650 / تھیلا", district: "Mardan", areaEn: "Takht Bhai", areaUr: "تخت بھائی", bazaarEn: "تخت بھائی بازار", bazaarUr: "تخت بھائی بازار", streetEn: "مین روڈ", streetUr: "مین روڈ", cnic: "16101-4455667-9", statusKey: "stock_delivery", phone: "03000000000" },
+      { id: 5, mainId: 15, subIndex: 6, shopEn: "Mingora Kabab & Foods", shopUr: "مینگورہ کباب اینڈ فوڈز", priceEn: "Rs. 500 / Plate", priceUr: "Rs. 500 / پلیٹ", district: "Swat", areaEn: "Mingora", areaUr: "مینگورہ", bazaarEn: "مینگورہ مین بازار", bazaarUr: "مینگورہ مین بازار", streetEn: "چوک نمبر 3", streetUr: "چوک نمبر 3", cnic: "15602-7766554-1", statusKey: "stock_delivery", phone: "03000000000" }
     ];
 
     const UI_TEXT = {
       en: {
-        gateSubBrand: "Bannu Secure Account Setup",
+        gateSubBrand: "KPK Verified Account Setup",
         gateOtpTitle: "Sign In with Mobile & OTP",
-        gateOtpDesc: "Enter your mobile number, tap Send OTP, and paste the code to open your account.",
+        gateOtpDesc: "Enter mobile number, tap Send OTP, paste the code, and set password if desired.",
         gateLblPhone: "Mobile Number",
         gateBtnSendOtp: "Send OTP",
         gateLblOtp: "Paste OTP Code",
+        gateLblPass: "Account Password",
         gateBtnVerify: "Verify OTP & Continue",
         gateRoleTitle: "Select Account Type",
-        gateRoleDesc: "CNIC number is mandatory for both Business and Customer accounts for security.",
-        roleBizTitle: "Business Account",
-        roleBizDesc: "Shop, Worker, Rate & Address",
-        roleCustTitle: "Customer Account",
-        roleCustDesc: "Full Name, CNIC & Address",
-        bizLblOwner: "Full Name / Owner Name *",
+        gateRoleDesc: "CNIC, mobile number, district, area, bazaar & street are shown for trust and safety.",
+        roleBizTitle: "Business / Seller",
+        roleBizDesc: "Shop, CNIC, Bazaar & Delivery",
+        roleCustTitle: "Customer",
+        roleCustDesc: "Name, CNIC & Address",
+        bizLblOwner: "Owner Full Name *",
         bizLblCnic: "CNIC Number (Mandatory) *",
-        bizLblShop: "Shop / Business / Service Name *",
-        bizLblCat: "Service / Category *",
+        bizLblShop: "Shop / Business Name *",
+        bizLblCat: "Main Category (1–30) *",
+        bizLblDist: "KPK District *",
+        bizLblArea: "Area / Town *",
+        bizLblBazaar: "Bazaar / Market *",
+        bizLblStreet: "Street / Lane *",
         bizLblRate: "Price or Daily Wage *",
-        bizLblLoc: "Location (Area / Village / District) *",
-        bizLblAddr: "Complete Address *",
         btnSaveBusiness: "Save Business & Open App",
         custLblName: "Full Name *",
         custLblCnic: "CNIC Number (Mandatory) *",
-        custLblLoc: "Area / Location *",
-        custLblAddr: "Complete Address *",
+        custLblDist: "KPK District *",
+        custLblArea: "Area / Town *",
+        custLblAddr: "Bazaar, Street & Full Address *",
         btnSaveCustomer: "Save Customer & Open App",
-        locLabel: "Bannu • Local Services & Shops",
-        searchPlaceholder: "Search shops, mason, rickshaw, grocery, mechanic...",
-        heroTag: "BANNU MARKETPLACE",
-        heroTitle: "Find Trusted Shops & Skilled Workers",
-        heroSub: "CNIC Verified Profiles • WhatsApp, Call & Home Delivery",
-        heroCta: "+ Post / Add",
-        quickTitle: "Popular Services",
+        locLabel: "KPK • All 21 Districts & Bazaars",
+        allDistricts: "All KPK Districts (21)",
+        searchPlaceholder: "Search bazaar, area, street, shop, item...",
+        heroTag: "KPK VERIFIED SELLERS & DELIVERY",
+        heroTitle: "Buy & Sell Safely Across KPK Bazaars",
+        heroSub: "Every seller shows Phone, CNIC, District, Area, Bazaar & Street",
+        heroCta: "+ Sell / Post",
+        quickTitle: "Popular Categories",
         resetBtn: "Show All",
         allCatTitle: "All Categories (1–30)",
         catHint: "Tap icon to open",
         allSubBtn: "All",
-        resultsTitle: "Available Shops & Services",
+        resultsTitle: "Verified Shops, Products & Services",
         resultsCount: (n) => `${n} results`,
-        emptyItems: "No listings found here yet. Add one from Add / Posts tab.",
-        stock_delivery: "Stock Available • Home Delivery",
-        service_ready: "Service Available • On-Site / Visit",
+        emptyItems: "No listings found for this district/filter yet.",
+        stock_delivery: "Stock Available • Delivery",
+        service_ready: "Service Available • On-Site",
         out_stock: "Out of Stock",
         wa: "WhatsApp",
         call: "Call",
         report: "Report",
-        sellerFormTitle: "Add Shop Product or Service (Seller)",
+        sellerFormTitle: "Sell Product / Offer Delivery (With Full Address & CNIC)",
         lblMainCat: "Main Category (1–30)",
         lblSubCat: "Subcategory",
-        lblShopName: "Shop / Worker Name",
-        lblPrice: "Price or Daily Wage",
-        lblLocation: "Shop / Area Location",
-        lblStock: "Availability & Delivery",
-        lblSellerPhone: "WhatsApp / Call Number",
-        btnSaveListing: "Save Listing",
+        lblShopName: "Product / Service & Shop Name *",
+        lblPrice: "Price or Daily Wage *",
+        lblSellerCnic: "Seller CNIC *",
+        lblSellerDist: "KPK District *",
+        lblSellerArea: "Area / Town *",
+        lblSellerBazaar: "Bazaar / Market *",
+        lblSellerStreet: "Street / Lane *",
+        lblStock: "Stock & Delivery",
+        lblSellerPhone: "WhatsApp / Call Number *",
+        btnSaveListing: "Publish Item for Sale / Delivery",
         postFormTitle: "Create Post (Business Stock or Customer Sale)",
         lblPostType: "Post Type",
         optBiz: "Business Post (New Stock / Offer Arrived)",
@@ -1453,85 +1334,94 @@
         lblPostPhone: "Contact Number",
         btnPublishPost: "Publish Post",
         feedTitle: "Recent Community Posts",
-        emptyPosts: "No posts yet. Create the first post above.",
+        emptyPosts: "No posts yet.",
         tagBiz: "Business Post • New Stock",
         tagCust: "Customer Post • For Sale",
-        compTitle: "Report Wrong Info or Fake Order (To Admin)",
+        compTitle: "Report Wrong Info, Fraud or Fake Order (To Admin)",
         lblCompType: "Complaint Category",
         optComp1: "Wrong Information",
         optComp2: "Wrong / Fake Order",
-        optComp3: "Service / Delivery Issue",
-        lblCompTarget: "Shop, Worker, or Order Reference",
+        optComp3: "Delivery / Fraud Issue",
+        lblCompTarget: "Seller / Shop / Order Reference",
         lblCompDesc: "Details",
         btnSubmitComp: "Send to Admin",
         compLogTitle: "Admin Complaint Log",
         emptyComps: "No complaints submitted yet.",
         compStatus: "Received by Admin",
         accCardTitle: "Verified Account Details",
-        btnEditAccount: "Change Account / Edit Details",
+        btnEditAccount: "Edit / Switch Account",
         btnResetSession: "Sign Out / New OTP",
         navHome: "Home",
-        navPosts: "Add / Posts",
+        navPosts: "Sell / Post",
         navComp: "Report",
         navAcc: "Account",
         navLang: "اردو"
       },
       ur: {
-        gateSubBrand: "بنوں محفوظ اکاؤنٹ سیٹ اپ",
+        gateSubBrand: "خیبر پختونخوا تصدیق شدہ اکاؤنٹ سیٹ اپ",
         gateOtpTitle: "موبائل نمبر اور OTP سے اکاؤنٹ کھولیں",
-        gateOtpDesc: "موبائل نمبر لکھیں، Send OTP دبائیں، اور موصول شدہ OTP دوسرے خانے میں پیسٹ کر کے آگے بڑھیں۔",
+        gateOtpDesc: "موبائل نمبر لکھیں، Send OTP دبائیں، کوڈ پیسٹ کریں، اور پاسورڈ سیٹ کریں۔",
         gateLblPhone: "موبائل نمبر",
         gateBtnSendOtp: "Send OTP",
         gateLblOtp: "OTP کوڈ یہاں پیسٹ کریں",
+        gateLblPass: "پاسورڈ",
         gateBtnVerify: "OTP تصدیق کریں اور آگے بڑھیں",
         gateRoleTitle: "اکاؤنٹ کی قسم منتخب کریں",
-        gateRoleDesc: "سیکیورٹی کے لیے بزنس اور کسٹمر دونوں اکاؤنٹس میں CNIC نمبر لازمی ہے۔",
-        roleBizTitle: "بزنس اکاؤنٹ",
-        roleBizDesc: "دکان، کاریگر، ریٹ اور پتہ",
+        gateRoleDesc: "اعتماد اور حفاظت کے لیے CNIC، موبائل نمبر، ضلع، علاقہ، بازار اور گلی درج کرنا لازمی ہے۔",
+        roleBizTitle: "بزنس / سیلر اکاؤنٹ",
+        roleBizDesc: "دکان، CNIC، بازار اور ڈیلیوری",
         roleCustTitle: "کسٹمر اکاؤنٹ",
-        roleCustDesc: "پورا نام، CNIC اور پتہ",
-        bizLblOwner: "پورا نام / مالک کا نام *",
+        roleCustDesc: "نام، CNIC اور مکمل پتہ",
+        bizLblOwner: "مالک کا پورا نام *",
         bizLblCnic: "CNIC نمبر (لازمی) *",
-        bizLblShop: "دکان / بزنس / سروس کا نام *",
-        bizLblCat: "سروس / کیٹیگری *",
+        bizLblShop: "دکان / بزنس کا نام *",
+        bizLblCat: "مین کیٹیگری (1 سے 30) *",
+        bizLblDist: "ضلع (KPK) *",
+        bizLblArea: "علاقہ / ٹاؤن *",
+        bizLblBazaar: "بازار / مارکیٹ *",
+        bizLblStreet: "گلی / اسٹریٹ *",
         bizLblRate: "قیمت یا روزانہ دہاڑی *",
-        bizLblLoc: "لوکیشن (علاقہ / گاؤں / ضلع) *",
-        bizLblAddr: "مکمل پتہ (Address) *",
         btnSaveBusiness: "بزنس اکاؤنٹ محفوظ کریں اور ایپ کھولیں",
         custLblName: "پورا نام *",
         custLblCnic: "CNIC نمبر (لازمی) *",
-        custLblLoc: "علاقہ / لوکیشن *",
-        custLblAddr: "مکمل پتہ (Address) *",
+        custLblDist: "ضلع (KPK) *",
+        custLblArea: "علاقہ / ٹاؤن *",
+        custLblAddr: "بازار، گلی اور مکمل پتہ *",
         btnSaveCustomer: "کسٹمر اکاؤنٹ محفوظ کریں اور ایپ کھولیں",
-        locLabel: "بنوں • مقامی دکانیں اور خدمات",
-        searchPlaceholder: "دکان، مستری، رکشہ، کریانہ، مکینک یا سروس تلاش کریں...",
-        heroTag: "بنوں لوکل مارکیٹ پلیس",
-        heroTitle: "قریبی دکانیں اور ہنرمند افراد تلاش کریں",
-        heroSub: "CNIC تصدیق شدہ پروفائلز • واٹس ایپ، کال اور ہوم ڈیلیوری",
-        heroCta: "+ پوسٹ / اضافہ",
-        quickTitle: "اہم خدمات",
+        locLabel: "خیبر پختونخوا • تمام 21 اضلاع اور بازار",
+        allDistricts: "تمام KPK اضلاع (21)",
+        searchPlaceholder: "بازار، علاقہ، گلی، دکان یا سامان تلاش کریں...",
+        heroTag: "KPK تصدیق شدہ دکاندار اور ڈیلیوری",
+        heroTitle: "خیبر پختونخوا کے تمام بازاروں میں محفوظ خرید و فروخت",
+        heroSub: "ہر سیلر کا موبائل نمبر، CNIC، ضلع، علاقہ، بازار اور گلی واضح دکھائی دیتی ہے",
+        heroCta: "+ بیچیں / پوسٹ",
+        quickTitle: "اہم کیٹیگریز",
         resetBtn: "سب دکھائیں",
         allCatTitle: "تمام کیٹیگریز (1 سے 30)",
         catHint: "کھولنے کے لیے آئیکن دبائیں",
         allSubBtn: "سب",
-        resultsTitle: "دستیاب دکانیں اور خدمات",
+        resultsTitle: "دستیاب دکانیں، سامان اور خدمات",
         resultsCount: (n) => `${n} نتائج`,
-        emptyItems: "اس آپشن میں ابھی کوئی لسٹنگ موجود نہیں۔ پوسٹس ٹیب سے شامل کریں۔",
-        stock_delivery: "اسٹاک دستیاب • ہوم ڈیلیوری",
+        emptyItems: "اس ضلع یا بازار میں ابھی کوئی لسٹنگ موجود نہیں۔",
+        stock_delivery: "اسٹاک دستیاب • ڈیلیوری",
         service_ready: "سروس دستیاب • موقع پر وزٹ",
         out_stock: "اسٹاک ختم",
         wa: "واٹس ایپ",
         call: "کال",
         report: "شکایت",
-        sellerFormTitle: "دکان یا سروس شامل کریں (سیلر)",
+        sellerFormTitle: "سامان بیچیں / ڈیلیوری دیں (مکمل پتہ اور CNIC کے ساتھ)",
         lblMainCat: "مین کیٹیگری (1 سے 30)",
         lblSubCat: "ذیلی کیٹیگری",
-        lblShopName: "دکان / کاریگر کا نام",
-        lblPrice: "قیمت یا روزانہ دہاڑی",
-        lblLocation: "دکان / علاقے کی لوکیشن",
+        lblShopName: "سامان / سروس اور دکان کا نام *",
+        lblPrice: "قیمت یا روزانہ دہاڑی *",
+        lblSellerCnic: "سیلر CNIC *",
+        lblSellerDist: "ضلع (KPK) *",
+        lblSellerArea: "علاقہ / ٹاؤن *",
+        lblSellerBazaar: "بازار / مارکیٹ *",
+        lblSellerStreet: "گلی / اسٹریٹ *",
         lblStock: "اسٹاک اور ڈیلیوری",
-        lblSellerPhone: "واٹس ایپ / کال نمبر",
-        btnSaveListing: "لسٹنگ محفوظ کریں",
+        lblSellerPhone: "واٹس ایپ / کال نمبر *",
+        btnSaveListing: "سامان / ڈیلیوری شائع کریں",
         postFormTitle: "نئی پوسٹ لگائیں (بزنس یا کسٹمر)",
         lblPostType: "پوسٹ کی قسم",
         optBiz: "بزنس پوسٹ (نیا سامان / آفر آیا ہے)",
@@ -1540,15 +1430,15 @@
         lblPostPhone: "رابطہ نمبر",
         btnPublishPost: "پوسٹ شائع کریں",
         feedTitle: "تازہ ترین پوسٹس",
-        emptyPosts: "ابھی کوئی پوسٹ موجود نہیں ہے۔ اوپر سے نئی پوسٹ کریں۔",
+        emptyPosts: "ابھی کوئی پوسٹ موجود نہیں۔",
         tagBiz: "بزنس پوسٹ • نیا اسٹاک",
         tagCust: "کسٹمر پوسٹ • برائے فروخت",
-        compTitle: "غلط معلومات یا غلط آرڈر کی شکایت (ایڈمن کو)",
+        compTitle: "غلط معلومات، دھوکہ یا غلط آرڈر کی شکایت (ایڈمن کو)",
         lblCompType: "شکایت کی قسم",
         optComp1: "غلط معلومات",
         optComp2: "غلط / جعلی آرڈر",
-        optComp3: "سروس یا ڈیلیوری کا مسئلہ",
-        lblCompTarget: "متعلقہ دکان، کاریگر یا آرڈر",
+        optComp3: "ڈیلیوری یا فراڈ کا مسئلہ",
+        lblCompTarget: "سیلر / دکان / آرڈر کی تفصیل",
         lblCompDesc: "مکمل تفصیل",
         btnSubmitComp: "ایڈمن کو بھیجیں",
         compLogTitle: "ایڈمن شکایت لاگ",
@@ -1558,7 +1448,7 @@
         btnEditAccount: "اکاؤنٹ تبدیل / ترمیم کریں",
         btnResetSession: "سائن آؤٹ / نیا OTP",
         navHome: "ہوم",
-        navPosts: "پوسٹس",
+        navPosts: "بیچیں / پوسٹ",
         navComp: "شکایت",
         navAcc: "اکاؤنٹ",
         navLang: "English"
@@ -1570,6 +1460,7 @@
     let selectedSubIndex = null;
     let currentOtp = "";
     let verifiedPhone = "";
+    let verifiedPassword = "";
     let gateRole = "business";
 
     function showToast(msg) {
@@ -1577,6 +1468,53 @@
       el.textContent = msg;
       el.style.display = "block";
       setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+
+    function populateDistrictDropdowns() {
+      const t = UI_TEXT[lang];
+      const filterSel = document.getElementById("filterDistrict");
+      const prevFilter = filterSel.value;
+      filterSel.innerHTML = `<option value="ALL">${t.allDistricts}</option>` +
+        KPK_DISTRICTS.map(d => `<option value="${d.id}">${lang === "ur" ? d.ur : d.en}</option>`).join("");
+      if (prevFilter) filterSel.value = prevFilter;
+
+      ["bizDistrict", "custDistrict", "sellerDistrict"].forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = KPK_DISTRICTS.map(d =>
+          `<option value="${d.id}">${lang === "ur" ? d.ur : d.en}</option>`
+        ).join("");
+        if (prev) el.value = prev;
+      });
+
+      syncBazaarsFor("bizDistrict", "bizBazaarList");
+      syncBazaarsFor("sellerDistrict", "sellerBazaarList");
+      syncTopBazaars();
+    }
+
+    function syncBazaarsFor(selectId, datalistId) {
+      const distId = document.getElementById(selectId).value;
+      const dObj = KPK_DISTRICTS.find(d => d.id === distId);
+      const list = document.getElementById(datalistId);
+      list.innerHTML = (dObj ? dObj.bazaars : []).map(b => `<option value="${b}">`).join("");
+    }
+
+    function syncTopBazaars() {
+      const distId = document.getElementById("filterDistrict").value || "ALL";
+      const list = document.getElementById("topBazaarList");
+      let bazaars = [];
+      if (distId === "ALL") {
+        KPK_DISTRICTS.forEach(d => { bazaars = bazaars.concat(d.bazaars); });
+      } else {
+        const dObj = KPK_DISTRICTS.find(d => d.id === distId);
+        bazaars = dObj ? dObj.bazaars : [];
+      }
+      list.innerHTML = bazaars.map(b => `<option value="${b}">`).join("");
+    }
+
+    function onFilterDistrictChange() {
+      syncTopBazaars();
+      renderItems();
     }
 
     function setLanguage(newLang) {
@@ -1591,94 +1529,45 @@
       document.getElementById("gateBtnUr").classList.toggle("active", lang === "ur");
 
       const t = UI_TEXT[lang];
-      document.getElementById("gateSubBrand").textContent = t.gateSubBrand;
-      document.getElementById("gateOtpTitle").textContent = t.gateOtpTitle;
-      document.getElementById("gateOtpDesc").textContent = t.gateOtpDesc;
-      document.getElementById("gateLblPhone").textContent = t.gateLblPhone;
-      document.getElementById("gateBtnSendOtp").textContent = t.gateBtnSendOtp;
-      document.getElementById("gateLblOtp").textContent = t.gateLblOtp;
-      document.getElementById("gateBtnVerify").textContent = t.gateBtnVerify;
+      const mapIds = [
+        "gateSubBrand", "gateOtpTitle", "gateOtpDesc", "gateLblPhone", "gateBtnSendOtp",
+        "gateLblOtp", "gateLblPass", "gateBtnVerify", "gateRoleTitle", "gateRoleDesc",
+        "roleBizTitle", "roleBizDesc", "roleCustTitle", "roleCustDesc", "bizLblOwner",
+        "bizLblCnic", "bizLblShop", "bizLblCat", "bizLblDist", "bizLblArea", "bizLblBazaar",
+        "bizLblStreet", "bizLblRate", "btnSaveBusiness", "custLblName", "custLblCnic",
+        "custLblDist", "custLblArea", "custLblAddr", "btnSaveCustomer", "locLabel",
+        "heroTag", "heroTitle", "heroSub", "heroCta", "quickTitle", "resetBtn",
+        "allCatTitle", "catHint", "allSubBtn", "sellerFormTitle", "lblMainCat",
+        "lblSubCat", "lblShopName", "lblPrice", "lblSellerCnic", "lblSellerDist",
+        "lblSellerArea", "lblSellerBazaar", "lblSellerStreet", "lblStock", "lblSellerPhone",
+        "btnSaveListing", "postFormTitle", "lblPostType", "lblPostDesc", "lblPostPhone",
+        "btnPublishPost", "feedTitle", "compTitle", "lblCompType", "lblCompTarget",
+        "lblCompDesc", "btnSubmitComp", "compLogTitle", "accCardTitle", "btnEditAccount",
+        "btnResetSession", "navHome", "navPosts", "navComp", "navAcc", "navLang"
+      ];
+      mapIds.forEach(id => {
+        if (document.getElementById(id) && t[id]) {
+          document.getElementById(id).textContent = t[id];
+        }
+      });
 
-      document.getElementById("gateRoleTitle").textContent = t.gateRoleTitle;
-      document.getElementById("gateRoleDesc").textContent = t.gateRoleDesc;
-      document.getElementById("roleBizTitle").textContent = t.roleBizTitle;
-      document.getElementById("roleBizDesc").textContent = t.roleBizDesc;
-      document.getElementById("roleCustTitle").textContent = t.roleCustTitle;
-      document.getElementById("roleCustDesc").textContent = t.roleCustDesc;
-
-      document.getElementById("bizLblOwner").textContent = t.bizLblOwner;
-      document.getElementById("bizLblCnic").textContent = t.bizLblCnic;
-      document.getElementById("bizLblShop").textContent = t.bizLblShop;
-      document.getElementById("bizLblCat").textContent = t.bizLblCat;
-      document.getElementById("bizLblRate").textContent = t.bizLblRate;
-      document.getElementById("bizLblLoc").textContent = t.bizLblLoc;
-      document.getElementById("bizLblAddr").textContent = t.bizLblAddr;
-      document.getElementById("btnSaveBusiness").textContent = t.btnSaveBusiness;
-
-      document.getElementById("custLblName").textContent = t.custLblName;
-      document.getElementById("custLblCnic").textContent = t.custLblCnic;
-      document.getElementById("custLblLoc").textContent = t.custLblLoc;
-      document.getElementById("custLblAddr").textContent = t.custLblAddr;
-      document.getElementById("btnSaveCustomer").textContent = t.btnSaveCustomer;
-
-      document.getElementById("locLabel").textContent = t.locLabel;
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
-      document.getElementById("heroTag").textContent = t.heroTag;
-      document.getElementById("heroTitle").textContent = t.heroTitle;
-      document.getElementById("heroSub").textContent = t.heroSub;
-      document.getElementById("heroCta").textContent = t.heroCta;
-      document.getElementById("quickTitle").textContent = t.quickTitle;
-      document.getElementById("resetBtn").textContent = t.resetBtn;
-      document.getElementById("allCatTitle").textContent = t.allCatTitle;
-      document.getElementById("catHint").textContent = t.catHint;
-      document.getElementById("allSubBtn").textContent = t.allSubBtn;
-
-      document.getElementById("sellerFormTitle").textContent = t.sellerFormTitle;
-      document.getElementById("lblMainCat").textContent = t.lblMainCat;
-      document.getElementById("lblSubCat").textContent = t.lblSubCat;
-      document.getElementById("lblShopName").textContent = t.lblShopName;
-      document.getElementById("lblPrice").textContent = t.lblPrice;
-      document.getElementById("lblLocation").textContent = t.lblLocation;
-      document.getElementById("lblStock").textContent = t.lblStock;
-      document.getElementById("lblSellerPhone").textContent = t.lblSellerPhone;
-      document.getElementById("btnSaveListing").textContent = t.btnSaveListing;
 
       const stockSel = document.getElementById("sellerStock");
       stockSel.options[0].text = t.stock_delivery;
       stockSel.options[1].text = t.service_ready;
       stockSel.options[2].text = t.out_stock;
 
-      document.getElementById("postFormTitle").textContent = t.postFormTitle;
-      document.getElementById("lblPostType").textContent = t.lblPostType;
       const postSel = document.getElementById("postRole");
       postSel.options[0].text = t.optBiz;
       postSel.options[1].text = t.optCust;
-      document.getElementById("lblPostDesc").textContent = t.lblPostDesc;
-      document.getElementById("lblPostPhone").textContent = t.lblPostPhone;
-      document.getElementById("btnPublishPost").textContent = t.btnPublishPost;
-      document.getElementById("feedTitle").textContent = t.feedTitle;
 
-      document.getElementById("compTitle").textContent = t.compTitle;
-      document.getElementById("lblCompType").textContent = t.lblCompType;
       const compSel = document.getElementById("complaintType");
       compSel.options[0].text = t.optComp1;
       compSel.options[1].text = t.optComp2;
       compSel.options[2].text = t.optComp3;
-      document.getElementById("lblCompTarget").textContent = t.lblCompTarget;
-      document.getElementById("lblCompDesc").textContent = t.lblCompDesc;
-      document.getElementById("btnSubmitComp").textContent = t.btnSubmitComp;
-      document.getElementById("compLogTitle").textContent = t.compLogTitle;
 
-      document.getElementById("accCardTitle").textContent = t.accCardTitle;
-      document.getElementById("btnEditAccount").textContent = t.btnEditAccount;
-      document.getElementById("btnResetSession").textContent = t.btnResetSession;
-
-      document.getElementById("navHome").textContent = t.navHome;
-      document.getElementById("navPosts").textContent = t.navPosts;
-      document.getElementById("navComp").textContent = t.navComp;
-      document.getElementById("navAcc").textContent = t.navAcc;
-      document.getElementById("navLang").textContent = t.navLang;
-
+      populateDistrictDropdowns();
       initSellerSelects();
       populateBizCategorySelect();
       renderQuickStrip();
@@ -1696,14 +1585,13 @@
 
     function gateSendOtp() {
       const phone = document.getElementById("gatePhone").value.trim();
-      const digits = phone.replace(/\D/g, "");
-      if (digits.length < 10) {
+      if (phone.replace(/\D/g, "").length < 10) {
         showToast(lang === "ur" ? "درست موبائل نمبر درج کریں" : "Enter a valid mobile number");
         return;
       }
       currentOtp = String(Math.floor(1000 + Math.random() * 9000));
       document.getElementById("gateOtpMsg").textContent =
-        (lang === "ur" ? "OTP بھیج دیا گیا ہے (پیسٹ کریں): " : "OTP sent (paste below): ") + currentOtp;
+        (lang === "ur" ? "OTP کوڈ (کاپی کر کے پیسٹ کریں): " : "OTP code (copy & paste): ") + currentOtp;
       document.getElementById("gateOtpInput").value = "";
       showToast("OTP: " + currentOtp);
     }
@@ -1711,8 +1599,8 @@
     function gateVerifyOtp() {
       const phone = document.getElementById("gatePhone").value.trim();
       const entered = document.getElementById("gateOtpInput").value.trim();
-      const digits = phone.replace(/\D/g, "");
-      if (digits.length < 10) {
+      const pass = document.getElementById("gatePassword").value.trim();
+      if (phone.replace(/\D/g, "").length < 10) {
         showToast(lang === "ur" ? "پہلے موبائل نمبر لکھیں" : "Enter mobile number first");
         return;
       }
@@ -1721,9 +1609,9 @@
         return;
       }
       verifiedPhone = phone;
+      verifiedPassword = pass || "1234";
       document.getElementById("gateOtpStep").style.display = "none";
       document.getElementById("gateProfileStep").style.display = "block";
-      showToast(lang === "ur" ? "اکاؤنٹ کھل گیا، اب قسم منتخب کریں" : "OTP verified, select account type");
     }
 
     function selectGateRole(role) {
@@ -1752,35 +1640,39 @@
       const cnic = document.getElementById("bizCnic").value.trim();
       const shopName = document.getElementById("bizShopName").value.trim();
       const mainId = Number(document.getElementById("bizCategorySelect").value);
+      const district = document.getElementById("bizDistrict").value;
+      const area = document.getElementById("bizArea").value.trim();
+      const bazaar = document.getElementById("bizBazaar").value.trim();
+      const street = document.getElementById("bizStreet").value.trim();
       const rate = document.getElementById("bizRate").value.trim();
-      const location = document.getElementById("bizLocation").value.trim();
-      const address = document.getElementById("bizAddress").value.trim();
 
-      if (!ownerName || !cnic || !shopName || !rate || !location || !address) {
+      if (!ownerName || !cnic || !shopName || !area || !bazaar || !street || !rate) {
         showToast(lang === "ur" ? "تمام لازمی خانے پُر کریں" : "Fill all required fields");
         return;
       }
       if (!isValidCnic(cnic)) {
-        showToast(lang === "ur" ? "درست 13 ہندسوں کا CNIC نمبر لازمی ہے" : "Valid 13-digit CNIC is mandatory");
+        showToast(lang === "ur" ? "درست 13 ہندسوں کا CNIC لازمی ہے" : "Valid 13-digit CNIC is mandatory");
         return;
       }
 
       const profile = {
         role: "Business",
         phone: verifiedPhone,
+        password: verifiedPassword,
         ownerName,
         cnic,
         shopName,
         mainId,
+        district,
+        area,
+        bazaar,
+        street,
         rate,
-        location,
-        address,
         savedAt: new Date().toLocaleString()
       };
-      localStorage.setItem("asaanbazar_v4_account", JSON.stringify(profile));
+      localStorage.setItem("asaanbazar_kpk_account", JSON.stringify(profile));
 
-      // Also add this business directly into the app's service/shop directory
-      const custom = JSON.parse(localStorage.getItem("asaanbazar_v3_items") || "[]");
+      const custom = JSON.parse(localStorage.getItem("asaanbazar_kpk_items") || "[]");
       custom.unshift({
         id: Date.now(),
         mainId,
@@ -1789,52 +1681,60 @@
         shopUr: `${shopName} (${ownerName})`,
         priceEn: rate,
         priceUr: rate,
-        locEn: `${location} — ${address}`,
-        locUr: `${location} — ${address}`,
+        district,
+        areaEn: area,
+        areaUr: area,
+        bazaarEn: bazaar,
+        bazaarUr: bazaar,
+        streetEn: street,
+        streetUr: street,
+        cnic,
         statusKey: "service_ready",
-        phone: verifiedPhone,
-        rating: "CNIC Verified"
+        phone: verifiedPhone
       });
-      localStorage.setItem("asaanbazar_v3_items", JSON.stringify(custom));
+      localStorage.setItem("asaanbazar_kpk_items", JSON.stringify(custom));
 
       document.getElementById("onboardingGate").style.display = "none";
       renderItems();
       syncAccountDisplay();
-      showToast(lang === "ur" ? "بزنس اکاؤنٹ محفوظ ہو گیا" : "Business account saved");
+      showToast(lang === "ur" ? "بزنس اکاؤنٹ محفوظ ہو گیا" : "Business saved");
     }
 
     function saveCustomerOnboarding() {
       const fullName = document.getElementById("custFullName").value.trim();
       const cnic = document.getElementById("custCnic").value.trim();
-      const location = document.getElementById("custLocation").value.trim();
+      const district = document.getElementById("custDistrict").value;
+      const area = document.getElementById("custArea").value.trim();
       const address = document.getElementById("custAddress").value.trim();
 
-      if (!fullName || !cnic || !location || !address) {
+      if (!fullName || !cnic || !area || !address) {
         showToast(lang === "ur" ? "تمام لازمی خانے پُر کریں" : "Fill all required fields");
         return;
       }
       if (!isValidCnic(cnic)) {
-        showToast(lang === "ur" ? "درست 13 ہندسوں کا CNIC نمبر لازمی ہے" : "Valid 13-digit CNIC is mandatory");
+        showToast(lang === "ur" ? "درست 13 ہندسوں کا CNIC لازمی ہے" : "Valid 13-digit CNIC is mandatory");
         return;
       }
 
       const profile = {
         role: "Customer",
         phone: verifiedPhone,
+        password: verifiedPassword,
         fullName,
         cnic,
-        location,
+        district,
+        area,
         address,
         savedAt: new Date().toLocaleString()
       };
-      localStorage.setItem("asaanbazar_v4_account", JSON.stringify(profile));
+      localStorage.setItem("asaanbazar_kpk_account", JSON.stringify(profile));
       document.getElementById("onboardingGate").style.display = "none";
       syncAccountDisplay();
-      showToast(lang === "ur" ? "کسٹمر اکاؤنٹ محفوظ ہو گیا" : "Customer account saved");
+      showToast(lang === "ur" ? "کسٹمر اکاؤنٹ محفوظ ہو گیا" : "Customer saved");
     }
 
     function reopenAccountSetup() {
-      const raw = localStorage.getItem("asaanbazar_v4_account");
+      const raw = localStorage.getItem("asaanbazar_kpk_account");
       verifiedPhone = raw ? (JSON.parse(raw).phone || "") : verifiedPhone;
       document.getElementById("onboardingGate").style.display = "flex";
       document.getElementById("gateOtpStep").style.display = "none";
@@ -1842,7 +1742,7 @@
     }
 
     function resetAccountSession() {
-      localStorage.removeItem("asaanbazar_v4_account");
+      localStorage.removeItem("asaanbazar_kpk_account");
       verifiedPhone = "";
       currentOtp = "";
       document.getElementById("gatePhone").value = "";
@@ -1855,7 +1755,7 @@
     }
 
     function syncAccountDisplay() {
-      const raw = localStorage.getItem("asaanbazar_v4_account");
+      const raw = localStorage.getItem("asaanbazar_kpk_account");
       const chip = document.getElementById("accountChip");
       const body = document.getElementById("accountDetailsBody");
       const gate = document.getElementById("onboardingGate");
@@ -1873,32 +1773,30 @@
 
       if (acc.role === "Business") {
         body.innerHTML = lang === "ur"
-          ? `<div><strong>قسم:</strong> بزنس اکاؤنٹ</div>
+          ? `<div><strong>قسم:</strong> بزنس / سیلر</div>
              <div><strong>مالک:</strong> ${acc.ownerName}</div>
              <div><strong>موبائل:</strong> ${acc.phone}</div>
              <div><strong>CNIC:</strong> ${acc.cnic}</div>
-             <div><strong>دکان / سروس:</strong> ${acc.shopName}</div>
-             <div><strong>ریٹ:</strong> ${acc.rate}</div>
-             <div><strong>لوکیشن / پتہ:</strong> ${acc.location} — ${acc.address}</div>`
-          : `<div><strong>Type:</strong> Business Account</div>
+             <div><strong>دکان:</strong> ${acc.shopName} (${acc.rate})</div>
+             <div><strong>مکمل پتہ:</strong> ${acc.district} • ${acc.area} • ${acc.bazaar} • ${acc.street}</div>`
+          : `<div><strong>Role:</strong> Business / Seller</div>
              <div><strong>Owner:</strong> ${acc.ownerName}</div>
-             <div><strong>Mobile:</strong> ${acc.phone}</div>
+             <div><strong>Phone:</strong> ${acc.phone}</div>
              <div><strong>CNIC:</strong> ${acc.cnic}</div>
-             <div><strong>Shop / Service:</strong> ${acc.shopName}</div>
-             <div><strong>Rate:</strong> ${acc.rate}</div>
-             <div><strong>Location & Address:</strong> ${acc.location} — ${acc.address}</div>`;
+             <div><strong>Shop:</strong> ${acc.shopName} (${acc.rate})</div>
+             <div><strong>Address:</strong> ${acc.district} • ${acc.area} • ${acc.bazaar} • ${acc.street}</div>`;
       } else {
         body.innerHTML = lang === "ur"
-          ? `<div><strong>قسم:</strong> کسٹمر اکاؤنٹ</div>
+          ? `<div><strong>قسم:</strong> کسٹمر</div>
              <div><strong>نام:</strong> ${acc.fullName}</div>
              <div><strong>موبائل:</strong> ${acc.phone}</div>
              <div><strong>CNIC:</strong> ${acc.cnic}</div>
-             <div><strong>لوکیشن / پتہ:</strong> ${acc.location} — ${acc.address}</div>`
-          : `<div><strong>Type:</strong> Customer Account</div>
+             <div><strong>علاقہ و پتہ:</strong> ${acc.district} • ${acc.area} • ${acc.address}</div>`
+          : `<div><strong>Role:</strong> Customer</div>
              <div><strong>Name:</strong> ${acc.fullName}</div>
-             <div><strong>Mobile:</strong> ${acc.phone}</div>
+             <div><strong>Phone:</strong> ${acc.phone}</div>
              <div><strong>CNIC:</strong> ${acc.cnic}</div>
-             <div><strong>Location & Address:</strong> ${acc.location} — ${acc.address}</div>`;
+             <div><strong>Address:</strong> ${acc.district} • ${acc.area} • ${acc.address}</div>`;
       }
     }
 
@@ -1911,7 +1809,7 @@
     }
 
     function renderQuickStrip() {
-      const quickIds = [13, 11, 1, 9, 10, 8, 12, 29];
+      const quickIds = [13, 11, 3, 1, 15, 10, 8, 29];
       const strip = document.getElementById("quickStrip");
       strip.innerHTML = quickIds.map(id => {
         const c = CATEGORIES.find(x => x.id === id);
@@ -1954,7 +1852,9 @@
     function resetFilters() {
       selectedMainId = null;
       selectedSubIndex = null;
+      document.getElementById("filterDistrict").value = "ALL";
       document.getElementById("searchInput").value = "";
+      syncTopBazaars();
       renderCategories();
       renderSubPanel();
       renderItems();
@@ -1988,22 +1888,31 @@
     }
 
     function getAllItems() {
-      const custom = JSON.parse(localStorage.getItem("asaanbazar_v3_items") || "[]");
+      const custom = JSON.parse(localStorage.getItem("asaanbazar_kpk_items") || "[]");
       return [...custom, ...DEFAULT_ITEMS];
     }
 
+    function formatDistrictName(distId) {
+      const d = KPK_DISTRICTS.find(x => x.id === distId);
+      return d ? (lang === "ur" ? d.ur : d.en) : distId;
+    }
+
     function renderItems() {
+      const distFilter = document.getElementById("filterDistrict").value || "ALL";
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const t = UI_TEXT[lang];
       const all = getAllItems();
 
       const filtered = all.filter(it => {
+        const matchDist = distFilter === "ALL" || it.district === distFilter;
         const matchMain = !selectedMainId || it.mainId === selectedMainId;
         const matchSub = selectedSubIndex === null || it.subIndex === selectedSubIndex;
         const cat = CATEGORIES.find(c => c.id === it.mainId);
         const subObj = cat && cat.subs[it.subIndex] ? cat.subs[it.subIndex] : { en: "", ur: "" };
-        const blob = `${it.shopEn} ${it.shopUr} ${it.locEn} ${it.locUr} ${it.priceEn} ${it.priceUr} ${cat ? cat.en + " " + cat.ur : ""} ${subObj.en} ${subObj.ur}`.toLowerCase();
-        return matchMain && matchSub && (!q || blob.includes(q));
+        const distObj = KPK_DISTRICTS.find(d => d.id === it.district);
+        const distUr = distObj ? distObj.ur : "";
+        const blob = `${it.shopEn} ${it.shopUr} ${it.district} ${distUr} ${it.areaEn} ${it.areaUr} ${it.bazaarEn} ${it.bazaarUr} ${it.streetEn} ${it.streetUr} ${cat ? cat.en + " " + cat.ur : ""} ${subObj.en} ${subObj.ur}`.toLowerCase();
+        return matchDist && matchMain && matchSub && (!q || blob.includes(q));
       });
 
       const cat = CATEGORIES.find(c => c.id === selectedMainId);
@@ -2028,26 +1937,33 @@
         const subObj = c && c.subs[it.subIndex] ? c.subs[it.subIndex] : { en: "", ur: "" };
         const shop = lang === "ur" ? (it.shopUr || it.shopEn) : (it.shopEn || it.shopUr);
         const price = lang === "ur" ? (it.priceUr || it.priceEn) : (it.priceEn || it.priceUr);
-        const loc = lang === "ur" ? (it.locUr || it.locEn) : (it.locEn || it.locUr);
+        const distLabel = formatDistrictName(it.district);
+        const area = lang === "ur" ? (it.areaUr || it.areaEn) : (it.areaEn || it.areaUr);
+        const bazaar = lang === "ur" ? (it.bazaarUr || it.bazaarEn) : (it.bazaarEn || it.bazaarUr);
+        const street = lang === "ur" ? (it.streetUr || it.streetEn) : (it.streetEn || it.streetUr);
         const subName = lang === "ur" ? subObj.ur : subObj.en;
         const statusText = t[it.statusKey] || t.service_ready;
         const digits = (it.phone || "03000000000").replace(/\D/g, "");
         const wa = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
+
+        const addrLine = lang === "ur"
+          ? `<strong>ضلع:</strong> ${distLabel} • <strong>علاقہ:</strong> ${area} • <strong>بازار:</strong> ${bazaar} • <strong>گلی:</strong> ${street}<br><strong>موبائل:</strong> ${digits} • <strong>CNIC:</strong> ${it.cnic || "Verified"}`
+          : `<strong>District:</strong> ${distLabel} • <strong>Area:</strong> ${area} • <strong>Bazaar:</strong> ${bazaar} • <strong>Street:</strong> ${street}<br><strong>Phone:</strong> ${digits} • <strong>CNIC:</strong> ${it.cnic || "Verified"}`;
 
         return `
           <div class="listing-card">
             <div class="listing-top">
               <div>
                 <h4 class="listing-title">${shop}</h4>
-                <div class="listing-meta">${subName} • ${loc}</div>
-                <div class="listing-meta">${statusText} • ★ ${it.rating || "4.8"}</div>
+                <div class="listing-meta">${subName} • ${statusText}</div>
               </div>
               <span class="price-pill">${price}</span>
             </div>
+            <div class="verified-addr-box">${addrLine}</div>
             <div class="card-actions">
-              <a class="btn btn-wa" href="https://wa.me/${wa}?text=${encodeURIComponent("Assalam-o-Alaikum, I found " + shop + " on AsaanBazar.")}" target="_blank">${t.wa}</a>
+              <a class="btn btn-wa" href="https://wa.me/${wa}?text=${encodeURIComponent("Assalam-o-Alaikum, I want to buy/order from " + shop + " (" + bazaar + ", " + street + ").")}" target="_blank">${t.wa}</a>
               <a class="btn btn-call" href="tel:${digits}">${t.call}</a>
-              <button type="button" class="btn btn-report" onclick="quickReport('${shop.replace(/'/g, "")}')">${t.report}</button>
+              <button type="button" class="btn btn-report" onclick="quickReport('${shop.replace(/'/g, "")} - ${digits}')">${t.report}</button>
             </div>
           </div>
         `;
@@ -2078,16 +1994,24 @@
       const subIndex = Number(document.getElementById("sellerSubCat").value);
       const shop = document.getElementById("sellerShopName").value.trim();
       const price = document.getElementById("sellerPrice").value.trim();
-      const loc = document.getElementById("sellerLocation").value.trim();
+      const cnic = document.getElementById("sellerCnic").value.trim();
+      const district = document.getElementById("sellerDistrict").value;
+      const area = document.getElementById("sellerArea").value.trim();
+      const bazaar = document.getElementById("sellerBazaar").value.trim();
+      const street = document.getElementById("sellerStreet").value.trim();
       const statusKey = document.getElementById("sellerStock").value;
       const phone = document.getElementById("sellerPhone").value.trim();
 
-      if (!shop || !price || !loc || !phone) {
-        showToast(lang === "ur" ? "تمام خانے پُر کریں" : "Please fill all fields");
+      if (!shop || !price || !cnic || !area || !bazaar || !street || !phone) {
+        showToast(lang === "ur" ? "تمام لازمی خانے پُر کریں" : "Fill all required fields");
+        return;
+      }
+      if (!isValidCnic(cnic)) {
+        showToast(lang === "ur" ? "درست 13 ہندسوں کا CNIC لازمی ہے" : "Valid 13-digit CNIC required");
         return;
       }
 
-      const custom = JSON.parse(localStorage.getItem("asaanbazar_v3_items") || "[]");
+      const custom = JSON.parse(localStorage.getItem("asaanbazar_kpk_items") || "[]");
       custom.unshift({
         id: Date.now(),
         mainId,
@@ -2096,17 +2020,22 @@
         shopUr: shop,
         priceEn: price,
         priceUr: price,
-        locEn: loc,
-        locUr: loc,
+        district,
+        areaEn: area,
+        areaUr: area,
+        bazaarEn: bazaar,
+        bazaarUr: bazaar,
+        streetEn: street,
+        streetUr: street,
+        cnic,
         statusKey,
-        phone,
-        rating: "New"
+        phone
       });
-      localStorage.setItem("asaanbazar_v3_items", JSON.stringify(custom));
+      localStorage.setItem("asaanbazar_kpk_items", JSON.stringify(custom));
       document.getElementById("sellerShopName").value = "";
       document.getElementById("sellerPrice").value = "";
       renderItems();
-      showToast(lang === "ur" ? "لسٹنگ محفوظ ہو گئی" : "Listing saved");
+      showToast(lang === "ur" ? "لسٹنگ شائع ہو گئی" : "Listing published");
     }
 
     function publishPost() {
@@ -2117,9 +2046,9 @@
         showToast(lang === "ur" ? "تفصیل اور نمبر لکھیں" : "Enter description and phone");
         return;
       }
-      const posts = JSON.parse(localStorage.getItem("asaanbazar_v3_posts") || "[]");
+      const posts = JSON.parse(localStorage.getItem("asaanbazar_kpk_posts") || "[]");
       posts.unshift({ id: Date.now(), role, text, phone, time: new Date().toLocaleTimeString() });
-      localStorage.setItem("asaanbazar_v3_posts", JSON.stringify(posts));
+      localStorage.setItem("asaanbazar_kpk_posts", JSON.stringify(posts));
       document.getElementById("postText").value = "";
       renderPosts();
       showToast(lang === "ur" ? "پوسٹ شائع ہو گئی" : "Post published");
@@ -2127,7 +2056,7 @@
 
     function renderPosts() {
       const t = UI_TEXT[lang];
-      const posts = JSON.parse(localStorage.getItem("asaanbazar_v3_posts") || "[]");
+      const posts = JSON.parse(localStorage.getItem("asaanbazar_kpk_posts") || "[]");
       const box = document.getElementById("postsList");
       if (!posts.length) {
         box.innerHTML = `<div class="panel-card"><div class="listing-meta">${t.emptyPosts}</div></div>`;
@@ -2162,12 +2091,12 @@
       const target = document.getElementById("complaintTarget").value.trim();
       const desc = document.getElementById("complaintDesc").value.trim();
       if (!target || !desc) {
-        showToast(lang === "ur" ? "متعلقہ تفصیل اور شکایت لکھیں" : "Enter target and complaint details");
+        showToast(lang === "ur" ? "متعلقہ تفصیل اور شکایت لکھیں" : "Enter reference and details");
         return;
       }
-      const list = JSON.parse(localStorage.getItem("asaanbazar_v3_comps") || "[]");
+      const list = JSON.parse(localStorage.getItem("asaanbazar_kpk_comps") || "[]");
       list.unshift({ id: Date.now(), type, target, desc, time: new Date().toLocaleString() });
-      localStorage.setItem("asaanbazar_v3_comps", JSON.stringify(list));
+      localStorage.setItem("asaanbazar_kpk_comps", JSON.stringify(list));
       document.getElementById("complaintTarget").value = "";
       document.getElementById("complaintDesc").value = "";
       renderComplaints();
@@ -2176,7 +2105,7 @@
 
     function renderComplaints() {
       const t = UI_TEXT[lang];
-      const list = JSON.parse(localStorage.getItem("asaanbazar_v3_comps") || "[]");
+      const list = JSON.parse(localStorage.getItem("asaanbazar_kpk_comps") || "[]");
       const box = document.getElementById("complaintsList");
       if (!list.length) {
         box.innerHTML = `<div class="panel-card"><div class="listing-meta">${t.emptyComps}</div></div>`;
