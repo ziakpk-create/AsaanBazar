@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AsaanBazar - KPK Verified Marketplace</title>
+  <title>AsaanBazar — KPK Local Daraz & Services</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --brand: #1d4ed8;
-      --brand-soft: #eff6ff;
-      --accent: #f97316;
-      --bg: #f8fafc;
+      --brand: #f97316;
+      --brand-dark: #c2410c;
+      --navy: #0f172a;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --text-main: #0f172a;
       --text-sub: #64748b;
@@ -20,7 +22,7 @@
       --green: #16a34a;
       --red: #dc2626;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
     }
 
     * {
@@ -45,82 +47,57 @@
 
     html[dir="rtl"] body {
       font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif;
-      line-height: 1.75;
+      line-height: 1.7;
     }
 
-    /* Onboarding Gate */
-    .gate-overlay {
+    /* Auth Overlay (Login + Password + OTP + Forgot Password) */
+    .auth-overlay {
       position: fixed;
       inset: 0;
-      z-index: 90;
-      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%);
-      display: flex;
+      z-index: 95;
+      background: linear-gradient(155deg, #0f172a 0%, #1e293b 55%, #7c2d12 100%);
+      display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       overflow-y: auto;
     }
 
-    .gate-card {
+    .auth-card {
       width: 100%;
-      max-width: 450px;
+      max-width: 440px;
       background: var(--surface);
       border-radius: 20px;
-      padding: 20px 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      padding: 18px 16px;
+      box-shadow: 0 22px 45px rgba(0,0,0,0.35);
     }
 
-    .gate-brand {
+    .auth-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .gate-title {
-      font-size: 18px;
-      font-weight: 800;
-      margin: 0 0 4px;
-    }
-
-    .gate-sub {
-      font-size: 12px;
-      color: var(--text-sub);
-      margin: 0 0 14px;
-    }
-
-    .role-choice-grid {
+    .role-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 8px;
+      gap: 8px;
+      margin: 8px 0 12px;
     }
 
-    .role-choice-btn {
-      background: #f8fafc;
+    .role-btn {
       border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 10px;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 8px;
       text-align: center;
       cursor: pointer;
     }
 
-    .role-choice-btn.active {
+    .role-btn.active {
       border-color: var(--brand);
-      background: var(--brand-soft);
-    }
-
-    .role-choice-title {
-      font-size: 13px;
-      font-weight: 800;
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .role-choice-desc {
-      font-size: 11px;
-      color: var(--text-sub);
-      display: block;
+      background: #fff7ed;
     }
 
     /* Top Bar */
@@ -130,47 +107,49 @@
       z-index: 40;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px 12px;
+      padding: 9px 12px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .topbar-row {
+    .topbar-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      margin-bottom: 8px;
     }
 
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
     }
 
-    .brand-logo {
+    .logo-box {
       width: 34px;
       height: 34px;
       border-radius: 10px;
       background: var(--brand);
       color: #fff;
+      font-weight: 800;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
     }
 
     .brand-name {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       line-height: 1.1;
     }
 
-    .brand-loc {
-      font-size: 11px;
+    .brand-tag {
+      font-size: 10px;
       color: var(--text-sub);
     }
 
-    .top-actions {
+    .top-btns {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -187,7 +166,7 @@
     .lang-btn {
       border: none;
       background: transparent;
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
@@ -196,52 +175,50 @@
     }
 
     .lang-btn.active {
-      background: var(--surface);
-      color: var(--brand);
+      background: #fff;
+      color: var(--brand-dark);
       box-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
 
-    .account-chip {
-      background: var(--brand-soft);
-      color: var(--brand);
+    .chip-btn {
+      background: var(--blue-soft);
+      color: var(--blue);
       border: 1px solid #dbeafe;
-      padding: 5px 10px;
       border-radius: 999px;
+      padding: 4px 10px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    .filter-controls {
-      margin-top: 9px;
+    .filter-bar {
       display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 7px;
     }
 
-    .filter-controls select,
-    .filter-controls input {
+    .filter-bar select,
+    .filter-bar input {
       width: 100%;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 10px;
       padding: 8px 10px;
       font-size: 12px;
       color: var(--text-main);
       outline: none;
     }
 
-    .filter-controls select:focus,
-    .filter-controls input:focus {
-      background: var(--surface);
+    .filter-bar select:focus,
+    .filter-bar input:focus {
+      background: #fff;
       border-color: var(--brand);
     }
 
     .container {
-      max-width: 780px;
+      max-width: 840px;
       margin: 0 auto;
-      padding: 12px 14px;
+      padding: 10px 12px;
     }
 
     .screen {
@@ -252,43 +229,34 @@
       display: block;
     }
 
-    .hero-card {
-      background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%);
+    /* Daraz Hero */
+    .hero-box {
+      background: linear-gradient(125deg, #0f172a 0%, #1e293b 55%, #9a3412 100%);
       color: #fff;
       border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       box-shadow: var(--shadow-md);
     }
 
-    .hero-tag {
-      display: inline-block;
-      background: rgba(255,255,255,0.16);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 5px;
-    }
-
-    .hero-title {
-      font-size: 15px;
-      font-weight: 700;
+    .hero-box h1 {
       margin: 0 0 3px;
+      font-size: 14.5px;
+      font-weight: 800;
     }
 
-    .hero-sub {
-      font-size: 11px;
-      color: #cbd5e1;
+    .hero-box p {
       margin: 0;
+      font-size: 11px;
+      color: #e2e8f0;
     }
 
-    .hero-cta {
-      background: var(--accent);
+    .hero-btn {
+      background: var(--brand);
       color: #fff;
       border: none;
       border-radius: 10px;
@@ -300,210 +268,285 @@
       flex-shrink: 0;
     }
 
-    .section-head {
+    .sec-title-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 14px 0 9px;
+      margin: 12px 0 8px;
     }
 
-    .section-head h2 {
+    .sec-title-row h2 {
+      margin: 0;
       font-size: 14px;
       font-weight: 800;
-      margin: 0;
     }
 
-    .link-btn {
+    .link-action {
       background: none;
       border: none;
-      color: var(--brand);
+      color: var(--blue);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      padding: 2px 4px;
     }
 
-    .quick-strip {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      scrollbar-width: none;
-    }
-
-    .quick-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .quick-pill {
-      flex: 0 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-main);
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .app-icon-grid {
+    /* Daraz Product Feed */
+    .product-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px 10px;
-      box-shadow: var(--shadow-sm);
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
-    @media (min-width: 560px) {
-      .app-icon-grid {
-        grid-template-columns: repeat(5, 1fr);
+    @media (min-width: 620px) {
+      .product-grid {
+        grid-template-columns: repeat(4, 1fr);
       }
     }
 
-    .app-tile {
+    .prod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .prod-img {
+      height: 108px;
+      background: #fff7ed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+
+    .prod-img svg {
+      width: 52px;
+      height: 52px;
+    }
+
+    .local-tag {
+      position: absolute;
+      top: 6px;
+      inset-inline-start: 6px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .prod-body {
+      padding: 8px 9px 10px;
+    }
+
+    .prod-name {
+      font-size: 12px;
+      font-weight: 800;
+      margin: 0 0 2px;
+      line-height: 1.3;
+    }
+
+    .prod-place {
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .prod-price {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-bottom: 7px;
+    }
+
+    .prod-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .p-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p-order {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .p-wa {
+      background: var(--green);
+      color: #fff;
+    }
+
+    /* 30 Categories Grid */
+    .cat30-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 620px) {
+      .cat30-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .cat30-tile {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
+      padding: 5px 2px;
+      border-radius: 11px;
       cursor: pointer;
-      padding: 4px 2px;
-      border-radius: 12px;
     }
 
-    .tile-icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
+    .cat30-tile.active {
+      background: #fff7ed;
+      outline: 2px solid var(--brand);
+    }
+
+    .cat30-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 6px;
-      border: 1px solid rgba(15, 23, 42, 0.05);
+      margin-bottom: 5px;
     }
 
-    .tile-icon-box svg {
-      width: 22px;
-      height: 22px;
+    .cat30-icon svg {
+      width: 21px;
+      height: 21px;
     }
 
-    .app-tile.selected .tile-icon-box {
-      outline: 2.5px solid var(--brand);
-      outline-offset: 2px;
-    }
-
-    .tile-name {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-main);
+    .cat30-label {
+      font-size: 10.5px;
+      font-weight: 700;
       line-height: 1.25;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
 
     .sub-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      margin-top: 12px;
-      box-shadow: var(--shadow-sm);
+      border-radius: 14px;
+      padding: 11px;
+      margin-top: 10px;
+      display: none;
     }
 
-    .sub-chips {
+    .sub-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 8px;
+      gap: 6px;
+      margin-top: 7px;
     }
 
-    .sub-chip {
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      color: var(--text-main);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 600;
+    .sub-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .sub-chip.active {
+    .sub-pill.active {
       background: var(--brand);
       border-color: var(--brand);
       color: #fff;
     }
 
-    .listing-card {
+    /* Services / Listings Rows */
+    .service-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px;
-      margin-bottom: 10px;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
       box-shadow: var(--shadow-sm);
     }
 
-    .listing-top {
+    .service-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .listing-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 3px;
+    .service-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin: 0 0 2px;
     }
 
-    .listing-meta {
-      font-size: 12px;
+    .service-sub {
+      font-size: 11.5px;
       color: var(--text-sub);
-      margin: 2px 0;
     }
 
-    .verified-addr-box {
-      margin-top: 7px;
-      padding: 7px 9px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px dashed #cbd5e1;
-      font-size: 11px;
-      color: var(--text-main);
-    }
-
-    .price-pill {
+    .rate-badge {
       background: #ecfdf5;
       color: #065f46;
       border: 1px solid #a7f3d0;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 9px;
       border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
       white-space: nowrap;
     }
 
-    .card-actions {
+    .service-actions {
       display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 9px;
+      gap: 7px;
+      margin-top: 9px;
+      padding-top: 8px;
       border-top: 1px solid #f1f5f9;
     }
 
-    .btn {
+    .btn-primary {
+      width: 100%;
       border: none;
       border-radius: 10px;
-      padding: 8px 12px;
+      background: var(--brand);
+      color: #fff;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-soft {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--text-main);
+      padding: 8px 11px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -511,48 +554,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
     }
 
-    .btn-wa {
-      background: #16a34a;
-      color: #fff;
-      flex: 1;
-    }
-
-    .btn-call {
-      background: #eff6ff;
-      color: var(--brand);
-      border: 1px solid #dbeafe;
-      flex: 1;
-    }
-
-    .btn-report {
-      background: #fef2f2;
-      color: var(--red);
-      border: 1px solid #fee2e2;
-    }
-
-    .btn-primary {
-      background: var(--brand);
-      color: #fff;
-      width: 100%;
-      padding: 11px;
-      font-size: 13px;
-    }
-
-    .panel-card {
+    .panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 15px;
+      padding: 13px;
       margin-bottom: 12px;
       box-shadow: var(--shadow-sm);
     }
 
-    .panel-card h3 {
-      margin: 0 0 6px;
-      font-size: 15px;
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
       font-weight: 800;
     }
 
@@ -563,15 +578,14 @@
     }
 
     .field {
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
     .field label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .field input,
@@ -579,37 +593,32 @@
     .field textarea {
       width: 100%;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 13px;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
       background: #fff;
       color: var(--text-main);
       outline: none;
     }
 
-    .field input:focus,
-    .field select:focus,
-    .field textarea:focus {
-      border-color: var(--brand);
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
     }
 
-    .tag-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-
-    .tag-biz {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .tag-cust {
-      background: #e0f2fe;
-      color: #075985;
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 15px;
     }
 
     .bottom-bar {
@@ -621,7 +630,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding: 6px 4px 8px;
     }
 
@@ -631,400 +640,382 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 3px;
+      gap: 2px;
       color: var(--text-sub);
-      font-size: 10px;
-      font-weight: 600;
+      font-size: 10.5px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .tab-btn svg {
-      width: 20px;
-      height: 20px;
-    }
-
     .tab-btn.active {
-      color: var(--brand);
-      font-weight: 700;
+      color: var(--brand-dark);
     }
 
     .toast {
       position: fixed;
-      bottom: 80px;
+      bottom: 76px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0f172a;
+      background: var(--navy);
       color: #fff;
       padding: 8px 16px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
-      z-index: 95;
+      font-weight: 700;
+      z-index: 100;
       display: none;
     }
   </style>
 </head>
 <body>
 
-  <!-- ONBOARDING GATE -->
-  <div class="gate-overlay" id="onboardingGate">
-    <div class="gate-card">
-      <div class="gate-brand">
+  <!-- AUTH OVERLAY (LOGIN + PASSWORD + OTP + FORGOT PASSWORD + BUSINESS/CUSTOMER) -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-top">
         <div class="brand-wrap">
-          <div class="brand-logo">AB</div>
+          <div class="logo-box">AB</div>
           <div>
             <div class="brand-name">AsaanBazar</div>
-            <div class="brand-loc" id="gateSubBrand">خیبر پختونخوا تصدیق شدہ اکاؤنٹ سیٹ اپ</div>
+            <div class="brand-tag" id="authSub">بنوں • کے پی کے • پاکستان</div>
           </div>
         </div>
-        <div class="lang-switch">
-          <button type="button" class="lang-btn" id="gateBtnEn" onclick="setLanguage('en')">EN</button>
-          <button type="button" class="lang-btn active" id="gateBtnUr" onclick="setLanguage('ur')">اردو</button>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <div class="lang-switch">
+            <button type="button" class="lang-btn" id="aBtnEn" onclick="setLang('en')">EN</button>
+            <button type="button" class="lang-btn active" id="aBtnUr" onclick="setLang('ur')">اردو</button>
+          </div>
+          <button type="button" class="btn-soft" onclick="closeAuthOverlay()">✕</button>
         </div>
       </div>
 
-      <!-- STEP A: PHONE + OTP -->
-      <div id="gateOtpStep">
-        <h2 class="gate-title" id="gateOtpTitle">موبائل نمبر اور OTP سے اکاؤنٹ کھولیں</h2>
-        <p class="gate-sub" id="gateOtpDesc">موبائل نمبر لکھیں، Send OTP دبائیں، کوڈ پیسٹ کریں، اور پاسورڈ سیٹ کریں۔</p>
+      <!-- MODE 1: LOGIN WITH PHONE + PASSWORD + OTP -->
+      <div id="loginBox">
+        <h3 style="margin:0 0 4px;font-size:15px;font-weight:800;" id="loginTitle">لاگ ان (موبائل، پاسورڈ اور OTP)</h3>
+        <p style="margin:0 0 10px;font-size:11.5px;color:var(--text-sub);" id="loginDesc">اپنا موبائل نمبر، پاسورڈ لکھیں اور OTP سے تصدیق کریں۔</p>
 
         <div class="field">
-          <label id="gateLblPhone">موبائل نمبر</label>
+          <label id="lblLoginPhone">موبائل نمبر *</label>
           <div style="display:flex;gap:6px;">
-            <input type="tel" id="gatePhone" placeholder="03XXXXXXXXX" />
-            <button type="button" class="btn btn-call" style="flex:0 0 auto;" id="gateBtnSendOtp" onclick="gateSendOtp()">Send OTP</button>
+            <input type="tel" id="loginPhone" placeholder="03XXXXXXXXX" />
+            <button type="button" class="btn-soft" style="white-space:nowrap;" onclick="sendAuthOtp('login')">Send OTP</button>
           </div>
-          <div id="gateOtpMsg" style="font-size:11px;color:var(--brand);margin-top:4px;"></div>
+          <div id="loginOtpHint" style="font-size:11px;color:var(--brand-dark);margin-top:3px;"></div>
         </div>
 
         <div class="field">
-          <label id="gateLblOtp">OTP کوڈ یہاں پیسٹ کریں</label>
-          <input type="text" id="gateOtpInput" maxlength="6" placeholder="OTP کوڈ پیسٹ کریں" />
+          <label id="lblLoginPass">پاسورڈ *</label>
+          <input type="password" id="loginPass" placeholder="اپنا پاسورڈ لکھیں" />
         </div>
 
         <div class="field">
-          <label id="gateLblPass">پاسورڈ</label>
-          <input type="password" id="gatePassword" placeholder="پاسورڈ سیٹ کریں" />
+          <label id="lblLoginOtp">OTP کوڈ *</label>
+          <input type="text" id="loginOtpInput" maxlength="6" placeholder="OTP کوڈ لکھیں یا پیسٹ کریں" />
         </div>
 
-        <button type="button" class="btn btn-primary" id="gateBtnVerify" onclick="gateVerifyOtp()">OTP تصدیق کریں اور آگے بڑھیں</button>
+        <button type="button" class="btn-primary" onclick="doLogin()">لاگ ان کریں</button>
+
+        <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;">
+          <button type="button" class="link-action" onclick="switchAuthMode('forgot')">فارگٹ پاسورڈ؟</button>
+          <button type="button" class="link-action" onclick="switchAuthMode('register')">نیا اکاؤنٹ بنائیں (بزنس / کسٹمر)</button>
+        </div>
       </div>
 
-      <!-- STEP B & C: ROLE CHOICE + MANDATORY CNIC & KPK ADDRESS -->
-      <div id="gateProfileStep" style="display:none;">
-        <h2 class="gate-title" id="gateRoleTitle">اکاؤنٹ کی قسم منتخب کریں</h2>
-        <p class="gate-sub" id="gateRoleDesc">اعتماد اور حفاظت کے لیے CNIC، موبائل نمبر، ضلع، علاقہ، بازار اور گلی درج کرنا لازمی ہے۔</p>
+      <!-- MODE 2: FORGOT PASSWORD VIA PHONE + OTP -->
+      <div id="forgotBox" style="display:none;">
+        <h3 style="margin:0 0 4px;font-size:15px;font-weight:800;">فارگٹ پاسورڈ (نیا پاسورڈ سیٹ کریں)</h3>
+        <p style="margin:0 0 10px;font-size:11.5px;color:var(--text-sub);">موبائل ٹوٹ جائے یا پاسورڈ بھول جائیں تو OTP کے ذریعے نیا پاسورڈ بنائیں۔</p>
 
-        <div class="role-choice-grid">
-          <button type="button" class="role-choice-btn active" id="choiceBusiness" onclick="selectGateRole('business')">
-            <span class="role-choice-title" id="roleBizTitle">بزنس / سیلر اکاؤنٹ</span>
-            <span class="role-choice-desc" id="roleBizDesc">دکان، CNIC، بازار اور ڈیلیوری</span>
+        <div class="field">
+          <label>موبائل نمبر *</label>
+          <div style="display:flex;gap:6px;">
+            <input type="tel" id="forgotPhone" placeholder="03XXXXXXXXX" />
+            <button type="button" class="btn-soft" style="white-space:nowrap;" onclick="sendAuthOtp('forgot')">Send OTP</button>
+          </div>
+          <div id="forgotOtpHint" style="font-size:11px;color:var(--brand-dark);margin-top:3px;"></div>
+        </div>
+
+        <div class="field">
+          <label>OTP کوڈ *</label>
+          <input type="text" id="forgotOtpInput" maxlength="6" placeholder="OTP کوڈ لکھیں" />
+        </div>
+
+        <div class="field">
+          <label>نیا پاسورڈ *</label>
+          <input type="password" id="forgotNewPass" placeholder="نیا پاسورڈ لکھیں" />
+        </div>
+
+        <button type="button" class="btn-primary" onclick="doResetPassword()">نیا پاسورڈ محفوظ کریں</button>
+        <div style="margin-top:9px;text-align:center;">
+          <button type="button" class="link-action" onclick="switchAuthMode('login')">واپس لاگ ان پر جائیں</button>
+        </div>
+      </div>
+
+      <!-- MODE 3: REGISTER BUSINESS OR CUSTOMER -->
+      <div id="registerBox" style="display:none;">
+        <h3 style="margin:0 0 4px;font-size:15px;font-weight:800;">نیا اکاؤنٹ (بزنس یا کسٹمر)</h3>
+
+        <div class="role-grid">
+          <button type="button" class="role-btn active" id="rRoleBiz" onclick="setRegRole('business')">
+            <strong style="font-size:12.5px;display:block;">بزنس اکاؤنٹ</strong>
+            <span style="font-size:10.5px;color:var(--text-sub);">دکان، سروس، CNIC، بازار</span>
           </button>
-          <button type="button" class="role-choice-btn" id="choiceCustomer" onclick="selectGateRole('customer')">
-            <span class="role-choice-title" id="roleCustTitle">کسٹمر اکاؤنٹ</span>
-            <span class="role-choice-desc" id="roleCustDesc">نام، CNIC اور مکمل پتہ</span>
+          <button type="button" class="role-btn" id="rRoleCust" onclick="setRegRole('customer')">
+            <strong style="font-size:12.5px;display:block;">کسٹمر اکاؤنٹ</strong>
+            <span style="font-size:10.5px;color:var(--text-sub);">خریداری، آرڈر، CNIC، پتہ</span>
           </button>
         </div>
 
-        <!-- BUSINESS FORM -->
-        <div id="businessFormBox" style="margin-top:12px;">
+        <div class="two-col">
           <div class="field">
-            <label id="bizLblOwner">مالک کا پورا نام *</label>
-            <input type="text" id="bizOwnerName" placeholder="پورا نام" />
-          </div>
-          <div class="field">
-            <label id="bizLblCnic">CNIC نمبر (لازمی) *</label>
-            <input type="text" id="bizCnic" placeholder="12345-1234567-1" />
+            <label>نام / دکان کا نام *</label>
+            <input type="text" id="regName" placeholder="پورا نام یا دکان" />
           </div>
           <div class="field">
-            <label id="bizLblShop">دکان / بزنس کا نام *</label>
-            <input type="text" id="bizShopName" placeholder="مثلاً بلال الیکٹرانکس / مین بازار بنوں" />
+            <label>موبائل نمبر *</label>
+            <input type="tel" id="regPhone" placeholder="03XXXXXXXXX" />
           </div>
-          <div class="field">
-            <label id="bizLblCat">مین کیٹیگری (1 سے 30) *</label>
-            <select id="bizCategorySelect"></select>
-          </div>
-          <div class="two-col">
-            <div class="field">
-              <label id="bizLblDist">ضلع (KPK) *</label>
-              <select id="bizDistrict" onchange="syncBazaarsFor('bizDistrict', 'bizBazaarList')"></select>
-            </div>
-            <div class="field">
-              <label id="bizLblArea">علاقہ / ٹاؤن *</label>
-              <input type="text" id="bizArea" placeholder="مثلاً شمشی خیل / حیات آباد" />
-            </div>
-          </div>
-          <div class="two-col">
-            <div class="field">
-              <label id="bizLblBazaar">بازار / مارکیٹ *</label>
-              <input type="text" id="bizBazaar" list="bizBazaarList" placeholder="ضلع کے مطابق بازار چنیں یا لکھیں" />
-              <datalist id="bizBazaarList"></datalist>
-            </div>
-            <div class="field">
-              <label id="bizLblStreet">گلی / اسٹریٹ *</label>
-              <input type="text" id="bizStreet" placeholder="مثلاً گلی نمبر 1" />
-            </div>
-          </div>
-          <div class="field">
-            <label id="bizLblRate">قیمت یا روزانہ دہاڑی *</label>
-            <input type="text" id="bizRate" placeholder="مثلاً Rs. 2,000 / دن یا Rs. 1,500" />
-          </div>
-          <button type="button" class="btn btn-primary" id="btnSaveBusiness" onclick="saveBusinessOnboarding()">بزنس اکاؤنٹ محفوظ کریں اور ایپ کھولیں</button>
         </div>
 
-        <!-- CUSTOMER FORM -->
-        <div id="customerFormBox" style="display:none;margin-top:12px;">
+        <div class="two-col">
           <div class="field">
-            <label id="custLblName">پورا نام *</label>
-            <input type="text" id="custFullName" placeholder="اپنا پورا نام لکھیں" />
-          </div>
-          <div class="field">
-            <label id="custLblCnic">CNIC نمبر (لازمی) *</label>
-            <input type="text" id="custCnic" placeholder="12345-1234567-1" />
-          </div>
-          <div class="two-col">
-            <div class="field">
-              <label id="custLblDist">ضلع (KPK) *</label>
-              <select id="custDistrict"></select>
-            </div>
-            <div class="field">
-              <label id="custLblArea">علاقہ / ٹاؤن *</label>
-              <input type="text" id="custArea" placeholder="مثلاً شمشی خیل / حیات آباد" />
-            </div>
+            <label>پاسورڈ *</label>
+            <input type="password" id="regPass" placeholder="پاسورڈ سیٹ کریں" />
           </div>
           <div class="field">
-            <label id="custLblAddr">بازار، گلی اور مکمل پتہ *</label>
-            <textarea id="custAddress" rows="2" placeholder="بازار کا نام، گلی نمبر، مکان/دکان نمبر..."></textarea>
+            <label>CNIC نمبر *</label>
+            <input type="text" id="regCnic" placeholder="12345-1234567-1" />
           </div>
-          <button type="button" class="btn btn-primary" id="btnSaveCustomer" onclick="saveCustomerOnboarding()">کسٹمر اکاؤنٹ محفوظ کریں اور ایپ کھولیں</button>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label>ضلع (KPK) *</label>
+            <select id="regDistrict" onchange="syncRegBazaars()"></select>
+          </div>
+          <div class="field">
+            <label>بازار / علاقہ *</label>
+            <input type="text" id="regBazaar" list="regBazaarList" placeholder="بازار یا علاقہ" />
+            <datalist id="regBazaarList"></datalist>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" class="btn-soft" onclick="sendAuthOtp('reg')">Send OTP</button>
+          <input type="text" id="regOtpInput" maxlength="6" placeholder="OTP کوڈ" style="flex:1;border:1px solid #cbd5e1;border-radius:9px;padding:7px 9px;" />
+        </div>
+        <div id="regOtpHint" style="font-size:11px;color:var(--brand-dark);margin-bottom:8px;"></div>
+
+        <button type="button" class="btn-primary" onclick="doRegister()">اکاؤنٹ رجسٹر کریں</button>
+        <div style="margin-top:8px;text-align:center;">
+          <button type="button" class="link-action" onclick="switchAuthMode('login')">پہلے سے اکاؤنٹ ہے؟ لاگ ان کریں</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- TOP BAR WITH KPK DISTRICT / BAZAAR FILTER & SEARCH -->
+  <!-- TOP HEADER -->
   <header class="topbar">
-    <div class="topbar-row">
+    <div class="topbar-head">
       <div class="brand-wrap">
-        <div class="brand-logo">AB</div>
+        <div class="logo-box">AB</div>
         <div>
           <div class="brand-name">AsaanBazar</div>
-          <div class="brand-loc" id="locLabel">خیبر پختونخوا • تمام 21 اضلاع اور بازار</div>
+          <div class="brand-tag" id="topTag">بنوں • کے پی کے • پاکستان</div>
         </div>
       </div>
-
-      <div class="top-actions">
+      <div class="top-btns">
         <div class="lang-switch">
-          <button type="button" class="lang-btn" id="btnEn" onclick="setLanguage('en')">EN</button>
-          <button type="button" class="lang-btn active" id="btnUr" onclick="setLanguage('ur')">اردو</button>
+          <button type="button" class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn active" id="btnUr" onclick="setLang('ur')">اردو</button>
         </div>
-        <button type="button" class="account-chip" id="accountChip" onclick="switchTab('account')">اکاؤنٹ</button>
+        <button type="button" class="chip-btn" id="headerAuthBtn" onclick="openAuthOverlay('login')">لاگ ان</button>
       </div>
     </div>
 
-    <div class="filter-controls">
-      <select id="filterDistrict" onchange="onFilterDistrictChange()"></select>
-      <input type="text" id="searchInput" list="topBazaarList" placeholder="بازار، علاقہ، گلی، دکان یا سامان تلاش کریں..." oninput="renderItems()" />
-      <datalist id="topBazaarList"></datalist>
+    <div class="filter-bar">
+      <select id="distFilter" onchange="onFilterChange()"></select>
+      <input type="text" id="searchInput" list="bazaarListAll" placeholder="موبائل، پنکھا، چارجر، مشینری، پرنٹر، مزدور، بازار..." oninput="onFilterChange()" />
+      <datalist id="bazaarListAll"></datalist>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- 1. HOME SCREEN -->
+    <!-- MAIN SCREEN: DARAZ FEED + ALL 30 CATEGORIES + LIVE SERVICES -->
     <section id="tab-home" class="screen active">
-      <div class="hero-card">
+      <div class="hero-box">
         <div>
-          <span class="hero-tag" id="heroTag">KPK تصدیق شدہ دکاندار اور ڈیلیوری</span>
-          <h1 class="hero-title" id="heroTitle">خیبر پختونخوا کے تمام بازاروں میں محفوظ خرید و فروخت</h1>
-          <p class="hero-sub" id="heroSub">ہر سیلر کا موبائل نمبر، CNIC، ضلع، علاقہ، بازار اور گلی واضح دکھائی دیتی ہے</p>
+          <h1 id="heroTitle">اپنے ہی شہر اور بازار سے دراز کی طرح آرڈر اور سروسز</h1>
+          <p id="heroSub">پنکھا، موبائل، چارجر، کیبل، مائیک، مشینری، پرنٹر، اسٹینڈ، مزدور، پلمبر، چنگچی، ٹیکسی</p>
         </div>
-        <button type="button" class="hero-cta" id="heroCta" onclick="switchTab('posts')">+ بیچیں / پوسٹ</button>
+        <button type="button" class="hero-btn" onclick="switchTab('post')">+ بیچیں / سروس</button>
       </div>
 
-      <div class="section-head">
-        <h2 id="quickTitle">اہم کیٹیگریز</h2>
-        <button type="button" class="link-btn" id="resetBtn" onclick="resetFilters()">سب دکھائیں</button>
+      <!-- DARAZ STYLE SCROLLABLE / GRID PRODUCTS -->
+      <div class="sec-title-row">
+        <h2 id="darazHeading">مقامی بازار پروڈکٹس (دراز طرز آرڈر)</h2>
+        <button type="button" class="link-action" onclick="resetFilters()">سب دکھائیں</button>
       </div>
-      <div class="quick-strip" id="quickStrip"></div>
+      <div class="product-grid" id="productGrid"></div>
 
-      <div class="section-head">
-        <h2 id="allCatTitle">تمام کیٹیگریز (1 سے 30)</h2>
-        <span style="font-size:11px;color:var(--text-sub);" id="catHint">کھولنے کے لیے آئیکن دبائیں</span>
+      <!-- ALL 30 REAL CATEGORIES -->
+      <div class="sec-title-row">
+        <h2 id="cat30Heading">تمام 30 کیٹیگریز (مزدور، پلمبر، چنگچی، ٹیکسی اور 26 مزید)</h2>
+        <span style="font-size:11px;color:var(--text-sub);" id="cat30Count">30</span>
       </div>
-      <div class="app-icon-grid" id="categoryGrid"></div>
+      <div class="cat30-grid" id="cat30Grid"></div>
 
-      <div class="sub-box" id="subPanel" style="display:none;">
-        <div class="section-head" style="margin:0;">
-          <h2 id="subPanelTitle">ذیلی کیٹیگریز</h2>
-          <button type="button" class="link-btn" id="allSubBtn" onclick="clearSubFilter()">سب</button>
+      <div class="sub-box" id="subBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="subBoxTitle" style="font-size:13px;"></strong>
+          <button type="button" class="link-action" onclick="clearSub()">سب ذیلی</button>
         </div>
-        <div class="sub-chips" id="subChips"></div>
+        <div class="sub-list" id="subList"></div>
       </div>
 
-      <div class="section-head" id="resultsAnchor">
-        <h2 id="resultsTitle">دستیاب دکانیں، سامان اور خدمات</h2>
-        <span style="font-size:11px;color:var(--text-sub);" id="resultsCount"></span>
+      <!-- REAL WORKING SERVICES & ITEMS LIST -->
+      <div class="sec-title-row">
+        <h2 id="servicesHeading">دستیاب سروسز اور مقامی لسٹنگز</h2>
+        <span style="font-size:11px;color:var(--text-sub);" id="servicesCount"></span>
       </div>
-      <div id="itemsList"></div>
+      <div id="servicesList"></div>
     </section>
 
-    <!-- 2. SELLER SELL / DELIVERY FORM & COMMUNITY POSTS -->
-    <section id="tab-posts" class="screen">
-      <div class="panel-card">
-        <h3 id="sellerFormTitle">سامان بیچیں / ڈیلیوری دیں (مکمل پتہ اور CNIC کے ساتھ)</h3>
+    <!-- POST PRODUCT / SERVICE & VIEW ORDERS -->
+    <section id="tab-post" class="screen">
+      <div class="panel">
+        <h3>نیا سامان یا سروس شامل کریں</h3>
         <div class="two-col">
           <div class="field">
-            <label id="lblMainCat">مین کیٹیگری (1 سے 30)</label>
-            <select id="sellerMainCat" onchange="populateSellerSubs()"></select>
+            <label>عنوان / سامان / سروس *</label>
+            <input type="text" id="newTitle" placeholder="مثلاً پلمبر / چنگچی / فاسٹ چارجر / پرنٹر" />
           </div>
           <div class="field">
-            <label id="lblSubCat">ذیلی کیٹیگری</label>
-            <select id="sellerSubCat"></select>
-          </div>
-        </div>
-        <div class="field">
-          <label id="lblShopName">سامان / سروس اور دکان کا نام *</label>
-          <input type="text" id="sellerShopName" placeholder="مثلاً موبائل چارجر - المدینہ شاپ" />
-        </div>
-        <div class="two-col">
-          <div class="field">
-            <label id="lblPrice">قیمت یا روزانہ دہاڑی *</label>
-            <input type="text" id="sellerPrice" placeholder="مثلاً Rs. 1,200" />
-          </div>
-          <div class="field">
-            <label id="lblSellerCnic">سیلر CNIC *</label>
-            <input type="text" id="sellerCnic" placeholder="12345-1234567-1" />
+            <label>قیمت یا دہاڑی / کرایہ *</label>
+            <input type="text" id="newPrice" placeholder="مثلاً Rs. 1,500 یا Rs. 1,800 / دن" />
           </div>
         </div>
         <div class="two-col">
           <div class="field">
-            <label id="lblSellerDist">ضلع (KPK) *</label>
-            <select id="sellerDistrict" onchange="syncBazaarsFor('sellerDistrict', 'sellerBazaarList')"></select>
+            <label>کیٹیگری (1–30) *</label>
+            <select id="newCat" onchange="fillNewSubSelect()"></select>
           </div>
           <div class="field">
-            <label id="lblSellerArea">علاقہ / ٹاؤن *</label>
-            <input type="text" id="sellerArea" placeholder="مثلاً شمشی خیل / حیات آباد" />
-          </div>
-        </div>
-        <div class="two-col">
-          <div class="field">
-            <label id="lblSellerBazaar">بازار / مارکیٹ *</label>
-            <input type="text" id="sellerBazaar" list="sellerBazaarList" placeholder="بازار کا نام چنیں یا لکھیں" />
-            <datalist id="sellerBazaarList"></datalist>
-          </div>
-          <div class="field">
-            <label id="lblSellerStreet">گلی / اسٹریٹ *</label>
-            <input type="text" id="sellerStreet" placeholder="مثلاً گلی نمبر 1" />
+            <label>ذیلی کیٹیگری</label>
+            <select id="newSub"></select>
           </div>
         </div>
         <div class="two-col">
           <div class="field">
-            <label id="lblStock">اسٹاک اور ڈیلیوری</label>
-            <select id="sellerStock">
-              <option value="stock_delivery">اسٹاک دستیاب • ڈیلیوری</option>
-              <option value="service_ready">سروس دستیاب • موقع پر وزٹ</option>
-              <option value="out_stock">اسٹاک ختم</option>
+            <label>ضلع (KPK) *</label>
+            <select id="newDist" onchange="syncNewBazaars()"></select>
+          </div>
+          <div class="field">
+            <label>بازار / علاقہ *</label>
+            <input type="text" id="newBazaar" list="newBazaarList" placeholder="بازار یا علاقہ" />
+            <datalist id="newBazaarList"></datalist>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>موبائل / واٹس ایپ نمبر *</label>
+            <input type="tel" id="newPhone" placeholder="03XXXXXXXXX" />
+          </div>
+          <div class="field">
+            <label>دراز کارڈ میں بھی دکھائیں؟</label>
+            <select id="newShowDaraz">
+              <option value="yes">ہاں (دراز کارڈ میں تصویر کے ساتھ)</option>
+              <option value="no">صرف سروس / لسٹنگ میں</option>
             </select>
           </div>
-          <div class="field">
-            <label id="lblSellerPhone">واٹس ایپ / کال نمبر *</label>
-            <input type="tel" id="sellerPhone" placeholder="03XXXXXXXXX" />
-          </div>
         </div>
-        <button type="button" class="btn btn-primary" id="btnSaveListing" onclick="saveSellerItem()">سامان / ڈیلیوری شائع کریں</button>
+        <button type="button" class="btn-primary" onclick="addListing()">شائع کریں</button>
       </div>
 
-      <div class="panel-card">
-        <h3 id="postFormTitle">نئی پوسٹ لگائیں (بزنس یا کسٹمر)</h3>
-        <div class="field">
-          <label id="lblPostType">پوسٹ کی قسم</label>
-          <select id="postRole">
-            <option value="business">بزنس پوسٹ (نیا سامان / آفر آیا ہے)</option>
-            <option value="customer">کسٹمر پوسٹ (ذاتی چیز بیچنی ہے)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label id="lblPostDesc">تفصیل</label>
-          <textarea id="postText" rows="2" placeholder="نیا اسٹاک یا فروخت کی تفصیل..."></textarea>
-        </div>
-        <div class="field">
-          <label id="lblPostPhone">رابطہ نمبر</label>
-          <input type="tel" id="postPhone" placeholder="03XXXXXXXXX" />
-        </div>
-        <button type="button" class="btn btn-primary" id="btnPublishPost" onclick="publishPost()">پوسٹ شائع کریں</button>
+      <div class="panel">
+        <h3>آئے ہوئے آرڈرز</h3>
+        <div id="ordersList" style="font-size:12px;color:var(--text-sub);">ابھی کوئی آرڈر نہیں آیا۔</div>
       </div>
-
-      <div class="section-head">
-        <h2 id="feedTitle">تازہ ترین پوسٹس</h2>
-      </div>
-      <div id="postsList"></div>
     </section>
 
-    <!-- 3. COMPLAINT SYSTEM -->
+    <!-- COMPLAINTS -->
     <section id="tab-complaint" class="screen">
-      <div class="panel-card">
-        <h3 id="compTitle">غلط معلومات، دھوکہ یا غلط آرڈر کی شکایت (ایڈمن کو)</h3>
+      <div class="panel">
+        <h3>شکایت / رپورٹ (ایڈمن کو)</h3>
         <div class="field">
-          <label id="lblCompType">شکایت کی قسم</label>
-          <select id="complaintType">
-            <option value="Wrong Information">غلط معلومات</option>
-            <option value="Wrong / Fake Order">غلط / جعلی آرڈر</option>
-            <option value="Delivery / Fraud Issue">ڈیلیوری یا فراڈ کا مسئلہ</option>
-          </select>
+          <label>دکان / سروس / آرڈر کا نام</label>
+          <input type="text" id="compRef" placeholder="نام، بازار یا فون نمبر" />
         </div>
         <div class="field">
-          <label id="lblCompTarget">سیلر / دکان / آرڈر کی تفصیل</label>
-          <input type="text" id="complaintTarget" placeholder="دکان کا نام، بازار، یا فون نمبر" />
+          <label>تفصیل</label>
+          <textarea id="compDesc" rows="3" placeholder="غلط معلومات یا مسئلہ لکھیں..."></textarea>
         </div>
-        <div class="field">
-          <label id="lblCompDesc">مکمل تفصیل</label>
-          <textarea id="complaintDesc" rows="3" placeholder="مسئلہ تفصیل سے لکھیں..."></textarea>
-        </div>
-        <button type="button" class="btn btn-primary" id="btnSubmitComp" onclick="submitComplaint()">ایڈمن کو بھیجیں</button>
+        <button type="button" class="btn-primary" onclick="addComplaint()">شکایت بھیجیں</button>
       </div>
-
-      <div class="section-head">
-        <h2 id="compLogTitle">ایڈمن شکایت لاگ</h2>
-      </div>
-      <div id="complaintsList"></div>
+      <div id="compList"></div>
     </section>
 
-    <!-- 4. ACCOUNT DETAILS -->
+    <!-- ACCOUNT & BACKUP -->
     <section id="tab-account" class="screen">
-      <div class="panel-card" id="accountSummaryCard">
-        <h3 id="accCardTitle">تصدیق شدہ اکاؤنٹ کی تفصیلات</h3>
-        <div id="accountDetailsBody" class="listing-meta" style="margin:8px 0 12px;"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-call" id="btnEditAccount" onclick="reopenAccountSetup()">اکاؤنٹ تبدیل / ترمیم کریں</button>
-          <button type="button" class="btn btn-report" id="btnResetSession" onclick="resetAccountSession()">سائن آؤٹ / نیا OTP</button>
+      <div class="panel">
+        <h3>میرا اکاؤنٹ اور ڈیٹا بیک اپ</h3>
+        <div id="accStatusBox" style="font-size:12.5px;margin-bottom:10px;"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;">
+          <button type="button" class="btn-soft" onclick="openAuthOverlay('login')">لاگ ان / OTP</button>
+          <button type="button" class="btn-soft" onclick="openAuthOverlay('forgot')">فارگٹ پاسورڈ</button>
+          <button type="button" class="btn-soft" onclick="openAuthOverlay('register')">نیا اکاؤنٹ</button>
+          <button type="button" class="btn-soft" onclick="logoutUser()">لاگ آؤٹ</button>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">موبائل تبدیل کرنے پر ڈیٹا بیک اپ / ری اسٹور:</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="btn-soft" onclick="exportBackup()">بیک اپ کاپی کریں</button>
+            <button type="button" class="btn-soft" onclick="importBackup()">بیک اپ پیسٹ کر کے بحال کریں</button>
+          </div>
+          <textarea id="backupArea" rows="2" placeholder="بیک اپ کوڈ یہاں نظر آئے گا یا پیسٹ کریں..." style="margin-top:7px;"></textarea>
         </div>
       </div>
     </section>
 
   </main>
 
+  <!-- ORDER MODAL -->
+  <div class="modal-bg" id="orderModal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;font-size:15px;font-weight:800;">آرڈر / بکنگ کریں</h3>
+      <div id="orderItemSummary" style="font-size:12px;color:var(--text-sub);margin-bottom:10px;"></div>
+      <div class="field">
+        <label>آپ کا نام *</label>
+        <input type="text" id="oName" placeholder="اپنا نام" />
+      </div>
+      <div class="field">
+        <label>موبائل نمبر *</label>
+        <input type="tel" id="oPhone" placeholder="03XXXXXXXXX" />
+      </div>
+      <div class="field">
+        <label>مکمل پتہ (ضلع، بازار، گلی) *</label>
+        <input type="text" id="oAddr" placeholder="ڈیلیوری یا سروس کا پتہ" />
+      </div>
+      <div style="display:flex;gap:7px;">
+        <button type="button" class="btn-primary" style="flex:1;" onclick="submitOrder()">آرڈر کنفرم کریں</button>
+        <button type="button" class="btn-soft" onclick="closeOrderModal()">بند</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="bottom-bar">
     <button type="button" class="tab-btn active" data-tab="home" onclick="switchTab('home')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
-      <span id="navHome">ہوم</span>
+      <span id="nHome">ہوم</span>
     </button>
-    <button type="button" class="tab-btn" data-tab="posts" onclick="switchTab('posts')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
-      <span id="navPosts">بیچیں / پوسٹ</span>
+    <button type="button" class="tab-btn" data-tab="post" onclick="switchTab('post')">
+      <span id="nPost">بیچیں / آرڈر</span>
     </button>
     <button type="button" class="tab-btn" data-tab="complaint" onclick="switchTab('complaint')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0z"/></svg>
-      <span id="navComp">شکایت</span>
+      <span id="nComp">شکایت</span>
     </button>
     <button type="button" class="tab-btn" data-tab="account" onclick="switchTab('account')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
-      <span id="navAcc">اکاؤنٹ</span>
-    </button>
-    <button type="button" class="tab-btn" onclick="toggleLanguage()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-      <span id="navLang">English</span>
+      <span id="nAcc">اکاؤنٹ</span>
     </button>
   </nav>
 
@@ -1032,1098 +1023,684 @@
 
   <script>
     const KPK_DISTRICTS = [
-      {
-        id: "Peshawar", en: "Peshawar", ur: "پشاور",
-        bazaars: [
-          "قصہ خوانی بازار", "صدر بازار", "کارخانو مارکیٹ", "نمک منڈی", "چوک یادگار بازار",
-          "اندرون شہر بازار", "گورا بازار", "شاہی باغ بازار", "اشرف روڈ بازار", "خیبر بازار",
-          "رامداس بازار", "کریم پورہ بازار", "مینا بازار", "سبزی منڈی", "ریتی بازار",
-          "شفیع مارکیٹ", "ڈبگری گارڈن مارکیٹ", "ہشت نگری بازار", "یونیورسٹی ٹاؤن مارکیٹ",
-          "حیات آباد مارکیٹ", "بورڈ بازار", "تہکال بازار", "یکہ توت بازار", "کوہاٹی گیٹ بازار", "گنج بازار"
-        ]
-      },
-      {
-        id: "Bannu", en: "Bannu", ur: "بنوں",
-        bazaars: [
-          "مین بازار بنوں", "مروت بازار", "کینٹ بازار", "صدر بازار", "حوید بازار",
-          "ڈومیل بازار", "بکاخیل بازار", "سرائے نورنگ بازار", "بازار احمد خان", "منڈان بازار",
-          "ککی بازار", "میریان بازار", "جانی خیل بازار", "نورڑ بازار", "غوریوالہ بازار",
-          "ممند خیل بازار", "سبزی منڈی بنوں", "غلہ منڈی بنوں"
-        ]
-      },
-      {
-        id: "Lakki Marwat", en: "Lakki Marwat", ur: "لکی مروت",
-        bazaars: [
-          "لکی مین بازار", "سرائے نورنگ مین بازار", "تختی خیل بازار", "نورنگ بازار",
-          "غزنی خیل بازار", "پیزو بازار", "وانڈہ امیر بازار", "تاجوری بازار",
-          "درہ پیزو بازار", "میلہ منڈی", "سبزی منڈی", "غلہ منڈی"
-        ]
-      },
-      {
-        id: "Kohat", en: "Kohat", ur: "کوہاٹ",
-        bazaars: [
-          "کوہاٹ مین بازار", "کچہری بازار", "صدر بازار", "بنوں روڈ بازار", "پشاور روڈ مارکیٹ",
-          "ٹل بازار", "لاچی بازار", "درہ آدم خیل بازار", "استرزئی بازار", "گمبٹ بازار",
-          "سبزی منڈی", "غلہ منڈی"
-        ]
-      },
-      {
-        id: "Karak", en: "Karak", ur: "کرک",
-        bazaars: [
-          "کرک مین بازار", "تخت نصرتی بازار", "بانڈہ داؤد شاہ بازار", "صابر آباد بازار",
-          "امبیری کلے بازار", "ٹیری بازار", "گرگری بازار", "میٹھا خیل بازار",
-          "چوکارہ بازار", "سبزی منڈی", "غلہ منڈی"
-        ]
-      },
-      {
-        id: "Mardan", en: "Mardan", ur: "مردان",
-        bazaars: [
-          "مردان مین بازار", "تخت بھائی بازار", "رستم بازار", "کاٹلنگ بازار", "شیرگڑھ بازار",
-          "پار ہوتی بازار", "گوجر گڑھی بازار", "بخشالی بازار", "جبر بازار", "سبزی منڈی", "غلہ منڈی"
-        ]
-      },
-      {
-        id: "Swabi", en: "Swabi", ur: "صوابی",
-        bazaars: [
-          "صوابی مین بازار", "ٹوپی بازار", "لاہور بازار", "رزڑ بازار", "چھوٹا لاہور بازار",
-          "یار حسین بازار", "گدون بازار", "زیدہ بازار", "ترلائی بازار", "سبزی منڈی"
-        ]
-      },
-      {
-        id: "Nowshera", en: "Nowshera", ur: "نوشہرہ",
-        bazaars: [
-          "نوشہرہ کینٹ بازار", "نوشہرہ کلاں بازار", "رسالپور بازار", "اکوڑہ خٹک بازار",
-          "پبی بازار", "جہانگیرہ بازار", "خیرآباد بازار", "حکیم آباد بازار", "مانکی شریف بازار"
-        ]
-      },
-      {
-        id: "Charsadda", en: "Charsadda", ur: "چارسدہ",
-        bazaars: [
-          "چارسدہ مین بازار", "شبقدر بازار", "تنگی بازار", "اتمانزئی بازار",
-          "ترنگزئی بازار", "پڑانگ بازار", "عمرزئی بازار", "ڈھیری زرداد بازار"
-        ]
-      },
-      {
-        id: "Haripur", en: "Haripur", ur: "ہری پور",
-        bazaars: [
-          "ہری پور مین بازار", "خانپور بازار", "غازی بازار", "سرائے صالح بازار",
-          "تربیلا بازار", "حطار مارکیٹ", "پنڈ ہاشم خان بازار"
-        ]
-      },
-      {
-        id: "Abbottabad", en: "Abbottabad", ur: "ایبٹ آباد",
-        bazaars: [
-          "ایبٹ آباد مین بازار", "کینٹ بازار", "منڈیاں بازار", "سپلائی بازار",
-          "جناح آباد مارکیٹ", "نواں شہر بازار", "حویلیاں بازار", "لورہ بازار", "قلندر آباد بازار"
-        ]
-      },
-      {
-        id: "Swat", en: "Swat", ur: "سوات",
-        bazaars: [
-          "مینگورہ مین بازار", "سیدو شریف بازار", "رحیم آباد بازار", "مٹہ بازار",
-          "خوازہ خیلہ بازار", "کبل بازار", "بریکوٹ بازار", "چارباغ بازار",
-          "مدین بازار", "بحرین بازار", "کالام بازار", "شموزئی بازار"
-        ]
-      },
-      {
-        id: "Dir", en: "Dir", ur: "دیر",
-        bazaars: [
-          "تیمرگرہ مین بازار", "دیر بازار", "چکدرہ بازار", "واری بازار",
-          "ثمر باغ بازار", "میدان بازار", "تالاش بازار", "براول بازار", "واڑی بازار"
-        ]
-      },
-      {
-        id: "Malakand", en: "Malakand", ur: "مالاکنڈ",
-        bazaars: [
-          "بٹ خیلہ مین بازار", "درگئی بازار", "تھانہ بازار", "سخاکوٹ بازار",
-          "آلہ ڈھنڈ بازار", "پلئی بازار"
-        ]
-      },
-      {
-        id: "Mansehra", en: "Mansehra", ur: "مانسہرہ",
-        bazaars: [
-          "مانسہرہ مین بازار", "بالاکوٹ بازار", "اوگی بازار", "شنکیاری بازار",
-          "بفہ بازار", "دربند بازار", "گڑھی حبیب اللہ بازار"
-        ]
-      },
-      {
-        id: "Buner", en: "Buner", ur: "بونیر",
-        bazaars: [
-          "ڈگر بازار", "سواڑی بازار", "پیر بابا بازار", "چغرزئی بازار", "گاگرہ بازار", "امبیلہ بازار"
-        ]
-      },
-      {
-        id: "Shangla", en: "Shangla", ur: "شانگلہ",
-        bazaars: [
-          "الپوری بازار", "بشام بازار", "پورن بازار", "کروڑہ بازار", "چکیسر بازار", "مارتونگ بازار"
-        ]
-      },
-      {
-        id: "Chitral", en: "Chitral", ur: "چترال",
-        bazaars: [
-          "چترال مین بازار", "دروش بازار", "بونی بازار", "مستوج بازار",
-          "گرم چشمہ بازار", "ایون بازار", "مستوج روڈ مارکیٹ"
-        ]
-      },
-      {
-        id: "Kohistan", en: "Kohistan", ur: "کوہستان",
-        bazaars: [
-          "داسو بازار", "پٹن بازار", "کمیلہ بازار", "دوبیر بازار", "رانولیا بازار"
-        ]
-      },
-      {
-        id: "Tank", en: "Tank", ur: "ٹانک",
-        bazaars: [
-          "ٹانک مین بازار", "جنڈولہ بازار", "گومل بازار"
-        ]
-      },
-      {
-        id: "Dera Ismail Khan", en: "Dera Ismail Khan", ur: "ڈیرہ اسماعیل خان",
-        bazaars: [
-          "توپانوالہ بازار", "کلاں بازار", "صدر بازار", "بنوں اڈہ بازار", "کوٹلی امام بازار",
-          "پہاڑپور بازار", "درابن بازار", "پروآ بازار", "کلاچی بازار", "یارک بازار",
-          "سبزی منڈی", "غلہ منڈی"
-        ]
-      }
+      { id: "Peshawar", en: "Peshawar", ur: "پشاور", bazaars: ["قصہ خوانی بازار", "صدر بازار", "کارخانو مارکیٹ", "نمک منڈی", "چوک یادگار بازار", "اندرون شہر بازار", "گورا بازار", "شاہی باغ بازار", "اشرف روڈ بازار", "خیبر بازار", "رامداس بازار", "کریم پورہ بازار", "مینا بازار", "سبزی منڈی", "ریتی بازار", "شفیع مارکیٹ", "ڈبگری گارڈن مارکیٹ", "ہشت نگری بازار", "یونیورسٹی ٹاؤن مارکیٹ", "حیات آباد مارکیٹ", "بورڈ بازار", "تہکال بازار", "یکہ توت بازار", "کوہاٹی گیٹ بازار", "گنج بازار"] },
+      { id: "Bannu", en: "Bannu", ur: "بنوں", bazaars: ["مین بازار بنوں", "مروت بازار", "کینٹ بازار", "صدر بازار", "حوید بازار", "ڈومیل بازار", "بکاخیل بازار", "سرائے نورنگ بازار", "بازار احمد خان", "منڈان بازار", "ککی بازار", "میریان بازار", "جانی خیل بازار", "نورڑ بازار", "غوریوالہ بازار", "ممند خیل بازار", "سبزی منڈی بنوں", "غلہ منڈی بنوں"] },
+      { id: "Lakki Marwat", en: "Lakki Marwat", ur: "لکی مروت", bazaars: ["لکی مین بازار", "سرائے نورنگ مین بازار", "تختی خیل بازار", "نورنگ بازار", "غزنی خیل بازار", "پیزو بازار", "وانڈہ امیر بازار", "تاجوری بازار", "درہ پیزو بازار", "میلہ منڈی", "سبزی منڈی", "غلہ منڈی"] },
+      { id: "Kohat", en: "Kohat", ur: "کوہاٹ", bazaars: ["کوہاٹ مین بازار", "کچہری بازار", "صدر بازار", "بنوں روڈ بازار", "پشاور روڈ مارکیٹ", "ٹل بازار", "لاچی بازار", "درہ آدم خیل بازار", "استرزئی بازار", "گمبٹ بازار", "سبزی منڈی", "غلہ منڈی"] },
+      { id: "Karak", en: "Karak", ur: "کرک", bazaars: ["کرک مین بازار", "تخت نصرتی بازار", "بانڈہ داؤد شاہ بازار", "صابر آباد بازار", "امبیری کلے بازار", "ٹیری بازار", "گرگری بازار", "میٹھا خیل بازار", "چوکارہ بازار", "سبزی منڈی", "غلہ منڈی"] },
+      { id: "Mardan", en: "Mardan", ur: "مردان", bazaars: ["مردان مین بازار", "تخت بھائی بازار", "رستم بازار", "کاٹلنگ بازار", "شیرگڑھ بازار", "پار ہوتی بازار", "گوجر گڑھی بازار", "بخشالی بازار", "جبر بازار", "سبزی منڈی", "غلہ منڈی"] },
+      { id: "Swabi", en: "Swabi", ur: "صوابی", bazaars: ["صوابی مین بازار", "ٹوپی بازار", "لاہور بازار", "رزڑ بازار", "چھوٹا لاہور بازار", "یار حسین بازار", "گدون بازار", "زیدہ بازار", "ترلائی بازار", "سبزی منڈی"] },
+      { id: "Nowshera", en: "Nowshera", ur: "نوشہرہ", bazaars: ["نوشہرہ کینٹ بازار", "نوشہرہ کلاں بازار", "رسالپور بازار", "اکوڑہ خٹک بازار", "پبی بازار", "جہانگیرہ بازار", "خیرآباد بازار", "حکیم آباد بازار", "مانکی شریف بازار"] },
+      { id: "Charsadda", en: "Charsadda", ur: "چارسدہ", bazaars: ["چارسدہ مین بازار", "شبقدر بازار", "تنگی بازار", "اتمانزئی بازار", "ترنگزئی بازار", "پڑانگ بازار", "عمرزئی بازار", "ڈھیری زرداد بازار"] },
+      { id: "Haripur", en: "Haripur", ur: "ہری پور", bazaars: ["ہری پور مین بازار", "خانپور بازار", "غازی بازار", "سرائے صالح بازار", "تربیلا بازار", "حطار مارکیٹ", "پنڈ ہاشم خان بازار"] },
+      { id: "Abbottabad", en: "Abbottabad", ur: "ایبٹ آباد", bazaars: ["ایبٹ آباد مین بازار", "کینٹ بازار", "منڈیاں بازار", "سپلائی بازار", "جناح آباد مارکیٹ", "نواں شہر بازار", "حویلیاں بازار", "لورہ بازار", "قلندر آباد بازار"] },
+      { id: "Swat", en: "Swat", ur: "سوات", bazaars: ["مینگورہ مین بازار", "سیدو شریف بازار", "رحیم آباد بازار", "مٹہ بازار", "خوازہ خیلہ بازار", "کبل بازار", "بریکوٹ بازار", "چارباغ بازار", "مدین بازار", "بحرین بازار", "کالام بازار", "شموزئی بازار"] },
+      { id: "Dir", en: "Dir", ur: "دیر", bazaars: ["تیمرگرہ مین بازار", "دیر بازار", "چکدرہ بازار", "واری بازار", "ثمر باغ بازار", "میدان بازار", "تالاش بازار", "براول بازار", "واڑی بازار"] },
+      { id: "Malakand", en: "Malakand", ur: "مالاکنڈ", bazaars: ["بٹ خیلہ مین بازار", "درگئی بازار", "تھانہ بازار", "سخاکوٹ بازار", "آلہ ڈھنڈ بازار", "پلئی بازار"] },
+      { id: "Mansehra", en: "Mansehra", ur: "مانسہرہ", bazaars: ["مانسہرہ مین بازار", "بالاکوٹ بازار", "اوگی بازار", "شنکیاری بازار", "بفہ بازار", "دربند بازار", "گڑھی حبیب اللہ بازار"] },
+      { id: "Buner", en: "Buner", ur: "بونیر", bazaars: ["ڈگر بازار", "سواڑی بازار", "پیر بابا بازار", "چغرزئی بازار", "گاگرہ بازار", "امبیلہ بازار"] },
+      { id: "Shangla", en: "Shangla", ur: "شانگلہ", bazaars: ["الپوری بازار", "بشام بازار", "پورن بازار", "کروڑہ بازار", "چکیسر بازار", "مارتونگ بازار"] },
+      { id: "Chitral", en: "Chitral", ur: "چترال", bazaars: ["چترال مین بازار", "دروش بازار", "بونی بازار", "مستوج بازار", "گرم چشمہ بازار", "ایون بازار", "مستوج روڈ مارکیٹ"] },
+      { id: "Kohistan", en: "Kohistan", ur: "کوہستان", bazaars: ["داسو بازار", "پٹن بازار", "کمیلہ بازار", "دوبیر بازار", "رانولیا بازار"] },
+      { id: "Tank", en: "Tank", ur: "ٹانک", bazaars: ["ٹانک مین بازار", "جنڈولہ بازار", "گومل بازار"] },
+      { id: "Dera Ismail Khan", en: "Dera Ismail Khan", ur: "ڈیرہ اسماعیل خان", bazaars: ["توپانوالہ بازار", "کلاں بازار", "صدر بازار", "بنوں اڈہ بازار", "کوٹلی امام بازار", "پہاڑپور بازار", "درابن بازار", "پروآ بازار", "کلاچی بازار", "یارک بازار", "سبزی منڈی", "غلہ منڈی"] }
     ];
 
-    const ICONS = {
-      bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>',
-      leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
-      phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
-      shirt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>',
-      spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>',
-      sofa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 11h20v6H2z"/><path d="M6 17v3M18 17v3"/></svg>',
-      clean: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
-      med: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>',
-      bike: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h3l2 5.5M6 17.5l4-7.5h4l2 4"/></svg>',
-      car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11l2-5h10l2 5"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',
-      auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15V8a2 2 0 0 1 2-2h9l4 5v4H4z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg>',
-      sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>',
-      build: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M12 4v6M8 14v6M16 14v6"/></svg>',
-      wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
-      food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11h18M5 11a7 7 0 0 1 14 0M4 15h16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3z"/></svg>',
-      grad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
-      print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
-      agri: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V10"/><path d="M12 10c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-4-3-7-7-7 0 4 3 7 7 7z"/></svg>',
-      paw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="4" cy="8" r="2"/><path d="M8 16c0-2.5 2-4 4-4s4 1.5 4 4c0 2-1.5 3-4 3s-4-1-4-3z"/></svg>',
-      truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="5" width="15" height="11" rx="1"/><path d="M16 9h4l3 4v3h-7V9z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></svg>',
-      plane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
-      event: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
-      cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
-      worker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M2 13h20"/><path d="M7 13v3a5 5 0 0 0 10 0v-3"/></svg>',
-      sport: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6 18.4 18.4M18.4 5.6 5.6 18.4"/></svg>',
-      baby: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>',
-      book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-      shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
-      grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
+    const ART_SVGS = {
+      fan: '<svg viewBox="0 0 64 64" fill="none" stroke="#1d4ed8" stroke-width="3"><circle cx="32" cy="32" r="22" fill="#eff6ff"/><circle cx="32" cy="32" r="5" fill="#1d4ed8"/><path d="M32 14c5 0 7 6 3 13M32 50c-5 0-7-6-3-13M14 32c0-5 6-7 13-3M50 32c0 5-6 7-13 3"/></svg>',
+      charger: '<svg viewBox="0 0 64 64" fill="none" stroke="#059669" stroke-width="3"><rect x="20" y="20" width="24" height="24" rx="5" fill="#ecfdf5"/><path d="M26 10v10M38 10v10M32 44v10"/></svg>',
+      machinery: '<svg viewBox="0 0 64 64" fill="none" stroke="#c2410c" stroke-width="3"><circle cx="25" cy="36" r="11" fill="#fff7ed"/><circle cx="25" cy="36" r="4"/><path d="M40 20h12v14H40z" fill="#ffedd5"/><path d="M10 49h44"/></svg>',
+      printer: '<svg viewBox="0 0 64 64" fill="none" stroke="#0f172a" stroke-width="3"><rect x="12" y="24" width="40" height="22" rx="4" fill="#f8fafc"/><path d="M20 24V12h24v12"/><rect x="20" y="38" width="24" height="14" fill="#fff"/></svg>',
+      cable: '<svg viewBox="0 0 64 64" fill="none" stroke="#0284c7" stroke-width="3"><rect x="12" y="20" width="12" height="10" rx="2" fill="#e0f2fe"/><path d="M24 25c10 0 12 16 24 16"/><rect x="48" y="36" width="8" height="10" rx="2" fill="#e0f2fe"/></svg>',
+      mobile: '<svg viewBox="0 0 64 64" fill="none" stroke="#ea580c" stroke-width="3"><rect x="19" y="8" width="26" height="48" rx="5" fill="#fff"/><circle cx="32" cy="49" r="2" fill="#ea580c"/></svg>',
+      mic: '<svg viewBox="0 0 64 64" fill="none" stroke="#dc2626" stroke-width="3"><rect x="23" y="10" width="18" height="28" rx="9" fill="#fef2f2"/><path d="M16 32a16 16 0 0 0 32 0M32 48v8M22 56h20"/></svg>',
+      stand: '<svg viewBox="0 0 64 64" fill="none" stroke="#b45309" stroke-width="3"><rect x="20" y="10" width="24" height="16" rx="3" fill="#fffbeb"/><path d="M32 26v30M20 56h24"/></svg>',
+      chain: '<svg viewBox="0 0 64 64" fill="none" stroke="#4f46e5" stroke-width="3"><rect x="12" y="24" width="18" height="12" rx="6" fill="#eef2ff"/><rect x="34" y="28" width="18" height="12" rx="6" fill="#eef2ff"/><path d="M24 30h16"/></svg>',
+      sound: '<svg viewBox="0 0 64 64" fill="none" stroke="#7c3aed" stroke-width="3"><rect x="17" y="10" width="30" height="44" rx="5" fill="#f5f3ff"/><circle cx="32" cy="22" r="4.5"/><circle cx="32" cy="39" r="8.5"/></svg>',
+      worker: '<svg viewBox="0 0 64 64" fill="none" stroke="#b45309" stroke-width="3"><path d="M14 30a18 18 0 0 1 36 0H14z" fill="#fef3c7"/><path d="M8 30h48M20 30v7a12 12 0 0 0 24 0v-7"/></svg>',
+      plumber: '<svg viewBox="0 0 64 64" fill="none" stroke="#0369a1" stroke-width="3"><path d="M16 22h20v20H16z" fill="#e0f2fe"/><path d="M36 27h12v10H36M26 42v12"/></svg>',
+      chingchi: '<svg viewBox="0 0 64 64" fill="none" stroke="#ca8a04" stroke-width="3"><path d="M12 38V22a6 6 0 0 1 6-6h20l10 12v10H12z" fill="#fefce8"/><circle cx="20" cy="42" r="5" fill="#fff"/><circle cx="44" cy="42" r="5" fill="#fff"/></svg>',
+      taxi: '<svg viewBox="0 0 64 64" fill="none" stroke="#1d4ed8" stroke-width="3"><path d="M14 34l5-12h26l5 12"/><rect x="10" y="34" width="44" height="12" rx="4" fill="#eff6ff"/><circle cx="19" cy="46" r="4" fill="#fff"/><circle cx="45" cy="46" r="4" fill="#fff"/></svg>',
+      generic: '<svg viewBox="0 0 64 64" fill="none" stroke="#1d4ed8" stroke-width="3"><rect x="14" y="14" width="36" height="36" rx="8" fill="#eff6ff"/><path d="M24 32h16M32 24v16"/></svg>'
     };
 
-    const CATEGORIES = [
-      { id: 1, icon: "bag", bg: "#eff6ff", fg: "#1d4ed8", en: "Grocery & Food", ur: "کھانے پینے کی اشیاء", subs: [{ en: "Flour, Maida, Suji", ur: "آٹا، میدہ، سوجی" }, { en: "Rice, Pulses, Chickpeas", ur: "چاول، دالیں، چنے" }, { en: "Sugar, Salt, Spices", ur: "چینی، نمک، مصالحے" }, { en: "Ghee & Cooking Oil", ur: "گھی، کوکنگ آئل" }, { en: "Milk, Yogurt, Butter, Cheese", ur: "دودھ، دہی، مکھن، پنیر" }, { en: "Eggs, Meat, Chicken, Fish", ur: "انڈے، گوشت، مرغی، مچھلی" }, { en: "Tea, Coffee, Juice, Water", ur: "چائے، کافی، جوس، پانی" }, { en: "Biscuits, Chips, Sweets", ur: "بسکٹ، چپس، مٹھائیاں" }] },
-      { id: 2, icon: "leaf", bg: "#ecfdf5", fg: "#059669", en: "Vegetables & Fruits", ur: "سبزیاں اور پھل", subs: [{ en: "Tomato, Potato, Onion", ur: "ٹماٹر، آلو، پیاز" }, { en: "Garlic, Ginger, Chili", ur: "لہسن، ادرک، مرچ" }, { en: "Cabbage, Spinach, Okra", ur: "گوبھی، پالک، بھنڈی" }, { en: "Cucumber, Carrot, Radish", ur: "کھیرا، گاجر، مولی" }, { en: "Apple, Banana, Mango, Orange", ur: "سیب، کیلا، آم، مالٹا" }, { en: "Grapes, Pomegranate, Watermelon", ur: "انگور، انار، تربوز" }, { en: "Fresh & Seasonal Fruits", ur: "تازہ اور موسمی پھل" }] },
-      { id: 3, icon: "phone", bg: "#f5f3ff", fg: "#6d28d9", en: "Mobile & Electronics", ur: "موبائل اور الیکٹرانکس", subs: [{ en: "Mobile Phones", ur: "موبائل فون" }, { en: "Chargers & Cables", ur: "چارجر، کیبل" }, { en: "Handsfree & Headphones", ur: "ہینڈز فری، ہیڈ فون" }, { en: "Mobile Covers & Glass", ur: "موبائل کور، گلاس" }, { en: "Power Banks", ur: "پاور بینک" }, { en: "Smart Watches", ur: "اسمارٹ واچ" }, { en: "Laptop & Computer", ur: "لیپ ٹاپ، کمپیوٹر" }, { en: "Printer & Scanner", ur: "پرنٹر، اسکینر" }, { en: "Mobile & PC Repair", ur: "موبائل اور کمپیوٹر مرمت" }] },
-      { id: 4, icon: "shirt", bg: "#fff1f2", fg: "#e11d48", en: "Clothing & Fashion", ur: "کپڑے اور فیشن", subs: [{ en: "Men's Clothing", ur: "مردانہ کپڑے" }, { en: "Women's Clothing", ur: "زنانہ کپڑے" }, { en: "Kids' Clothing", ur: "بچوں کے کپڑے" }, { en: "Shalwar Kameez", ur: "شلوار قمیض" }, { en: "Jeans & Shirts", ur: "جینز، شرٹس" }, { en: "Shoes & Slippers", ur: "جوتے، چپل" }, { en: "Socks", ur: "جرابیں" }, { en: "Caps & Belts", ur: "ٹوپیاں، بیلٹ" }, { en: "Tailor & Stitching", ur: "درزی اور سلائی" }] },
-      { id: 5, icon: "spark", bg: "#fdf2f8", fg: "#db2777", en: "Cosmetics & Beauty", ur: "کاسمیٹکس اور بیوٹی", subs: [{ en: "Soap & Shampoo", ur: "صابن، شیمپو" }, { en: "Face Wash & Cream", ur: "فیس واش، کریم" }, { en: "Perfume & Body Spray", ur: "پرفیوم، باڈی اسپرے" }, { en: "Makeup Items", ur: "میک اپ کا سامان" }, { en: "Hair Oil", ur: "ہیئر آئل" }, { en: "Combs & Brushes", ur: "کنگھی، برش" }, { en: "Beauty Parlor", ur: "بیوٹی پارلر" }, { en: "Barber / Hair Salon", ur: "حجام / باربر" }] },
-      { id: 6, icon: "sofa", bg: "#fffbeb", fg: "#d97706", en: "Home & Household", ur: "گھر کا سامان", subs: [{ en: "Furniture", ur: "فرنیچر" }, { en: "Bed & Sofa", ur: "بیڈ، صوفہ" }, { en: "Wardrobe, Table, Chairs", ur: "الماری، میز، کرسیاں" }, { en: "Utensils, Plates, Glasses", ur: "برتن، پلیٹیں، گلاس" }, { en: "Curtains & Carpets", ur: "پردے، قالین" }, { en: "Mattresses & Pillows", ur: "گدے، تکیے" }, { en: "Fans & Bulbs", ur: "پنکھے، بلب" }, { en: "Fridge & Washing Machine", ur: "فریج، واشنگ مشین" }, { en: "Kitchenware", ur: "کچن کا سامان" }] },
-      { id: 7, icon: "clean", bg: "#ecfeff", fg: "#0891b2", en: "Cleaning Supplies", ur: "صفائی کا سامان", subs: [{ en: "Washing Powder", ur: "واشنگ پاؤڈر" }, { en: "Dish Wash", ur: "ڈش واش" }, { en: "Phenyl", ur: "فینائل" }, { en: "Bleach", ur: "بلیچ" }, { en: "Broom & Mop", ur: "جھاڑو، پوچا" }, { en: "Tissue Paper", ur: "ٹشو پیپر" }, { en: "Toilet Cleaner", ur: "ٹوائلٹ کلینر" }, { en: "Garbage Bags", ur: "کچرے کے تھیلے" }] },
-      { id: 8, icon: "med", bg: "#fef2f2", fg: "#dc2626", en: "Medical & Health", ur: "میڈیکل اور صحت", subs: [{ en: "Medical Store / Pharmacy", ur: "میڈیکل اسٹور" }, { en: "Doctor", ur: "ڈاکٹر" }, { en: "General Physician", ur: "جنرل فزیشن" }, { en: "Child Specialist", ur: "بچوں کے ڈاکٹر" }, { en: "Dentist", ur: "ڈینٹسٹ" }, { en: "Laboratory Tests", ur: "لیبارٹری ٹیسٹ" }, { en: "Ultrasound", ur: "الٹراساؤنڈ" }, { en: "Ambulance", ur: "ایمبولینس" }, { en: "First Aid Supplies", ur: "فرسٹ ایڈ سامان" }] },
-      { id: 9, icon: "bike", bg: "#f1f5f9", fg: "#334155", en: "Motorcycle & Bike", ur: "موٹر سائیکل", subs: [{ en: "Bike Buy & Sell", ur: "موٹر سائیکل خرید و فروخت" }, { en: "Bike Mechanic", ur: "مکینک" }, { en: "Engine Oil", ur: "انجن آئل" }, { en: "Tyre & Tube", ur: "ٹائر، ٹیوب" }, { en: "Bike Battery", ur: "بیٹری" }, { en: "Chain & Sprocket", ur: "چین، سپروکٹ" }, { en: "Helmet", ur: "ہیلمٹ" }, { en: "Bike Wash", ur: "موٹر سائیکل واش" }, { en: "Spare Parts", ur: "اسپیئر پارٹس" }] },
-      { id: 10, icon: "car", bg: "#eff6ff", fg: "#2563eb", en: "Cars & Vehicles", ur: "گاڑی", subs: [{ en: "Car Buy & Sell", ur: "کار خرید و فروخت" }, { en: "Car Mechanic", ur: "کار مکینک" }, { en: "Car Electrician", ur: "کار الیکٹریشن" }, { en: "Tyres & Battery", ur: "ٹائر، بیٹری" }, { en: "Car Wash", ur: "کار واش" }, { en: "Oil Change", ur: "آئل چینج" }, { en: "Car Spare Parts", ur: "گاڑی کے اسپیئر پارٹس" }, { en: "Rent a Car", ur: "کار رینٹ" }] },
-      { id: 11, icon: "auto", bg: "#fefce8", fg: "#ca8a04", en: "Rickshaw & Chingchi", ur: "رکشہ اور چنگچی", subs: [{ en: "Rickshaw Service", ur: "رکشہ سروس" }, { en: "Chingchi Service", ur: "چنگچی سروس" }, { en: "Rickshaw Buy & Sell", ur: "رکشہ خرید و فروخت" }, { en: "Rickshaw Mechanic", ur: "رکشہ مکینک" }, { en: "Rickshaw Parts", ur: "رکشہ پارٹس" }, { en: "Passenger Pick & Drop", ur: "مسافر پک اینڈ ڈراپ" }] },
-      { id: 12, icon: "sun", bg: "#fff7ed", fg: "#ea580c", en: "Solar & Electricity", ur: "سولر اور بجلی", subs: [{ en: "Solar Panels", ur: "سولر پینل" }, { en: "Solar Inverter", ur: "سولر انورٹر" }, { en: "Solar Battery", ur: "بیٹری" }, { en: "Solar Installation", ur: "سولر انسٹالیشن" }, { en: "Electrician", ur: "الیکٹریشن" }, { en: "UPS Systems", ur: "UPS" }, { en: "Electrical Wiring", ur: "وائرنگ" }, { en: "Fans & Electrical Goods", ur: "پنکھے اور بجلی کا سامان" }] },
-      { id: 13, icon: "build", bg: "#fef2f2", fg: "#b91c1c", en: "Construction & Repair", ur: "تعمیرات اور گھر کی مرمت", subs: [{ en: "Mason (Mistri)", ur: "مستری" }, { en: "Labor (Mazdoor)", ur: "مزدور" }, { en: "Plumber", ur: "پلمبر" }, { en: "Painter", ur: "پینٹر" }, { en: "Tile Setter", ur: "ٹائل لگانے والے" }, { en: "Cement & Steel (Saria)", ur: "سیمنٹ، سریا" }, { en: "Bricks, Sand, Gravel", ur: "اینٹ، ریت، بجری" }, { en: "Pipes & Fittings", ur: "پائپ اور فٹنگ" }, { en: "Doors & Windows", ur: "دروازے، کھڑکیاں" }] },
-      { id: 14, icon: "wrench", bg: "#f0fdf4", fg: "#15803d", en: "Home Services", ur: "گھریلو خدمات", subs: [{ en: "Home Cleaning", ur: "گھر کی صفائی" }, { en: "Water Motor Repair", ur: "پانی کی موٹر مرمت" }, { en: "Electrical Work", ur: "بجلی کا کام" }, { en: "Plumbing Service", ur: "پلمبنگ" }, { en: "AC & Fridge Repair", ur: "AC اور فریج مرمت" }, { en: "Carpenter", ur: "کارپینٹر" }, { en: "Locks & Keys", ur: "تالے اور چابیاں" }, { en: "Home Shifting", ur: "گھر کی شفٹنگ" }] },
-      { id: 15, icon: "food", bg: "#fff7ed", fg: "#c2410c", en: "Restaurants & Food", ur: "کھانے پینے کے ہوٹل", subs: [{ en: "Hotel", ur: "ہوٹل" }, { en: "Restaurant", ur: "ریسٹورنٹ" }, { en: "Fast Food", ur: "فاسٹ فوڈ" }, { en: "Pizza", ur: "پیزا" }, { en: "Burger", ur: "برگر" }, { en: "Biryani", ur: "بریانی" }, { en: "Kabab", ur: "کباب" }, { en: "Bakery", ur: "بیکری" }, { en: "Sweet Shop", ur: "مٹھائی کی دکان" }] },
-      { id: 16, icon: "grad", bg: "#eef2ff", fg: "#4338ca", en: "Education & Learning", ur: "تعلیم", subs: [{ en: "School", ur: "اسکول" }, { en: "College", ur: "کالج" }, { en: "Academy", ur: "اکیڈمی" }, { en: "Home Tuition Teacher", ur: "ٹیوشن ٹیچر" }, { en: "Online Classes", ur: "آن لائن کلاسز" }, { en: "Computer Courses", ur: "کمپیوٹر کورس" }, { en: "English Language Course", ur: "انگلش کورس" }, { en: "Books & Stationery", ur: "کتابیں اور اسٹیشنری" }] },
-      { id: 17, icon: "print", bg: "#f8fafc", fg: "#0f172a", en: "Office & Online Services", ur: "آفس اور آن لائن کام", subs: [{ en: "Photocopy", ur: "فوٹو کاپی" }, { en: "Printing", ur: "پرنٹنگ" }, { en: "Passport Size Photos", ur: "پاسپورٹ سائز تصاویر" }, { en: "Online Forms", ur: "آن لائن فارم" }, { en: "CV / Resume Making", ur: "CV بنانا" }, { en: "Admission Forms", ur: "داخلہ فارم" }, { en: "Typing Service", ur: "ٹائپنگ" }, { en: "Graphic Designing", ur: "گرافک ڈیزائننگ" }, { en: "Document Scanning", ur: "ڈاکومنٹ اسکیننگ" }, { en: "E-Sahulat Services", ur: "ای سہولت خدمات" }] },
-      { id: 18, icon: "agri", bg: "#f7fee7", fg: "#4d7c0f", en: "Agriculture", ur: "زراعت", subs: [{ en: "Fertilizers", ur: "کھاد" }, { en: "Seeds", ur: "بیج" }, { en: "Pesticides", ur: "زرعی ادویات" }, { en: "Tractor", ur: "ٹریکٹر" }, { en: "Farm Machinery", ur: "زرعی مشینری" }, { en: "Crop Trading", ur: "فصلوں کی خرید و فروخت" }, { en: "Spray Service", ur: "اسپرے سروس" }, { en: "Tubewell Repair", ur: "ٹیوب ویل مرمت" }] },
-      { id: 19, icon: "paw", bg: "#fefce8", fg: "#a16207", en: "Livestock & Animals", ur: "جانور اور مویشی", subs: [{ en: "Cow & Buffalo", ur: "گائے، بھینس" }, { en: "Goat & Sheep", ur: "بکری، بھیڑ" }, { en: "Poultry / Chickens", ur: "مرغیاں" }, { en: "Animal Feed", ur: "جانوروں کی خوراک" }, { en: "Fresh Milk Trading", ur: "دودھ کی خرید و فروخت" }, { en: "Veterinary Doctor", ur: "ویٹرنری ڈاکٹر" }, { en: "Animal Medicines", ur: "جانوروں کی ادویات" }] },
-      { id: 20, icon: "truck", bg: "#eff6ff", fg: "#1e40af", en: "Transport & Delivery", ur: "ٹرانسپورٹ اور ڈیلیوری", subs: [{ en: "Goods Delivery", ur: "سامان کی ڈیلیوری" }, { en: "Parcel Service", ur: "پارسل سروس" }, { en: "Loader Rickshaw", ur: "لوڈر رکشہ" }, { en: "Pickup Van", ur: "پک اپ" }, { en: "Truck Transport", ur: "ٹرک" }, { en: "Taxi Service", ur: "ٹیکسی" }, { en: "Bike Rider", ur: "موٹر سائیکل رائیڈر" }, { en: "Home Moving Pickup", ur: "گھر سے سامان اٹھانا" }] },
-      { id: 21, icon: "plane", bg: "#f0f9ff", fg: "#0369a1", en: "Travel & Tourism", ur: "سفر اور ٹریول", subs: [{ en: "Bus Tickets", ur: "بس ٹکٹ" }, { en: "Train Tickets", ur: "ٹرین ٹکٹ" }, { en: "Air Tickets", ur: "ہوائی ٹکٹ" }, { en: "Hotel Booking", ur: "ہوٹل بکنگ" }, { en: "Travel Agency", ur: "ٹریول ایجنسی" }, { en: "Tour Guide", ur: "ٹور گائیڈ" }, { en: "Rental Vehicle", ur: "گاڑی کرایہ پر" }] },
-      { id: 22, icon: "event", bg: "#fdf4ff", fg: "#a21caf", en: "Events & Wedding", ur: "شادی اور تقریبات", subs: [{ en: "Marriage Hall", ur: "شادی ہال" }, { en: "Event Decoration", ur: "ڈیکوریشن" }, { en: "Photographer", ur: "فوٹوگرافر" }, { en: "Videographer", ur: "ویڈیو گرافر" }, { en: "Catering Service", ur: "کیٹرنگ" }, { en: "Tent Service", ur: "ٹینٹ سروس" }, { en: "Sound System", ur: "ساؤنڈ سسٹم" }, { en: "Bridal Wear", ur: "دلہن کے کپڑے" }] },
-      { id: 23, icon: "cam", bg: "#f5f3ff", fg: "#5b21b6", en: "Photography & Video", ur: "فوٹوگرافی اور ویڈیو", subs: [{ en: "Photo Studio", ur: "فوٹو اسٹوڈیو" }, { en: "Passport Photos", ur: "پاسپورٹ تصاویر" }, { en: "Wedding Photography", ur: "شادی فوٹوگرافی" }, { en: "Video Editing", ur: "ویڈیو ایڈیٹنگ" }, { en: "Camera Rental", ur: "کیمرہ کرایہ" }, { en: "Photo Printing", ur: "فوٹو پرنٹنگ" }] },
-      { id: 24, icon: "worker", bg: "#fffbeb", fg: "#b45309", en: "Workers & Skilled", ur: "ہنرمند اور مزدور", subs: [{ en: "Welder", ur: "ویلڈر" }, { en: "Blacksmith (Lohar)", ur: "لوہار" }, { en: "Carpenter", ur: "بڑھئی" }, { en: "Painter", ur: "پینٹر" }, { en: "Tailor", ur: "درزی" }, { en: "Electrician", ur: "الیکٹریشن" }, { en: "Plumber", ur: "پلمبر" }, { en: "General Labor", ur: "عام مزدور" }, { en: "Driver", ur: "ڈرائیور" }] },
-      { id: 25, icon: "sport", bg: "#ecfdf5", fg: "#047857", en: "Sports & Fitness", ur: "کھیل اور تفریح", subs: [{ en: "Cricket Gear", ur: "کرکٹ سامان" }, { en: "Football", ur: "فٹ بال" }, { en: "Badminton", ur: "بیڈمنٹن" }, { en: "Gym Equipment", ur: "جم سامان" }, { en: "Bicycles", ur: "سائیکل" }, { en: "Toys", ur: "کھلونے" }, { en: "Kids Play", ur: "بچوں کے کھیل" }, { en: "Gym & Fitness Center", ur: "جم اور فٹنس سینٹر" }] },
-      { id: 26, icon: "baby", bg: "#fdf2f8", fg: "#be185d", en: "Baby & Kids", ur: "بچوں کی ضروریات", subs: [{ en: "Diapers", ur: "ڈائپر" }, { en: "Baby Milk", ur: "بچوں کا دودھ" }, { en: "Baby Clothes", ur: "بچوں کے کپڑے" }, { en: "Feeders", ur: "فیڈر" }, { en: "Baby Shampoo", ur: "بیبی شیمپو" }, { en: "Kids Toys", ur: "بچوں کے کھلونے" }, { en: "Baby Care Items", ur: "بیبی کیئر سامان" }, { en: "Kids Furniture", ur: "بچوں کا فرنیچر" }] },
-      { id: 27, icon: "paw", bg: "#f7fee7", fg: "#3f6212", en: "Pet Supplies", ur: "پالتو جانور", subs: [{ en: "Cat Supplies", ur: "بلیوں کا سامان" }, { en: "Dog Supplies", ur: "کتوں کا سامان" }, { en: "Pet Food", ur: "جانوروں کی خوراک" }, { en: "Cages", ur: "پنجرے" }, { en: "Pet Care", ur: "پالتو جانوروں کی دیکھ بھال" }] },
-      { id: 28, icon: "book", bg: "#eef2ff", fg: "#3730a3", en: "Stationery & Office", ur: "اسٹیشنری اور دفتری سامان", subs: [{ en: "Pens & Pencils", ur: "قلم، پنسل" }, { en: "Notebooks & Registers", ur: "کاپیاں، رجسٹر" }, { en: "Files & Folders", ur: "فائلیں" }, { en: "Paper Rims", ur: "کاغذ" }, { en: "Markers", ur: "مارکر" }, { en: "School Bags", ur: "اسکول بیگ" }, { en: "Office Furniture", ur: "آفس فرنیچر" }, { en: "Printer Ink", ur: "پرنٹر انک" }] },
-      { id: 29, icon: "shield", bg: "#fef2f2", fg: "#991b1b", en: "Security & Safety", ur: "سکیورٹی اور حفاظت", subs: [{ en: "CCTV Cameras", ur: "CCTV کیمرے" }, { en: "Security Alarms", ur: "سکیورٹی الارم" }, { en: "Fire Extinguishers", ur: "فائر ایکسٹنگوئشر" }, { en: "Safety Helmets", ur: "سیفٹی ہیلمٹ" }, { en: "Safety Gloves", ur: "حفاظتی دستانے" }, { en: "Security Guard Service", ur: "سکیورٹی گارڈ سروس" }] },
-      { id: 30, icon: "grid", bg: "#f1f5f9", fg: "#1e293b", en: "Other Services", ur: "دیگر ضروریات", subs: [{ en: "Laundry", ur: "لانڈری" }, { en: "Clothes Ironing", ur: "کپڑوں کی استری" }, { en: "Tailor", ur: "درزی" }, { en: "Water Bottles / Cans", ur: "پانی کی بوتلیں" }, { en: "Gas Cylinder Supply", ur: "گیس سلنڈر کی فراہمی" }, { en: "Locks & Keys", ur: "تالے اور چابیاں" }, { en: "Home Maintenance", ur: "گھر کی دیکھ بھال" }, { en: "Other Local Services", ur: "دیگر مقامی خدمات" }] }
+    const CATS_30 = [
+      { id: 1, art: "generic", bg: "#eff6ff", fg: "#1d4ed8", ur: "کھانے پینے کی اشیاء", en: "Grocery & Food", subs: ["آٹا، میدہ، سوجی", "چاول، دالیں، چنے", "چینی، نمک، مصالحے", "گھی، کوکنگ آئل", "دودھ، دہی، انڈے، گوشت"] },
+      { id: 2, art: "generic", bg: "#ecfdf5", fg: "#059669", ur: "سبزیاں اور پھل", en: "Vegetables & Fruits", subs: ["ٹماٹر، آلو، پیاز", "سبزیاں", "سیب، کیلا، آم، مالٹا", "موسمی پھل"] },
+      { id: 3, art: "mobile", bg: "#f5f3ff", fg: "#6d28d9", ur: "موبائل، چارجر، کیبل، مائیک", en: "Mobile, Charger, Cable, Mic", subs: ["موبائل فون", "چارجر اور ایڈاپٹر", "کیبل اور ہینڈز فری", "مائیک اور ویڈیو اسٹینڈ", "پرنٹر اور لیپ ٹاپ"] },
+      { id: 4, art: "generic", bg: "#fff1f2", fg: "#e11d48", ur: "کپڑے اور فیشن", en: "Clothing & Fashion", subs: ["مردانہ کپڑے", "زنانہ کپڑے", "بچوں کے کپڑے", "جوتے، چپل، درزی"] },
+      { id: 5, art: "generic", bg: "#fdf2f8", fg: "#db2777", ur: "کاسمیٹکس اور بیوٹی", en: "Cosmetics & Beauty", subs: ["صابن، شیمپو، فیس واش", "پرفیوم اور میک اپ", "بیوٹی پارلر / حجام"] },
+      { id: 6, art: "fan", bg: "#fffbeb", fg: "#d97706", ur: "گھر کا سامان اور پنکھے", en: "Home & Fans", subs: ["پنکھے اور بلب", "فرنیچر، بیڈ، صوفہ", "برتن، پردے، گدے", "فریج، واشنگ مشین"] },
+      { id: 7, art: "generic", bg: "#ecfeff", fg: "#0891b2", ur: "صفائی کا سامان", en: "Cleaning Supplies", subs: ["واشنگ پاؤڈر، ڈش واش", "فینائل، بلیچ، کلینر", "جھاڑو، پوچا، ٹشو"] },
+      { id: 8, art: "generic", bg: "#fef2f2", fg: "#dc2626", ur: "میڈیکل اور صحت", en: "Medical & Health", subs: ["میڈیکل اسٹور", "ڈاکٹر / کلینک", "لیبارٹری / الٹراساؤنڈ", "ایمبولینس"] },
+      { id: 9, art: "chain", bg: "#f1f5f9", fg: "#334155", ur: "موٹر سائیکل اور چین", en: "Motorcycle & Chain", subs: ["موٹر سائیکل خرید و فروخت", "چین، سپروکٹ، انجن آئل", "ٹائر، بیٹری، ہیلمٹ", "بائیک مکینک"] },
+      { id: 10, art: "taxi", bg: "#eff6ff", fg: "#2563eb", ur: "گاڑی اور ٹیکسی", en: "Cars & Taxi", subs: ["ٹیکسی سروس", "کار خرید و فروخت", "کار مکینک / الیکٹریشن", "کار رینٹ / پارٹس"] },
+      { id: 11, art: "chingchi", bg: "#fefce8", fg: "#ca8a04", ur: "چنگچی اور رکشہ", en: "Chingchi & Rickshaw", subs: ["چنگچی سروس", "رکشہ سروس", "مسافر پک اینڈ ڈراپ", "چنگچی / رکشہ مکینک"] },
+      { id: 12, art: "fan", bg: "#fff7ed", fg: "#ea580c", ur: "سولر اور بجلی", en: "Solar & Electricity", subs: ["سولر پینل، انورٹر، بیٹری", "الیکٹریشن، وائرنگ، UPS", "پنکھے اور الیکٹرک سامان"] },
+      { id: 13, art: "machinery", bg: "#fef2f2", fg: "#b91c1c", ur: "تعمیرات اور مشینری", en: "Construction & Machinery", subs: ["مشینری", "مستری، پلمبر، پینٹر", "ٹائل، سیمنٹ، سریا، اینٹ", "پائپ، دروازے، کھڑکیاں"] },
+      { id: 14, art: "plumber", bg: "#f0fdf4", fg: "#15803d", ur: "گھریلو خدمات اور پلمبر", en: "Home Services & Plumber", subs: ["پلمبر اور پلمبنگ", "گھر کی صفائی و شفٹنگ", "موٹر، AC، فریج مرمت", "کارپینٹر، تالے اور چابیاں"] },
+      { id: 15, art: "sound", bg: "#fff7ed", fg: "#c2410c", ur: "ہوٹل، کھانا اور ساؤنڈ", en: "Food & Sound System", subs: ["ہوٹل، ریسٹورنٹ، بریانی", "فاسٹ فوڈ، پیزا، برگر، کباب", "ساؤنڈ سسٹم / بیکری / مٹھائی"] },
+      { id: 16, art: "generic", bg: "#eef2ff", fg: "#4338ca", ur: "تعلیم", en: "Education", subs: ["اسکول، کالج، اکیڈمی", "ٹیوشن / آن لائن کلاسز", "کمپیوٹر / انگلش کورس", "کتابیں اور اسٹیشنری"] },
+      { id: 17, art: "printer", bg: "#f8fafc", fg: "#0f172a", ur: "آفس، پرنٹر اور آن لائن کام", en: "Office, Printer & Online", subs: ["پرنٹر، فوٹو کاپی، پرنٹنگ", "پاسپورٹ سائز تصاویر", "آن لائن فارم، CV، ٹائپنگ", "گرافک ڈیزائننگ، ای سہولت"] },
+      { id: 18, art: "machinery", bg: "#f7fee7", fg: "#4d7c0f", ur: "زراعت اور زرعی مشینری", en: "Agriculture & Machinery", subs: ["زرعی مشینری، ٹریکٹر", "کھاد، بیج، زرعی ادویات", "فصلوں کی خرید و فروخت", "اسپرے، ٹیوب ویل مرمت"] },
+      { id: 19, art: "generic", bg: "#fefce8", fg: "#a16207", ur: "جانور اور مویشی", en: "Livestock", subs: ["گائے، بھینس، بکری، بھیڑ", "مرغیاں، جانوروں کی خوراک", "دودھ، ویٹرنری ڈاکٹر"] },
+      { id: 20, art: "chingchi", bg: "#eff6ff", fg: "#1e40af", ur: "ٹرانسپورٹ اور ڈیلیوری", en: "Transport & Delivery", subs: ["سامان اور پارسل ڈیلیوری", "لوڈر رکشہ، پک اپ، ٹرک", "بائیک رائیڈر، ٹیکسی"] },
+      { id: 21, art: "generic", bg: "#f0f9ff", fg: "#0369a1", ur: "سفر اور ٹریول", en: "Travel & Tourism", subs: ["بس، ٹرین، ہوائی ٹکٹ", "ہوٹل بکنگ، ٹریول ایجنسی", "کرایہ پر گاڑی"] },
+      { id: 22, art: "sound", bg: "#fdf4ff", fg: "#a21caf", ur: "شادی اور تقریبات", en: "Events & Wedding", subs: ["شادی ہال، ڈیکوریشن، ٹینٹ", "ساؤنڈ سسٹم، کیٹرنگ", "فوٹوگرافر، ویڈیو گرافر"] },
+      { id: 23, art: "stand", bg: "#f5f3ff", fg: "#5b21b6", ur: "فوٹوگرافی، مائیک اور اسٹینڈ", en: "Photo, Mic & Stand", subs: ["ویڈیو اسٹینڈ / ٹرائی پوڈ", "مائیک / کیمرہ", "فوٹو اسٹوڈیو / ویڈیو ایڈیٹنگ"] },
+      { id: 24, art: "worker", bg: "#fffbeb", fg: "#b45309", ur: "مزدور اور ہنرمند", en: "Workers & Skilled", subs: ["مزدور (عام مزدور)", "پلمبر / الیکٹریشن / مستری", "ویلڈر، لوہار، بڑھئی، پینٹر", "درزی اور ڈرائیور"] },
+      { id: 25, art: "generic", bg: "#ecfdf5", fg: "#047857", ur: "کھیل اور تفریح", en: "Sports & Fitness", subs: ["کرکٹ، فٹ بال، بیڈمنٹن", "جم سامان اور فٹنس سینٹر", "سائیکل اور کھلونے"] },
+      { id: 26, art: "generic", bg: "#fdf2f8", fg: "#be185d", ur: "بچوں کی ضروریات", en: "Baby & Kids", subs: ["ڈائپر، بچوں کا دودھ، فیڈر", "بچوں کے کپڑے اور کھلونے", "بیبی کیئر سامان"] },
+      { id: 27, art: "generic", bg: "#f7fee7", fg: "#3f6212", ur: "پالتو جانور", en: "Pet Supplies", subs: ["بلیوں اور کتوں کا سامان", "پالتو جانوروں کی خوراک", "پنجرے اور دیکھ بھال"] },
+      { id: 28, art: "printer", bg: "#eef2ff", fg: "#3730a3", ur: "اسٹیشنری اور دفتری سامان", en: "Stationery & Office", subs: ["قلم، پنسل، کاپیاں، فائلیں", "کاغذ، مارکر، اسکول بیگ", "پرنٹر انک اور آفس سامان"] },
+      { id: 29, art: "generic", bg: "#fef2f2", fg: "#991b1b", ur: "سکیورٹی اور حفاظت", en: "Security & Safety", subs: ["CCTV کیمرے اور الارم", "فائر ایکسٹنگوئشر", "سیفٹی ہیلمٹ، دستانے، گارڈ"] },
+      { id: 30, art: "generic", bg: "#f1f5f9", fg: "#1e293b", ur: "دیگر ضروریات", en: "Other Needs", subs: ["لانڈری اور کپڑوں کی استری", "پانی کی بوتلیں، گیس سلنڈر", "تالے، چابیاں اور دیگر کام"] }
     ];
 
-    const DEFAULT_ITEMS = [
-      { id: 1, mainId: 13, subIndex: 0, shopEn: "Haji Gul Zaman — Senior Mason", shopUr: "حاجی گل زمان — سینئر مستری", priceEn: "Rs. 2,200 / day", priceUr: "دہاڑی: Rs. 2,200", district: "Bannu", areaEn: "Shamshi Khel", areaUr: "شمشی خیل", bazaarEn: "مین بازار بنوں", bazaarUr: "مین بازار بنوں", streetEn: "گلی نمبر 1", streetUr: "گلی نمبر 1", cnic: "21103-1122334-1", statusKey: "service_ready", phone: "03000000000" },
-      { id: 2, mainId: 11, subIndex: 0, shopEn: "Bilal Rickshaw Service", shopUr: "بلال رکشہ سروس", priceEn: "Fair Local Fare", priceUr: "مناسب مقامی کرایہ", district: "Bannu", areaEn: "Domel", areaUr: "ڈومیل", bazaarEn: "ڈومیل بازار", bazaarUr: "ڈومیل بازار", streetEn: "اسٹینڈ نمبر 2", streetUr: "اسٹینڈ نمبر 2", cnic: "21103-5544332-3", statusKey: "service_ready", phone: "03000000000" },
-      { id: 3, mainId: 3, subIndex: 0, shopEn: "Karkhano Mobile & Electronics", shopUr: "کارخانو موبائل اور الیکٹرانکس", priceEn: "Rs. 1,500+", priceUr: "Rs. 1,500 سے شروع", district: "Peshawar", areaEn: "Hayatabad", areaUr: "حیات آباد", bazaarEn: "حیات آباد مارکیٹ", bazaarUr: "حیات آباد مارکیٹ", streetEn: "اسٹریٹ نمبر 1", streetUr: "اسٹریٹ نمبر 1", cnic: "17301-9988776-5", statusKey: "stock_delivery", phone: "03000000000" },
-      { id: 4, mainId: 1, subIndex: 0, shopEn: "Mardan Karyana & Flour Store", shopUr: "مردان کریانہ اینڈ فلور اسٹور", priceEn: "Rs. 2,650 / Bag", priceUr: "Rs. 2,650 / تھیلا", district: "Mardan", areaEn: "Takht Bhai", areaUr: "تخت بھائی", bazaarEn: "تخت بھائی بازار", bazaarUr: "تخت بھائی بازار", streetEn: "مین روڈ", streetUr: "مین روڈ", cnic: "16101-4455667-9", statusKey: "stock_delivery", phone: "03000000000" },
-      { id: 5, mainId: 15, subIndex: 6, shopEn: "Mingora Kabab & Foods", shopUr: "مینگورہ کباب اینڈ فوڈز", priceEn: "Rs. 500 / Plate", priceUr: "Rs. 500 / پلیٹ", district: "Swat", areaEn: "Mingora", areaUr: "مینگورہ", bazaarEn: "مینگورہ مین بازار", bazaarUr: "مینگورہ مین بازار", streetEn: "چوک نمبر 3", streetUr: "چوک نمبر 3", cnic: "15602-7766554-1", statusKey: "stock_delivery", phone: "03000000000" }
+    const DEFAULT_DARAZ_PRODUCTS = [
+      { id: 101, art: "fan", catId: 6, titleUr: "اسٹینڈ / سیلنگ پنکھا", titleEn: "Electric Fan", priceUr: "Rs. 5,800", priceEn: "Rs. 5,800", district: "Bannu", bazaar: "مین بازار بنوں", phone: "03148261450" },
+      { id: 102, art: "charger", catId: 3, titleUr: "فاسٹ موبائل چارجر", titleEn: "Fast Mobile Charger", priceUr: "Rs. 1,350", priceEn: "Rs. 1,350", district: "Bannu", bazaar: "صدر بازار", phone: "03148261450" },
+      { id: 103, art: "machinery", catId: 13, titleUr: "مشینری یونٹ / کٹر", titleEn: "Machinery Unit", priceUr: "Rs. 38,000", priceEn: "Rs. 38,000", district: "Peshawar", bazaar: "کارخانو مارکیٹ", phone: "03148261450" },
+      { id: 104, art: "printer", catId: 17, titleUr: "پرنٹر (آفس / شاپ)", titleEn: "Office / Shop Printer", priceUr: "Rs. 28,500", priceEn: "Rs. 28,500", district: "Bannu", bazaar: "کینٹ بازار", phone: "03148261450" },
+      { id: 105, art: "cable", catId: 3, titleUr: "مضبوط کیبل (فاسٹ ڈیٹا/چارج)", titleEn: "Heavy Duty Cable", priceUr: "Rs. 550", priceEn: "Rs. 550", district: "Karak", bazaar: "کرک مین بازار", phone: "03148261450" },
+      { id: 106, art: "chain", catId: 9, titleUr: "بائیک / مشین چین سیٹ", titleEn: "Chain Set", priceUr: "Rs. 1,850", priceEn: "Rs. 1,850", district: "Lakki Marwat", bazaar: "لکی مین بازار", phone: "03148261450" },
+      { id: 107, art: "mic", catId: 23, titleUr: "وائرلیس / کیمرہ مائیک", titleEn: "Wireless / Camera Mic", priceUr: "Rs. 2,900", priceEn: "Rs. 2,900", district: "Mardan", bazaar: "مردان مین بازار", phone: "03148261450" },
+      { id: 108, art: "stand", catId: 23, titleUr: "ویڈیو کیمرہ / موبائل اسٹینڈ", titleEn: "Video Tripod Stand", priceUr: "Rs. 3,200", priceEn: "Rs. 3,200", district: "Swat", bazaar: "مینگورہ مین بازار", phone: "03148261450" }
     ];
 
-    const UI_TEXT = {
-      en: {
-        gateSubBrand: "KPK Verified Account Setup",
-        gateOtpTitle: "Sign In with Mobile & OTP",
-        gateOtpDesc: "Enter mobile number, tap Send OTP, paste the code, and set password if desired.",
-        gateLblPhone: "Mobile Number",
-        gateBtnSendOtp: "Send OTP",
-        gateLblOtp: "Paste OTP Code",
-        gateLblPass: "Account Password",
-        gateBtnVerify: "Verify OTP & Continue",
-        gateRoleTitle: "Select Account Type",
-        gateRoleDesc: "CNIC, mobile number, district, area, bazaar & street are shown for trust and safety.",
-        roleBizTitle: "Business / Seller",
-        roleBizDesc: "Shop, CNIC, Bazaar & Delivery",
-        roleCustTitle: "Customer",
-        roleCustDesc: "Name, CNIC & Address",
-        bizLblOwner: "Owner Full Name *",
-        bizLblCnic: "CNIC Number (Mandatory) *",
-        bizLblShop: "Shop / Business Name *",
-        bizLblCat: "Main Category (1–30) *",
-        bizLblDist: "KPK District *",
-        bizLblArea: "Area / Town *",
-        bizLblBazaar: "Bazaar / Market *",
-        bizLblStreet: "Street / Lane *",
-        bizLblRate: "Price or Daily Wage *",
-        btnSaveBusiness: "Save Business & Open App",
-        custLblName: "Full Name *",
-        custLblCnic: "CNIC Number (Mandatory) *",
-        custLblDist: "KPK District *",
-        custLblArea: "Area / Town *",
-        custLblAddr: "Bazaar, Street & Full Address *",
-        btnSaveCustomer: "Save Customer & Open App",
-        locLabel: "KPK • All 21 Districts & Bazaars",
-        allDistricts: "All KPK Districts (21)",
-        searchPlaceholder: "Search bazaar, area, street, shop, item...",
-        heroTag: "KPK VERIFIED SELLERS & DELIVERY",
-        heroTitle: "Buy & Sell Safely Across KPK Bazaars",
-        heroSub: "Every seller shows Phone, CNIC, District, Area, Bazaar & Street",
-        heroCta: "+ Sell / Post",
-        quickTitle: "Popular Categories",
-        resetBtn: "Show All",
-        allCatTitle: "All Categories (1–30)",
-        catHint: "Tap icon to open",
-        allSubBtn: "All",
-        resultsTitle: "Verified Shops, Products & Services",
-        resultsCount: (n) => `${n} results`,
-        emptyItems: "No listings found for this district/filter yet.",
-        stock_delivery: "Stock Available • Delivery",
-        service_ready: "Service Available • On-Site",
-        out_stock: "Out of Stock",
-        wa: "WhatsApp",
-        call: "Call",
-        report: "Report",
-        sellerFormTitle: "Sell Product / Offer Delivery (With Full Address & CNIC)",
-        lblMainCat: "Main Category (1–30)",
-        lblSubCat: "Subcategory",
-        lblShopName: "Product / Service & Shop Name *",
-        lblPrice: "Price or Daily Wage *",
-        lblSellerCnic: "Seller CNIC *",
-        lblSellerDist: "KPK District *",
-        lblSellerArea: "Area / Town *",
-        lblSellerBazaar: "Bazaar / Market *",
-        lblSellerStreet: "Street / Lane *",
-        lblStock: "Stock & Delivery",
-        lblSellerPhone: "WhatsApp / Call Number *",
-        btnSaveListing: "Publish Item for Sale / Delivery",
-        postFormTitle: "Create Post (Business Stock or Customer Sale)",
-        lblPostType: "Post Type",
-        optBiz: "Business Post (New Stock / Offer Arrived)",
-        optCust: "Customer Post (Sell Personal Item)",
-        lblPostDesc: "Description",
-        lblPostPhone: "Contact Number",
-        btnPublishPost: "Publish Post",
-        feedTitle: "Recent Community Posts",
-        emptyPosts: "No posts yet.",
-        tagBiz: "Business Post • New Stock",
-        tagCust: "Customer Post • For Sale",
-        compTitle: "Report Wrong Info, Fraud or Fake Order (To Admin)",
-        lblCompType: "Complaint Category",
-        optComp1: "Wrong Information",
-        optComp2: "Wrong / Fake Order",
-        optComp3: "Delivery / Fraud Issue",
-        lblCompTarget: "Seller / Shop / Order Reference",
-        lblCompDesc: "Details",
-        btnSubmitComp: "Send to Admin",
-        compLogTitle: "Admin Complaint Log",
-        emptyComps: "No complaints submitted yet.",
-        compStatus: "Received by Admin",
-        accCardTitle: "Verified Account Details",
-        btnEditAccount: "Edit / Switch Account",
-        btnResetSession: "Sign Out / New OTP",
-        navHome: "Home",
-        navPosts: "Sell / Post",
-        navComp: "Report",
-        navAcc: "Account",
-        navLang: "اردو"
-      },
-      ur: {
-        gateSubBrand: "خیبر پختونخوا تصدیق شدہ اکاؤنٹ سیٹ اپ",
-        gateOtpTitle: "موبائل نمبر اور OTP سے اکاؤنٹ کھولیں",
-        gateOtpDesc: "موبائل نمبر لکھیں، Send OTP دبائیں، کوڈ پیسٹ کریں، اور پاسورڈ سیٹ کریں۔",
-        gateLblPhone: "موبائل نمبر",
-        gateBtnSendOtp: "Send OTP",
-        gateLblOtp: "OTP کوڈ یہاں پیسٹ کریں",
-        gateLblPass: "پاسورڈ",
-        gateBtnVerify: "OTP تصدیق کریں اور آگے بڑھیں",
-        gateRoleTitle: "اکاؤنٹ کی قسم منتخب کریں",
-        gateRoleDesc: "اعتماد اور حفاظت کے لیے CNIC، موبائل نمبر، ضلع، علاقہ، بازار اور گلی درج کرنا لازمی ہے۔",
-        roleBizTitle: "بزنس / سیلر اکاؤنٹ",
-        roleBizDesc: "دکان، CNIC، بازار اور ڈیلیوری",
-        roleCustTitle: "کسٹمر اکاؤنٹ",
-        roleCustDesc: "نام، CNIC اور مکمل پتہ",
-        bizLblOwner: "مالک کا پورا نام *",
-        bizLblCnic: "CNIC نمبر (لازمی) *",
-        bizLblShop: "دکان / بزنس کا نام *",
-        bizLblCat: "مین کیٹیگری (1 سے 30) *",
-        bizLblDist: "ضلع (KPK) *",
-        bizLblArea: "علاقہ / ٹاؤن *",
-        bizLblBazaar: "بازار / مارکیٹ *",
-        bizLblStreet: "گلی / اسٹریٹ *",
-        bizLblRate: "قیمت یا روزانہ دہاڑی *",
-        btnSaveBusiness: "بزنس اکاؤنٹ محفوظ کریں اور ایپ کھولیں",
-        custLblName: "پورا نام *",
-        custLblCnic: "CNIC نمبر (لازمی) *",
-        custLblDist: "ضلع (KPK) *",
-        custLblArea: "علاقہ / ٹاؤن *",
-        custLblAddr: "بازار، گلی اور مکمل پتہ *",
-        btnSaveCustomer: "کسٹمر اکاؤنٹ محفوظ کریں اور ایپ کھولیں",
-        locLabel: "خیبر پختونخوا • تمام 21 اضلاع اور بازار",
-        allDistricts: "تمام KPK اضلاع (21)",
-        searchPlaceholder: "بازار، علاقہ، گلی، دکان یا سامان تلاش کریں...",
-        heroTag: "KPK تصدیق شدہ دکاندار اور ڈیلیوری",
-        heroTitle: "خیبر پختونخوا کے تمام بازاروں میں محفوظ خرید و فروخت",
-        heroSub: "ہر سیلر کا موبائل نمبر، CNIC، ضلع، علاقہ، بازار اور گلی واضح دکھائی دیتی ہے",
-        heroCta: "+ بیچیں / پوسٹ",
-        quickTitle: "اہم کیٹیگریز",
-        resetBtn: "سب دکھائیں",
-        allCatTitle: "تمام کیٹیگریز (1 سے 30)",
-        catHint: "کھولنے کے لیے آئیکن دبائیں",
-        allSubBtn: "سب",
-        resultsTitle: "دستیاب دکانیں، سامان اور خدمات",
-        resultsCount: (n) => `${n} نتائج`,
-        emptyItems: "اس ضلع یا بازار میں ابھی کوئی لسٹنگ موجود نہیں۔",
-        stock_delivery: "اسٹاک دستیاب • ڈیلیوری",
-        service_ready: "سروس دستیاب • موقع پر وزٹ",
-        out_stock: "اسٹاک ختم",
-        wa: "واٹس ایپ",
-        call: "کال",
-        report: "شکایت",
-        sellerFormTitle: "سامان بیچیں / ڈیلیوری دیں (مکمل پتہ اور CNIC کے ساتھ)",
-        lblMainCat: "مین کیٹیگری (1 سے 30)",
-        lblSubCat: "ذیلی کیٹیگری",
-        lblShopName: "سامان / سروس اور دکان کا نام *",
-        lblPrice: "قیمت یا روزانہ دہاڑی *",
-        lblSellerCnic: "سیلر CNIC *",
-        lblSellerDist: "ضلع (KPK) *",
-        lblSellerArea: "علاقہ / ٹاؤن *",
-        lblSellerBazaar: "بازار / مارکیٹ *",
-        lblSellerStreet: "گلی / اسٹریٹ *",
-        lblStock: "اسٹاک اور ڈیلیوری",
-        lblSellerPhone: "واٹس ایپ / کال نمبر *",
-        btnSaveListing: "سامان / ڈیلیوری شائع کریں",
-        postFormTitle: "نئی پوسٹ لگائیں (بزنس یا کسٹمر)",
-        lblPostType: "پوسٹ کی قسم",
-        optBiz: "بزنس پوسٹ (نیا سامان / آفر آیا ہے)",
-        optCust: "کسٹمر پوسٹ (ذاتی چیز بیچنی ہے)",
-        lblPostDesc: "تفصیل",
-        lblPostPhone: "رابطہ نمبر",
-        btnPublishPost: "پوسٹ شائع کریں",
-        feedTitle: "تازہ ترین پوسٹس",
-        emptyPosts: "ابھی کوئی پوسٹ موجود نہیں۔",
-        tagBiz: "بزنس پوسٹ • نیا اسٹاک",
-        tagCust: "کسٹمر پوسٹ • برائے فروخت",
-        compTitle: "غلط معلومات، دھوکہ یا غلط آرڈر کی شکایت (ایڈمن کو)",
-        lblCompType: "شکایت کی قسم",
-        optComp1: "غلط معلومات",
-        optComp2: "غلط / جعلی آرڈر",
-        optComp3: "ڈیلیوری یا فراڈ کا مسئلہ",
-        lblCompTarget: "سیلر / دکان / آرڈر کی تفصیل",
-        lblCompDesc: "مکمل تفصیل",
-        btnSubmitComp: "ایڈمن کو بھیجیں",
-        compLogTitle: "ایڈمن شکایت لاگ",
-        emptyComps: "ابھی کوئی شکایت درج نہیں ہوئی۔",
-        compStatus: "ایڈمن کو موصول ہو گئی",
-        accCardTitle: "تصدیق شدہ اکاؤنٹ کی تفصیلات",
-        btnEditAccount: "اکاؤنٹ تبدیل / ترمیم کریں",
-        btnResetSession: "سائن آؤٹ / نیا OTP",
-        navHome: "ہوم",
-        navPosts: "بیچیں / پوسٹ",
-        navComp: "شکایت",
-        navAcc: "اکاؤنٹ",
-        navLang: "English"
-      }
-    };
+    const DEFAULT_SERVICES = [
+      { id: 201, catId: 24, sub: "مزدور (عام مزدور)", titleUr: "مزدور دستیاب — روزانہ کام کے لیے", titleEn: "Daily Wage Worker", priceUr: "Rs. 1,400 / دن", priceEn: "Rs. 1,400 / day", district: "Bannu", bazaar: "مین بازار بنوں", phone: "03148261450", showDaraz: "no", art: "worker" },
+      { id: 202, catId: 14, sub: "پلمبر اور پلمبنگ", titleUr: "پلمبر سروس — پائپ، ٹینکی، نلکے", titleEn: "Plumber Service", priceUr: "Rs. 1,500 / وزٹ", priceEn: "Rs. 1,500 / visit", district: "Bannu", bazaar: "ڈومیل بازار", phone: "03148261450", showDaraz: "no", art: "plumber" },
+      { id: 203, catId: 11, sub: "چنگچی سروس", titleUr: "چنگچی سروس — مقامی سواری و سامان", titleEn: "Chingchi Ride & Delivery", priceUr: "مناسب کرایہ", priceEn: "Fair Fare", district: "Bannu", bazaar: "سرائے نورنگ بازار", phone: "03148261450", showDaraz: "no", art: "chingchi" },
+      { id: 204, catId: 10, sub: "ٹیکسی سروس", titleUr: "ٹیکسی سروس — شہر اور اضلاع کے لیے", titleEn: "Taxi Service", priceUr: "مناسب کرایہ", priceEn: "Fair Fare", district: "Kohat", bazaar: "کوہاٹ مین بازار", phone: "03148261450", showDaraz: "no", art: "taxi" }
+    ];
 
-    let lang = localStorage.getItem("asaanbazar_lang") || "ur";
-    let selectedMainId = null;
-    let selectedSubIndex = null;
-    let currentOtp = "";
-    let verifiedPhone = "";
-    let verifiedPassword = "";
-    let gateRole = "business";
+    let lang = localStorage.getItem("ab_lang") || "ur";
+    let selectedCatId = null;
+    let selectedSub = null;
+    let activeOtpCode = "";
+    let activeOtpTarget = "";
+    let regRole = "business";
+    let currentOrderTarget = null;
 
-    function showToast(msg) {
+    function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 2400);
+      setTimeout(() => { el.style.display = "none"; }, 2300);
     }
 
-    function populateDistrictDropdowns() {
-      const t = UI_TEXT[lang];
-      const filterSel = document.getElementById("filterDistrict");
-      const prevFilter = filterSel.value;
-      filterSel.innerHTML = `<option value="ALL">${t.allDistricts}</option>` +
-        KPK_DISTRICTS.map(d => `<option value="${d.id}">${lang === "ur" ? d.ur : d.en}</option>`).join("");
-      if (prevFilter) filterSel.value = prevFilter;
+    function getUsers() {
+      return JSON.parse(localStorage.getItem("ab_users_v1") || "[]");
+    }
 
-      ["bizDistrict", "custDistrict", "sellerDistrict"].forEach(id => {
+    function saveUsers(list) {
+      localStorage.setItem("ab_users_v1", JSON.stringify(list));
+    }
+
+    function getCurrentUser() {
+      return JSON.parse(localStorage.getItem("ab_current_user_v1") || "null");
+    }
+
+    function getListings() {
+      const custom = JSON.parse(localStorage.getItem("ab_custom_listings_v1") || "[]");
+      return [...custom, ...DEFAULT_DARAZ_PRODUCTS, ...DEFAULT_SERVICES];
+    }
+
+    function openAuthOverlay(mode) {
+      switchAuthMode(mode || "login");
+      document.getElementById("authOverlay").style.display = "flex";
+    }
+
+    function closeAuthOverlay() {
+      document.getElementById("authOverlay").style.display = "none";
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById("loginBox").style.display = mode === "login" ? "block" : "none";
+      document.getElementById("forgotBox").style.display = mode === "forgot" ? "block" : "none";
+      document.getElementById("registerBox").style.display = mode === "register" ? "block" : "none";
+    }
+
+    function setRegRole(role) {
+      regRole = role;
+      document.getElementById("rRoleBiz").classList.toggle("active", role === "business");
+      document.getElementById("rRoleCust").classList.toggle("active", role === "customer");
+    }
+
+    function sendAuthOtp(which) {
+      const phoneId = which === "login" ? "loginPhone" : which === "forgot" ? "forgotPhone" : "regPhone";
+      const hintId = which === "login" ? "loginOtpHint" : which === "forgot" ? "forgotOtpHint" : "regOtpHint";
+      const phone = document.getElementById(phoneId).value.trim();
+      if (phone.replace(/\D/g, "").length < 10) {
+        toast("درست موبائل نمبر لکھیں");
+        return;
+      }
+      activeOtpCode = String(Math.floor(1000 + Math.random() * 9000));
+      activeOtpTarget = phone;
+      document.getElementById(hintId).textContent = "OTP کوڈ: " + activeOtpCode;
+      toast("OTP کوڈ: " + activeOtpCode);
+    }
+
+    function doLogin() {
+      const phone = document.getElementById("loginPhone").value.trim();
+      const pass = document.getElementById("loginPass").value.trim();
+      const otp = document.getElementById("loginOtpInput").value.trim();
+
+      if (!phone || !pass || !otp) {
+        toast("موبائل، پاسورڈ اور OTP لکھیں");
+        return;
+      }
+      if (activeOtpCode && otp !== activeOtpCode) {
+        toast("غلط OTP کوڈ");
+        return;
+      }
+
+      const users = getUsers();
+      let found = users.find(u => u.phone === phone);
+      if (found) {
+        if (found.pass !== pass) {
+          toast("پاسورڈ غلط ہے — فارگٹ پاسورڈ استعمال کریں");
+          return;
+        }
+      } else {
+        found = { role: "customer", name: "User " + phone.slice(-4), phone, pass, cnic: "Verified", district: "Bannu", bazaar: "مین بازار بنوں" };
+        users.push(found);
+        saveUsers(users);
+      }
+
+      localStorage.setItem("ab_current_user_v1", JSON.stringify(found));
+      updateAuthUi();
+      closeAuthOverlay();
+      toast("لاگ ان کامیاب ہو گیا");
+    }
+
+    function doResetPassword() {
+      const phone = document.getElementById("forgotPhone").value.trim();
+      const otp = document.getElementById("forgotOtpInput").value.trim();
+      const newPass = document.getElementById("forgotNewPass").value.trim();
+
+      if (!phone || !otp || !newPass) {
+        toast("موبائل، OTP اور نیا پاسورڈ لکھیں");
+        return;
+      }
+      if (activeOtpCode && otp !== activeOtpCode) {
+        toast("غلط OTP کوڈ");
+        return;
+      }
+
+      const users = getUsers();
+      const idx = users.findIndex(u => u.phone === phone);
+      if (idx >= 0) {
+        users[idx].pass = newPass;
+      } else {
+        users.push({ role: "customer", name: "User " + phone.slice(-4), phone, pass: newPass, cnic: "Verified", district: "Bannu", bazaar: "مین بازار بنوں" });
+      }
+      saveUsers(users);
+      toast("نیا پاسورڈ سیٹ ہو گیا — اب لاگ ان کریں");
+      document.getElementById("loginPhone").value = phone;
+      document.getElementById("loginPass").value = newPass;
+      switchAuthMode("login");
+    }
+
+    function doRegister() {
+      const name = document.getElementById("regName").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const pass = document.getElementById("regPass").value.trim();
+      const cnic = document.getElementById("regCnic").value.trim();
+      const district = document.getElementById("regDistrict").value;
+      const bazaar = document.getElementById("regBazaar").value.trim();
+      const otp = document.getElementById("regOtpInput").value.trim();
+
+      if (!name || !phone || !pass || !cnic || !bazaar || !otp) {
+        toast("تمام خانے اور OTP پُر کریں");
+        return;
+      }
+      if (activeOtpCode && otp !== activeOtpCode) {
+        toast("غلط OTP کوڈ");
+        return;
+      }
+
+      const users = getUsers().filter(u => u.phone !== phone);
+      const userObj = { role: regRole, name, phone, pass, cnic, district, bazaar };
+      users.unshift(userObj);
+      saveUsers(users);
+      localStorage.setItem("ab_current_user_v1", JSON.stringify(userObj));
+      updateAuthUi();
+      closeAuthOverlay();
+      toast("اکاؤنٹ بن گیا");
+    }
+
+    function logoutUser() {
+      localStorage.removeItem("ab_current_user_v1");
+      updateAuthUi();
+      toast("لاگ آؤٹ ہو گیا");
+    }
+
+    function updateAuthUi() {
+      const u = getCurrentUser();
+      const btn = document.getElementById("headerAuthBtn");
+      const box = document.getElementById("accStatusBox");
+      if (u) {
+        btn.textContent = `${u.role === "business" ? "بزنس" : "کسٹمر"} • ${u.phone}`;
+        box.innerHTML = `<strong>${u.name}</strong> (${u.role === "business" ? "بزنس اکاؤنٹ" : "کسٹمر اکاؤنٹ"})<br>فون: ${u.phone} • CNIC: ${u.cnic}<br>ضلع و بازار: ${u.district} • ${u.bazaar}`;
+      } else {
+        btn.textContent = lang === "ur" ? "لاگ ان" : "Login";
+        box.textContent = "آپ ابھی لاگ ان نہیں ہیں۔ لاگ ان، نیا اکاؤنٹ یا فارگٹ پاسورڈ استعمال کریں۔";
+      }
+    }
+
+    function populateDistricts() {
+      const filterSel = document.getElementById("distFilter");
+      const prevF = filterSel.value;
+      filterSel.innerHTML = `<option value="ALL">${lang === "ur" ? "تمام KPK اضلاع (21)" : "All KPK Districts (21)"}</option>` +
+        KPK_DISTRICTS.map(d => `<option value="${d.id}">${lang === "ur" ? d.ur : d.en}</option>`).join("");
+      if (prevF) filterSel.value = prevF;
+
+      ["newDist", "regDistrict"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
-        el.innerHTML = KPK_DISTRICTS.map(d =>
-          `<option value="${d.id}">${lang === "ur" ? d.ur : d.en}</option>`
-        ).join("");
+        el.innerHTML = KPK_DISTRICTS.map(d => `<option value="${d.id}">${lang === "ur" ? d.ur : d.en}</option>`).join("");
         if (prev) el.value = prev;
       });
 
-      syncBazaarsFor("bizDistrict", "bizBazaarList");
-      syncBazaarsFor("sellerDistrict", "sellerBazaarList");
-      syncTopBazaars();
+      syncAllBazaars();
+      syncNewBazaars();
+      syncRegBazaars();
     }
 
-    function syncBazaarsFor(selectId, datalistId) {
-      const distId = document.getElementById(selectId).value;
-      const dObj = KPK_DISTRICTS.find(d => d.id === distId);
-      const list = document.getElementById(datalistId);
-      list.innerHTML = (dObj ? dObj.bazaars : []).map(b => `<option value="${b}">`).join("");
-    }
-
-    function syncTopBazaars() {
-      const distId = document.getElementById("filterDistrict").value || "ALL";
-      const list = document.getElementById("topBazaarList");
-      let bazaars = [];
+    function syncAllBazaars() {
+      const distId = document.getElementById("distFilter").value || "ALL";
+      let list = [];
       if (distId === "ALL") {
-        KPK_DISTRICTS.forEach(d => { bazaars = bazaars.concat(d.bazaars); });
+        KPK_DISTRICTS.forEach(d => { list = list.concat(d.bazaars); });
       } else {
-        const dObj = KPK_DISTRICTS.find(d => d.id === distId);
-        bazaars = dObj ? dObj.bazaars : [];
+        const d = KPK_DISTRICTS.find(x => x.id === distId);
+        if (d) list = d.bazaars;
       }
-      list.innerHTML = bazaars.map(b => `<option value="${b}">`).join("");
+      document.getElementById("bazaarListAll").innerHTML = list.map(b => `<option value="${b}">`).join("");
     }
 
-    function onFilterDistrictChange() {
-      syncTopBazaars();
-      renderItems();
+    function syncNewBazaars() {
+      const d = KPK_DISTRICTS.find(x => x.id === document.getElementById("newDist").value);
+      document.getElementById("newBazaarList").innerHTML = (d ? d.bazaars : []).map(b => `<option value="${b}">`).join("");
     }
 
-    function setLanguage(newLang) {
+    function syncRegBazaars() {
+      const d = KPK_DISTRICTS.find(x => x.id === document.getElementById("regDistrict").value);
+      document.getElementById("regBazaarList").innerHTML = (d ? d.bazaars : []).map(b => `<option value="${b}">`).join("");
+    }
+
+    function populateCatSelects() {
+      const sel = document.getElementById("newCat");
+      sel.innerHTML = CATS_30.map(c => `<option value="${c.id}">${c.id}. ${lang === "ur" ? c.ur : c.en}</option>`).join("");
+      fillNewSubSelect();
+    }
+
+    function fillNewSubSelect() {
+      const id = Number(document.getElementById("newCat").value);
+      const cat = CATS_30.find(c => c.id === id);
+      document.getElementById("newSub").innerHTML = (cat ? cat.subs : []).map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function setLang(newLang) {
       lang = newLang;
-      localStorage.setItem("asaanbazar_lang", lang);
+      localStorage.setItem("ab_lang", lang);
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
-
       document.getElementById("btnEn").classList.toggle("active", lang === "en");
       document.getElementById("btnUr").classList.toggle("active", lang === "ur");
-      document.getElementById("gateBtnEn").classList.toggle("active", lang === "en");
-      document.getElementById("gateBtnUr").classList.toggle("active", lang === "ur");
+      document.getElementById("aBtnEn").classList.toggle("active", lang === "en");
+      document.getElementById("aBtnUr").classList.toggle("active", lang === "ur");
 
-      const t = UI_TEXT[lang];
-      const mapIds = [
-        "gateSubBrand", "gateOtpTitle", "gateOtpDesc", "gateLblPhone", "gateBtnSendOtp",
-        "gateLblOtp", "gateLblPass", "gateBtnVerify", "gateRoleTitle", "gateRoleDesc",
-        "roleBizTitle", "roleBizDesc", "roleCustTitle", "roleCustDesc", "bizLblOwner",
-        "bizLblCnic", "bizLblShop", "bizLblCat", "bizLblDist", "bizLblArea", "bizLblBazaar",
-        "bizLblStreet", "bizLblRate", "btnSaveBusiness", "custLblName", "custLblCnic",
-        "custLblDist", "custLblArea", "custLblAddr", "btnSaveCustomer", "locLabel",
-        "heroTag", "heroTitle", "heroSub", "heroCta", "quickTitle", "resetBtn",
-        "allCatTitle", "catHint", "allSubBtn", "sellerFormTitle", "lblMainCat",
-        "lblSubCat", "lblShopName", "lblPrice", "lblSellerCnic", "lblSellerDist",
-        "lblSellerArea", "lblSellerBazaar", "lblSellerStreet", "lblStock", "lblSellerPhone",
-        "btnSaveListing", "postFormTitle", "lblPostType", "lblPostDesc", "lblPostPhone",
-        "btnPublishPost", "feedTitle", "compTitle", "lblCompType", "lblCompTarget",
-        "lblCompDesc", "btnSubmitComp", "compLogTitle", "accCardTitle", "btnEditAccount",
-        "btnResetSession", "navHome", "navPosts", "navComp", "navAcc", "navLang"
-      ];
-      mapIds.forEach(id => {
-        if (document.getElementById(id) && t[id]) {
-          document.getElementById(id).textContent = t[id];
-        }
-      });
+      const ur = lang === "ur";
+      document.getElementById("topTag").textContent = ur ? "بنوں • کے پی کے • پاکستان" : "Bannu • KPK • Pakistan";
+      document.getElementById("heroTitle").textContent = ur ? "اپنے ہی شہر اور بازار سے دراز کی طرح آرڈر اور سروسز" : "Local Daraz Shopping & Services in Your City & Bazaar";
+      document.getElementById("heroSub").textContent = ur ? "پنکھا، موبائل، چارجر، کیبل، مائیک، مشینری، پرنٹر، اسٹینڈ، مزدور، پلمبر، چنگچی، ٹیکسی" : "Fan, Mobile, Charger, Cable, Mic, Machinery, Printer, Stand, Worker, Plumber, Chingchi, Taxi";
+      document.getElementById("darazHeading").textContent = ur ? "مقامی بازار پروڈکٹس (دراز طرز آرڈر)" : "Local Bazaar Products (Daraz Style)";
+      document.getElementById("cat30Heading").textContent = ur ? "تمام 30 کیٹیگریز (مزدور، پلمبر، چنگچی، ٹیکسی اور 26 مزید)" : "All 30 Categories (Worker, Plumber, Chingchi, Taxi & 26 More)";
+      document.getElementById("servicesHeading").textContent = ur ? "دستیاب سروسز اور مقامی لسٹنگز" : "Available Services & Local Listings";
+      document.getElementById("nHome").textContent = ur ? "ہوم" : "Home";
+      document.getElementById("nPost").textContent = ur ? "بیچیں / آرڈر" : "Sell / Orders";
+      document.getElementById("nComp").textContent = ur ? "شکایت" : "Report";
+      document.getElementById("nAcc").textContent = ur ? "اکاؤنٹ" : "Account";
 
-      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
-
-      const stockSel = document.getElementById("sellerStock");
-      stockSel.options[0].text = t.stock_delivery;
-      stockSel.options[1].text = t.service_ready;
-      stockSel.options[2].text = t.out_stock;
-
-      const postSel = document.getElementById("postRole");
-      postSel.options[0].text = t.optBiz;
-      postSel.options[1].text = t.optCust;
-
-      const compSel = document.getElementById("complaintType");
-      compSel.options[0].text = t.optComp1;
-      compSel.options[1].text = t.optComp2;
-      compSel.options[2].text = t.optComp3;
-
-      populateDistrictDropdowns();
-      initSellerSelects();
-      populateBizCategorySelect();
-      renderQuickStrip();
-      renderCategories();
-      renderSubPanel();
-      renderItems();
-      renderPosts();
+      populateDistricts();
+      populateCatSelects();
+      renderProducts();
+      renderCat30();
+      renderSubBox();
+      renderServices();
+      renderOrders();
       renderComplaints();
-      syncAccountDisplay();
+      updateAuthUi();
     }
 
-    function toggleLanguage() {
-      setLanguage(lang === "en" ? "ur" : "en");
-    }
-
-    function gateSendOtp() {
-      const phone = document.getElementById("gatePhone").value.trim();
-      if (phone.replace(/\D/g, "").length < 10) {
-        showToast(lang === "ur" ? "درست موبائل نمبر درج کریں" : "Enter a valid mobile number");
-        return;
-      }
-      currentOtp = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById("gateOtpMsg").textContent =
-        (lang === "ur" ? "OTP کوڈ (کاپی کر کے پیسٹ کریں): " : "OTP code (copy & paste): ") + currentOtp;
-      document.getElementById("gateOtpInput").value = "";
-      showToast("OTP: " + currentOtp);
-    }
-
-    function gateVerifyOtp() {
-      const phone = document.getElementById("gatePhone").value.trim();
-      const entered = document.getElementById("gateOtpInput").value.trim();
-      const pass = document.getElementById("gatePassword").value.trim();
-      if (phone.replace(/\D/g, "").length < 10) {
-        showToast(lang === "ur" ? "پہلے موبائل نمبر لکھیں" : "Enter mobile number first");
-        return;
-      }
-      if (!entered || (currentOtp && entered !== currentOtp)) {
-        showToast(lang === "ur" ? "صحیح OTP کوڈ پیسٹ کریں" : "Paste valid OTP code");
-        return;
-      }
-      verifiedPhone = phone;
-      verifiedPassword = pass || "1234";
-      document.getElementById("gateOtpStep").style.display = "none";
-      document.getElementById("gateProfileStep").style.display = "block";
-    }
-
-    function selectGateRole(role) {
-      gateRole = role;
-      document.getElementById("choiceBusiness").classList.toggle("active", role === "business");
-      document.getElementById("choiceCustomer").classList.toggle("active", role === "customer");
-      document.getElementById("businessFormBox").style.display = role === "business" ? "block" : "none";
-      document.getElementById("customerFormBox").style.display = role === "customer" ? "block" : "none";
-    }
-
-    function isValidCnic(val) {
-      return val.replace(/\D/g, "").length === 13;
-    }
-
-    function populateBizCategorySelect() {
-      const sel = document.getElementById("bizCategorySelect");
-      const prev = sel.value;
-      sel.innerHTML = CATEGORIES.map(c =>
-        `<option value="${c.id}">${c.id}. ${lang === "ur" ? c.ur : c.en}</option>`
-      ).join("");
-      if (prev) sel.value = prev;
-    }
-
-    function saveBusinessOnboarding() {
-      const ownerName = document.getElementById("bizOwnerName").value.trim();
-      const cnic = document.getElementById("bizCnic").value.trim();
-      const shopName = document.getElementById("bizShopName").value.trim();
-      const mainId = Number(document.getElementById("bizCategorySelect").value);
-      const district = document.getElementById("bizDistrict").value;
-      const area = document.getElementById("bizArea").value.trim();
-      const bazaar = document.getElementById("bizBazaar").value.trim();
-      const street = document.getElementById("bizStreet").value.trim();
-      const rate = document.getElementById("bizRate").value.trim();
-
-      if (!ownerName || !cnic || !shopName || !area || !bazaar || !street || !rate) {
-        showToast(lang === "ur" ? "تمام لازمی خانے پُر کریں" : "Fill all required fields");
-        return;
-      }
-      if (!isValidCnic(cnic)) {
-        showToast(lang === "ur" ? "درست 13 ہندسوں کا CNIC لازمی ہے" : "Valid 13-digit CNIC is mandatory");
-        return;
-      }
-
-      const profile = {
-        role: "Business",
-        phone: verifiedPhone,
-        password: verifiedPassword,
-        ownerName,
-        cnic,
-        shopName,
-        mainId,
-        district,
-        area,
-        bazaar,
-        street,
-        rate,
-        savedAt: new Date().toLocaleString()
-      };
-      localStorage.setItem("asaanbazar_kpk_account", JSON.stringify(profile));
-
-      const custom = JSON.parse(localStorage.getItem("asaanbazar_kpk_items") || "[]");
-      custom.unshift({
-        id: Date.now(),
-        mainId,
-        subIndex: 0,
-        shopEn: `${shopName} (${ownerName})`,
-        shopUr: `${shopName} (${ownerName})`,
-        priceEn: rate,
-        priceUr: rate,
-        district,
-        areaEn: area,
-        areaUr: area,
-        bazaarEn: bazaar,
-        bazaarUr: bazaar,
-        streetEn: street,
-        streetUr: street,
-        cnic,
-        statusKey: "service_ready",
-        phone: verifiedPhone
-      });
-      localStorage.setItem("asaanbazar_kpk_items", JSON.stringify(custom));
-
-      document.getElementById("onboardingGate").style.display = "none";
-      renderItems();
-      syncAccountDisplay();
-      showToast(lang === "ur" ? "بزنس اکاؤنٹ محفوظ ہو گیا" : "Business saved");
-    }
-
-    function saveCustomerOnboarding() {
-      const fullName = document.getElementById("custFullName").value.trim();
-      const cnic = document.getElementById("custCnic").value.trim();
-      const district = document.getElementById("custDistrict").value;
-      const area = document.getElementById("custArea").value.trim();
-      const address = document.getElementById("custAddress").value.trim();
-
-      if (!fullName || !cnic || !area || !address) {
-        showToast(lang === "ur" ? "تمام لازمی خانے پُر کریں" : "Fill all required fields");
-        return;
-      }
-      if (!isValidCnic(cnic)) {
-        showToast(lang === "ur" ? "درست 13 ہندسوں کا CNIC لازمی ہے" : "Valid 13-digit CNIC is mandatory");
-        return;
-      }
-
-      const profile = {
-        role: "Customer",
-        phone: verifiedPhone,
-        password: verifiedPassword,
-        fullName,
-        cnic,
-        district,
-        area,
-        address,
-        savedAt: new Date().toLocaleString()
-      };
-      localStorage.setItem("asaanbazar_kpk_account", JSON.stringify(profile));
-      document.getElementById("onboardingGate").style.display = "none";
-      syncAccountDisplay();
-      showToast(lang === "ur" ? "کسٹمر اکاؤنٹ محفوظ ہو گیا" : "Customer saved");
-    }
-
-    function reopenAccountSetup() {
-      const raw = localStorage.getItem("asaanbazar_kpk_account");
-      verifiedPhone = raw ? (JSON.parse(raw).phone || "") : verifiedPhone;
-      document.getElementById("onboardingGate").style.display = "flex";
-      document.getElementById("gateOtpStep").style.display = "none";
-      document.getElementById("gateProfileStep").style.display = "block";
-    }
-
-    function resetAccountSession() {
-      localStorage.removeItem("asaanbazar_kpk_account");
-      verifiedPhone = "";
-      currentOtp = "";
-      document.getElementById("gatePhone").value = "";
-      document.getElementById("gateOtpInput").value = "";
-      document.getElementById("gateOtpMsg").textContent = "";
-      document.getElementById("onboardingGate").style.display = "flex";
-      document.getElementById("gateOtpStep").style.display = "block";
-      document.getElementById("gateProfileStep").style.display = "none";
-      syncAccountDisplay();
-    }
-
-    function syncAccountDisplay() {
-      const raw = localStorage.getItem("asaanbazar_kpk_account");
-      const chip = document.getElementById("accountChip");
-      const body = document.getElementById("accountDetailsBody");
-      const gate = document.getElementById("onboardingGate");
-
-      if (!raw) {
-        gate.style.display = "flex";
-        chip.textContent = lang === "ur" ? "لاگ ان" : "Login";
-        body.textContent = "";
-        return;
-      }
-
-      gate.style.display = "none";
-      const acc = JSON.parse(raw);
-      chip.textContent = `${acc.role}: ${acc.phone}`;
-
-      if (acc.role === "Business") {
-        body.innerHTML = lang === "ur"
-          ? `<div><strong>قسم:</strong> بزنس / سیلر</div>
-             <div><strong>مالک:</strong> ${acc.ownerName}</div>
-             <div><strong>موبائل:</strong> ${acc.phone}</div>
-             <div><strong>CNIC:</strong> ${acc.cnic}</div>
-             <div><strong>دکان:</strong> ${acc.shopName} (${acc.rate})</div>
-             <div><strong>مکمل پتہ:</strong> ${acc.district} • ${acc.area} • ${acc.bazaar} • ${acc.street}</div>`
-          : `<div><strong>Role:</strong> Business / Seller</div>
-             <div><strong>Owner:</strong> ${acc.ownerName}</div>
-             <div><strong>Phone:</strong> ${acc.phone}</div>
-             <div><strong>CNIC:</strong> ${acc.cnic}</div>
-             <div><strong>Shop:</strong> ${acc.shopName} (${acc.rate})</div>
-             <div><strong>Address:</strong> ${acc.district} • ${acc.area} • ${acc.bazaar} • ${acc.street}</div>`;
-      } else {
-        body.innerHTML = lang === "ur"
-          ? `<div><strong>قسم:</strong> کسٹمر</div>
-             <div><strong>نام:</strong> ${acc.fullName}</div>
-             <div><strong>موبائل:</strong> ${acc.phone}</div>
-             <div><strong>CNIC:</strong> ${acc.cnic}</div>
-             <div><strong>علاقہ و پتہ:</strong> ${acc.district} • ${acc.area} • ${acc.address}</div>`
-          : `<div><strong>Role:</strong> Customer</div>
-             <div><strong>Name:</strong> ${acc.fullName}</div>
-             <div><strong>Phone:</strong> ${acc.phone}</div>
-             <div><strong>CNIC:</strong> ${acc.cnic}</div>
-             <div><strong>Address:</strong> ${acc.district} • ${acc.area} • ${acc.address}</div>`;
-      }
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById("tab-" + tabName).classList.add("active");
-      document.querySelectorAll(".tab-btn[data-tab]").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tabName);
-      });
-    }
-
-    function renderQuickStrip() {
-      const quickIds = [13, 11, 3, 1, 15, 10, 8, 29];
-      const strip = document.getElementById("quickStrip");
-      strip.innerHTML = quickIds.map(id => {
-        const c = CATEGORIES.find(x => x.id === id);
-        return `
-          <button type="button" class="quick-pill" onclick="selectCategory(${c.id})">
-            <span style="color:${c.fg};display:flex;width:16px;height:16px;">${ICONS[c.icon]}</span>
-            <span>${lang === "ur" ? c.ur : c.en}</span>
-          </button>
-        `;
-      }).join("");
-    }
-
-    function renderCategories() {
-      const grid = document.getElementById("categoryGrid");
-      grid.innerHTML = CATEGORIES.map(c => `
-        <div class="app-tile ${selectedMainId === c.id ? "selected" : ""}" onclick="selectCategory(${c.id})">
-          <div class="tile-icon-box" style="background:${c.bg};color:${c.fg};">
-            ${ICONS[c.icon]}
-          </div>
-          <div class="tile-name">${lang === "ur" ? c.ur : c.en}</div>
-        </div>
-      `).join("");
-    }
-
-    function selectCategory(id) {
-      selectedMainId = id;
-      selectedSubIndex = null;
-      renderCategories();
-      renderSubPanel();
-      renderItems();
-      document.getElementById("subPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function clearSubFilter() {
-      selectedSubIndex = null;
-      renderSubPanel();
-      renderItems();
+    function onFilterChange() {
+      syncAllBazaars();
+      renderProducts();
+      renderServices();
     }
 
     function resetFilters() {
-      selectedMainId = null;
-      selectedSubIndex = null;
-      document.getElementById("filterDistrict").value = "ALL";
+      selectedCatId = null;
+      selectedSub = null;
+      document.getElementById("distFilter").value = "ALL";
       document.getElementById("searchInput").value = "";
-      syncTopBazaars();
-      renderCategories();
-      renderSubPanel();
-      renderItems();
+      syncAllBazaars();
+      renderProducts();
+      renderCat30();
+      renderSubBox();
+      renderServices();
     }
 
-    function renderSubPanel() {
-      const panel = document.getElementById("subPanel");
-      const chips = document.getElementById("subChips");
-      const title = document.getElementById("subPanelTitle");
-
-      if (!selectedMainId) {
-        panel.style.display = "none";
-        return;
-      }
-
-      const cat = CATEGORIES.find(c => c.id === selectedMainId);
-      panel.style.display = "block";
-      title.textContent = lang === "ur" ? cat.ur : cat.en;
-
-      chips.innerHTML = cat.subs.map((s, idx) => `
-        <button type="button" class="sub-chip ${selectedSubIndex === idx ? "active" : ""}" onclick="toggleSub(${idx})">
-          ${lang === "ur" ? s.ur : s.en}
-        </button>
-      `).join("");
-    }
-
-    function toggleSub(idx) {
-      selectedSubIndex = selectedSubIndex === idx ? null : idx;
-      renderSubPanel();
-      renderItems();
-    }
-
-    function getAllItems() {
-      const custom = JSON.parse(localStorage.getItem("asaanbazar_kpk_items") || "[]");
-      return [...custom, ...DEFAULT_ITEMS];
-    }
-
-    function formatDistrictName(distId) {
+    function distLabel(distId) {
       const d = KPK_DISTRICTS.find(x => x.id === distId);
       return d ? (lang === "ur" ? d.ur : d.en) : distId;
     }
 
-    function renderItems() {
-      const distFilter = document.getElementById("filterDistrict").value || "ALL";
+    function renderProducts() {
+      const dist = document.getElementById("distFilter").value || "ALL";
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const t = UI_TEXT[lang];
-      const all = getAllItems();
+      const all = getListings().filter(x => x.showDaraz !== "no");
 
-      const filtered = all.filter(it => {
-        const matchDist = distFilter === "ALL" || it.district === distFilter;
-        const matchMain = !selectedMainId || it.mainId === selectedMainId;
-        const matchSub = selectedSubIndex === null || it.subIndex === selectedSubIndex;
-        const cat = CATEGORIES.find(c => c.id === it.mainId);
-        const subObj = cat && cat.subs[it.subIndex] ? cat.subs[it.subIndex] : { en: "", ur: "" };
-        const distObj = KPK_DISTRICTS.find(d => d.id === it.district);
-        const distUr = distObj ? distObj.ur : "";
-        const blob = `${it.shopEn} ${it.shopUr} ${it.district} ${distUr} ${it.areaEn} ${it.areaUr} ${it.bazaarEn} ${it.bazaarUr} ${it.streetEn} ${it.streetUr} ${cat ? cat.en + " " + cat.ur : ""} ${subObj.en} ${subObj.ur}`.toLowerCase();
-        return matchDist && matchMain && matchSub && (!q || blob.includes(q));
+      const list = all.filter(p => {
+        const matchD = dist === "ALL" || p.district === dist;
+        const matchC = !selectedCatId || p.catId === selectedCatId;
+        const blob = `${p.titleUr || ""} ${p.titleEn || ""} ${p.district} ${distLabel(p.district)} ${p.bazaar} ${p.sub || ""}`.toLowerCase();
+        return matchD && matchC && (!q || blob.includes(q));
       });
 
-      const cat = CATEGORIES.find(c => c.id === selectedMainId);
-      let heading = t.resultsTitle;
-      if (cat && selectedSubIndex !== null && cat.subs[selectedSubIndex]) {
-        heading = lang === "ur" ? cat.subs[selectedSubIndex].ur : cat.subs[selectedSubIndex].en;
-      } else if (cat) {
-        heading = lang === "ur" ? cat.ur : cat.en;
-      }
-
-      document.getElementById("resultsTitle").textContent = heading;
-      document.getElementById("resultsCount").textContent = t.resultsCount(filtered.length);
-
-      const list = document.getElementById("itemsList");
-      if (!filtered.length) {
-        list.innerHTML = `<div class="panel-card"><div class="listing-meta">${t.emptyItems}</div></div>`;
+      const grid = document.getElementById("productGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;">اس فلٹر میں کوئی پروڈکٹ نہیں ملا۔</div>`;
         return;
       }
 
-      list.innerHTML = filtered.map(it => {
-        const c = CATEGORIES.find(x => x.id === it.mainId);
-        const subObj = c && c.subs[it.subIndex] ? c.subs[it.subIndex] : { en: "", ur: "" };
-        const shop = lang === "ur" ? (it.shopUr || it.shopEn) : (it.shopEn || it.shopUr);
-        const price = lang === "ur" ? (it.priceUr || it.priceEn) : (it.priceEn || it.priceUr);
-        const distLabel = formatDistrictName(it.district);
-        const area = lang === "ur" ? (it.areaUr || it.areaEn) : (it.areaEn || it.areaUr);
-        const bazaar = lang === "ur" ? (it.bazaarUr || it.bazaarEn) : (it.bazaarEn || it.bazaarUr);
-        const street = lang === "ur" ? (it.streetUr || it.streetEn) : (it.streetEn || it.streetUr);
-        const subName = lang === "ur" ? subObj.ur : subObj.en;
-        const statusText = t[it.statusKey] || t.service_ready;
-        const digits = (it.phone || "03000000000").replace(/\D/g, "");
+      grid.innerHTML = list.map(p => {
+        const title = lang === "ur" ? (p.titleUr || p.titleEn) : (p.titleEn || p.titleUr);
+        const price = lang === "ur" ? (p.priceUr || p.priceEn) : (p.priceEn || p.priceUr);
+        const digits = (p.phone || "03148261450").replace(/\D/g, "");
         const wa = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
-
-        const addrLine = lang === "ur"
-          ? `<strong>ضلع:</strong> ${distLabel} • <strong>علاقہ:</strong> ${area} • <strong>بازار:</strong> ${bazaar} • <strong>گلی:</strong> ${street}<br><strong>موبائل:</strong> ${digits} • <strong>CNIC:</strong> ${it.cnic || "Verified"}`
-          : `<strong>District:</strong> ${distLabel} • <strong>Area:</strong> ${area} • <strong>Bazaar:</strong> ${bazaar} • <strong>Street:</strong> ${street}<br><strong>Phone:</strong> ${digits} • <strong>CNIC:</strong> ${it.cnic || "Verified"}`;
+        const svg = ART_SVGS[p.art] || ART_SVGS.generic;
 
         return `
-          <div class="listing-card">
-            <div class="listing-top">
-              <div>
-                <h4 class="listing-title">${shop}</h4>
-                <div class="listing-meta">${subName} • ${statusText}</div>
-              </div>
-              <span class="price-pill">${price}</span>
+          <div class="prod-card">
+            <div class="prod-img" onclick="openOrderModal(${p.id})">
+              <span class="local-tag">${distLabel(p.district)}</span>
+              ${svg}
             </div>
-            <div class="verified-addr-box">${addrLine}</div>
-            <div class="card-actions">
-              <a class="btn btn-wa" href="https://wa.me/${wa}?text=${encodeURIComponent("Assalam-o-Alaikum, I want to buy/order from " + shop + " (" + bazaar + ", " + street + ").")}" target="_blank">${t.wa}</a>
-              <a class="btn btn-call" href="tel:${digits}">${t.call}</a>
-              <button type="button" class="btn btn-report" onclick="quickReport('${shop.replace(/'/g, "")} - ${digits}')">${t.report}</button>
+            <div class="prod-body">
+              <h3 class="prod-name">${title}</h3>
+              <div class="prod-place">${p.bazaar}</div>
+              <div class="prod-price">${price}</div>
+              <div class="prod-btns">
+                <button type="button" class="p-btn p-order" onclick="openOrderModal(${p.id})">${lang === "ur" ? "آرڈر کریں" : "Order"}</button>
+                <a class="p-btn p-wa" href="https://wa.me/${wa}?text=${encodeURIComponent("Assalam-o-Alaikum, I want to order " + title + " (" + price + ") from " + p.bazaar + ", " + p.district)}" target="_blank">${lang === "ur" ? "واٹس ایپ" : "WhatsApp"}</a>
+              </div>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    function initSellerSelects() {
-      const mainSel = document.getElementById("sellerMainCat");
-      const prev = mainSel.value;
-      mainSel.innerHTML = CATEGORIES.map(c =>
-        `<option value="${c.id}">${c.id}. ${lang === "ur" ? c.ur : c.en}</option>`
-      ).join("");
-      if (prev) mainSel.value = prev;
-      populateSellerSubs();
+    function renderCat30() {
+      const grid = document.getElementById("cat30Grid");
+      grid.innerHTML = CATS_30.map(c => {
+        const svg = ART_SVGS[c.art] || ART_SVGS.generic;
+        return `
+          <div class="cat30-tile ${selectedCatId === c.id ? "active" : ""}" onclick="pickCat30(${c.id})">
+            <div class="cat30-icon" style="background:${c.bg};color:${c.fg};">${svg}</div>
+            <div class="cat30-label">${c.id}. ${lang === "ur" ? c.ur : c.en}</div>
+          </div>
+        `;
+      }).join("");
     }
 
-    function populateSellerSubs() {
-      const id = Number(document.getElementById("sellerMainCat").value);
-      const cat = CATEGORIES.find(c => c.id === id);
-      const subSel = document.getElementById("sellerSubCat");
-      subSel.innerHTML = (cat ? cat.subs : []).map((s, idx) =>
-        `<option value="${idx}">${lang === "ur" ? s.ur : s.en}</option>`
-      ).join("");
+    function pickCat30(id) {
+      selectedCatId = selectedCatId === id ? null : id;
+      selectedSub = null;
+      renderCat30();
+      renderSubBox();
+      renderProducts();
+      renderServices();
     }
 
-    function saveSellerItem() {
-      const mainId = Number(document.getElementById("sellerMainCat").value);
-      const subIndex = Number(document.getElementById("sellerSubCat").value);
-      const shop = document.getElementById("sellerShopName").value.trim();
-      const price = document.getElementById("sellerPrice").value.trim();
-      const cnic = document.getElementById("sellerCnic").value.trim();
-      const district = document.getElementById("sellerDistrict").value;
-      const area = document.getElementById("sellerArea").value.trim();
-      const bazaar = document.getElementById("sellerBazaar").value.trim();
-      const street = document.getElementById("sellerStreet").value.trim();
-      const statusKey = document.getElementById("sellerStock").value;
-      const phone = document.getElementById("sellerPhone").value.trim();
+    function clearSub() {
+      selectedSub = null;
+      renderSubBox();
+      renderServices();
+    }
 
-      if (!shop || !price || !cnic || !area || !bazaar || !street || !phone) {
-        showToast(lang === "ur" ? "تمام لازمی خانے پُر کریں" : "Fill all required fields");
+    function renderSubBox() {
+      const box = document.getElementById("subBox");
+      if (!selectedCatId) {
+        box.style.display = "none";
         return;
       }
-      if (!isValidCnic(cnic)) {
-        showToast(lang === "ur" ? "درست 13 ہندسوں کا CNIC لازمی ہے" : "Valid 13-digit CNIC required");
+      const cat = CATS_30.find(c => c.id === selectedCatId);
+      box.style.display = "block";
+      document.getElementById("subBoxTitle").textContent = `${cat.id}. ${lang === "ur" ? cat.ur : cat.en}`;
+      document.getElementById("subList").innerHTML = cat.subs.map(s => `
+        <button type="button" class="sub-pill ${selectedSub === s ? "active" : ""}" onclick="toggleSubPick('${s.replace(/'/g, "")}')">${s}</button>
+      `).join("");
+    }
+
+    function toggleSubPick(s) {
+      selectedSub = selectedSub === s ? null : s;
+      renderSubBox();
+      renderServices();
+    }
+
+    function renderServices() {
+      const dist = document.getElementById("distFilter").value || "ALL";
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const all = getListings();
+
+      const list = all.filter(item => {
+        const matchD = dist === "ALL" || item.district === dist;
+        const matchC = !selectedCatId || item.catId === selectedCatId;
+        const matchS = !selectedSub || (item.sub && item.sub.includes(selectedSub));
+        const blob = `${item.titleUr || ""} ${item.titleEn || ""} ${item.sub || ""} ${item.district} ${distLabel(item.district)} ${item.bazaar}`.toLowerCase();
+        return matchD && matchC && matchS && (!q || blob.includes(q));
+      });
+
+      document.getElementById("servicesCount").textContent = `${list.length}`;
+      const box = document.getElementById("servicesList");
+      if (!list.length) {
+        box.innerHTML = `<div class="panel">اس فلٹر میں ابھی کوئی سروس یا لسٹنگ موجود نہیں۔</div>`;
         return;
       }
 
-      const custom = JSON.parse(localStorage.getItem("asaanbazar_kpk_items") || "[]");
+      box.innerHTML = list.map(it => {
+        const title = lang === "ur" ? (it.titleUr || it.titleEn) : (it.titleEn || it.titleUr);
+        const price = lang === "ur" ? (it.priceUr || it.priceEn) : (it.priceEn || it.priceUr);
+        const digits = (it.phone || "03148261450").replace(/\D/g, "");
+        const wa = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
+
+        return `
+          <div class="service-card">
+            <div class="service-top">
+              <div>
+                <h4 class="service-title">${title}</h4>
+                <div class="service-sub">${it.sub || ""} • ${distLabel(it.district)} • ${it.bazaar} • ${digits}</div>
+              </div>
+              <span class="rate-badge">${price}</span>
+            </div>
+            <div class="service-actions">
+              <button type="button" class="p-btn p-order" style="flex:1;" onclick="openOrderModal(${it.id})">${lang === "ur" ? "آرڈر / بک کریں" : "Order / Book"}</button>
+              <a class="p-btn p-wa" style="flex:1;" href="https://wa.me/${wa}" target="_blank">${lang === "ur" ? "واٹس ایپ" : "WhatsApp"}</a>
+              <a class="btn-soft" href="tel:${digits}">${lang === "ur" ? "کال" : "Call"}</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addListing() {
+      const title = document.getElementById("newTitle").value.trim();
+      const price = document.getElementById("newPrice").value.trim();
+      const catId = Number(document.getElementById("newCat").value);
+      const sub = document.getElementById("newSub").value;
+      const district = document.getElementById("newDist").value;
+      const bazaar = document.getElementById("newBazaar").value.trim();
+      const phone = document.getElementById("newPhone").value.trim();
+      const showDaraz = document.getElementById("newShowDaraz").value;
+
+      if (!title || !price || !bazaar || !phone) {
+        toast("تمام لازمی خانے پُر کریں");
+        return;
+      }
+
+      const catObj = CATS_30.find(c => c.id === catId) || CATS_30[0];
+      const custom = JSON.parse(localStorage.getItem("ab_custom_listings_v1") || "[]");
       custom.unshift({
         id: Date.now(),
-        mainId,
-        subIndex,
-        shopEn: shop,
-        shopUr: shop,
-        priceEn: price,
+        catId,
+        sub,
+        titleUr: title,
+        titleEn: title,
         priceUr: price,
+        priceEn: price,
         district,
-        areaEn: area,
-        areaUr: area,
-        bazaarEn: bazaar,
-        bazaarUr: bazaar,
-        streetEn: street,
-        streetUr: street,
-        cnic,
-        statusKey,
-        phone
+        bazaar,
+        phone,
+        showDaraz,
+        art: catObj.art
       });
-      localStorage.setItem("asaanbazar_kpk_items", JSON.stringify(custom));
-      document.getElementById("sellerShopName").value = "";
-      document.getElementById("sellerPrice").value = "";
-      renderItems();
-      showToast(lang === "ur" ? "لسٹنگ شائع ہو گئی" : "Listing published");
+      localStorage.setItem("ab_custom_listings_v1", JSON.stringify(custom));
+      document.getElementById("newTitle").value = "";
+      document.getElementById("newPrice").value = "";
+      switchTab("home");
+      renderProducts();
+      renderServices();
+      toast("شائع ہو گیا");
     }
 
-    function publishPost() {
-      const role = document.getElementById("postRole").value;
-      const text = document.getElementById("postText").value.trim();
-      const phone = document.getElementById("postPhone").value.trim();
-      if (!text || !phone) {
-        showToast(lang === "ur" ? "تفصیل اور نمبر لکھیں" : "Enter description and phone");
+    function openOrderModal(id) {
+      const item = getListings().find(x => x.id === id);
+      if (!item) return;
+      currentOrderTarget = item;
+      document.getElementById("orderItemSummary").textContent =
+        `${item.titleUr || item.titleEn} — ${item.priceUr || item.priceEn} (${item.bazaar}, ${distLabel(item.district)})`;
+
+      const u = getCurrentUser();
+      if (u) {
+        document.getElementById("oName").value = u.name || "";
+        document.getElementById("oPhone").value = u.phone || "";
+        document.getElementById("oAddr").value = `${distLabel(u.district)} • ${u.bazaar}`;
+      }
+      document.getElementById("orderModal").style.display = "flex";
+    }
+
+    function closeOrderModal() {
+      document.getElementById("orderModal").style.display = "none";
+      currentOrderTarget = null;
+    }
+
+    function submitOrder() {
+      if (!currentOrderTarget) return;
+      const name = document.getElementById("oName").value.trim();
+      const phone = document.getElementById("oPhone").value.trim();
+      const addr = document.getElementById("oAddr").value.trim();
+      if (!name || !phone || !addr) {
+        toast("نام، فون اور پتہ لکھیں");
         return;
       }
-      const posts = JSON.parse(localStorage.getItem("asaanbazar_kpk_posts") || "[]");
-      posts.unshift({ id: Date.now(), role, text, phone, time: new Date().toLocaleTimeString() });
-      localStorage.setItem("asaanbazar_kpk_posts", JSON.stringify(posts));
-      document.getElementById("postText").value = "";
-      renderPosts();
-      showToast(lang === "ur" ? "پوسٹ شائع ہو گئی" : "Post published");
+      const orders = JSON.parse(localStorage.getItem("ab_orders_v1") || "[]");
+      orders.unshift({
+        id: Date.now(),
+        item: currentOrderTarget.titleUr || currentOrderTarget.titleEn,
+        price: currentOrderTarget.priceUr || currentOrderTarget.priceEn,
+        bazaar: currentOrderTarget.bazaar,
+        name,
+        phone,
+        addr,
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem("ab_orders_v1", JSON.stringify(orders));
+      closeOrderModal();
+      renderOrders();
+      toast("آرڈر کنفرم ہو گیا");
     }
 
-    function renderPosts() {
-      const t = UI_TEXT[lang];
-      const posts = JSON.parse(localStorage.getItem("asaanbazar_kpk_posts") || "[]");
-      const box = document.getElementById("postsList");
-      if (!posts.length) {
-        box.innerHTML = `<div class="panel-card"><div class="listing-meta">${t.emptyPosts}</div></div>`;
+    function renderOrders() {
+      const orders = JSON.parse(localStorage.getItem("ab_orders_v1") || "[]");
+      const box = document.getElementById("ordersList");
+      if (!orders.length) {
+        box.textContent = "ابھی کوئی آرڈر نہیں آیا۔";
         return;
       }
-      box.innerHTML = posts.map(p => {
-        const digits = p.phone.replace(/\D/g, "");
-        const wa = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
-        return `
-          <div class="listing-card">
-            <span class="tag-badge ${p.role === "business" ? "tag-biz" : "tag-cust"}">
-              ${p.role === "business" ? t.tagBiz : t.tagCust}
-            </span>
-            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">${p.text}</div>
-            <div class="listing-meta">${p.phone} • ${p.time}</div>
-            <div class="card-actions">
-              <a class="btn btn-wa" href="https://wa.me/${wa}" target="_blank">${t.wa}</a>
-              <a class="btn btn-call" href="tel:${digits}">${t.call}</a>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function quickReport(target) {
-      document.getElementById("complaintTarget").value = target;
-      switchTab("complaint");
-    }
-
-    function submitComplaint() {
-      const type = document.getElementById("complaintType").value;
-      const target = document.getElementById("complaintTarget").value.trim();
-      const desc = document.getElementById("complaintDesc").value.trim();
-      if (!target || !desc) {
-        showToast(lang === "ur" ? "متعلقہ تفصیل اور شکایت لکھیں" : "Enter reference and details");
-        return;
-      }
-      const list = JSON.parse(localStorage.getItem("asaanbazar_kpk_comps") || "[]");
-      list.unshift({ id: Date.now(), type, target, desc, time: new Date().toLocaleString() });
-      localStorage.setItem("asaanbazar_kpk_comps", JSON.stringify(list));
-      document.getElementById("complaintTarget").value = "";
-      document.getElementById("complaintDesc").value = "";
-      renderComplaints();
-      showToast(lang === "ur" ? "شکایت ایڈمن کو بھیج دی گئی" : "Sent to Admin");
-    }
-
-    function renderComplaints() {
-      const t = UI_TEXT[lang];
-      const list = JSON.parse(localStorage.getItem("asaanbazar_kpk_comps") || "[]");
-      const box = document.getElementById("complaintsList");
-      if (!list.length) {
-        box.innerHTML = `<div class="panel-card"><div class="listing-meta">${t.emptyComps}</div></div>`;
-        return;
-      }
-      box.innerHTML = list.map(c => `
-        <div class="listing-card">
-          <div class="listing-top">
-            <strong>${c.type}</strong>
-            <span style="font-size:11px;font-weight:700;color:var(--red);">${t.compStatus}</span>
-          </div>
-          <div class="listing-meta">${c.target} • ${c.time}</div>
-          <div style="font-size:13px;margin-top:5px;">${c.desc}</div>
+      box.innerHTML = orders.map(o => `
+        <div style="padding:7px 0;border-bottom:1px solid #f1f5f9;">
+          <strong>${o.item}</strong> (${o.price}) • ${o.bazaar}<br>
+          <span>خریدار: ${o.name} • ${o.phone} • ${o.addr}</span>
         </div>
       `).join("");
     }
 
-    setLanguage(lang);
+    function addComplaint() {
+      const ref = document.getElementById("compRef").value.trim();
+      const desc = document.getElementById("compDesc").value.trim();
+      if (!ref || !desc) {
+        toast("نام اور تفصیل لکھیں");
+        return;
+      }
+      const list = JSON.parse(localStorage.getItem("ab_comps_v1") || "[]");
+      list.unshift({ ref, desc, time: new Date().toLocaleString() });
+      localStorage.setItem("ab_comps_v1", JSON.stringify(list));
+      document.getElementById("compRef").value = "";
+      document.getElementById("compDesc").value = "";
+      renderComplaints();
+      toast("شکایت ایڈمن کو محفوظ ہو گئی");
+    }
+
+    function renderComplaints() {
+      const list = JSON.parse(localStorage.getItem("ab_comps_v1") || "[]");
+      document.getElementById("compList").innerHTML = list.map(c => `
+        <div class="panel"><strong>${c.ref}</strong> <span style="font-size:11px;color:var(--text-sub);">• ${c.time}</span><div style="margin-top:4px;font-size:12.5px;">${c.desc}</div></div>
+      `).join("");
+    }
+
+    function exportBackup() {
+      const dump = JSON.stringify({
+        users: getUsers(),
+        currentUser: getCurrentUser(),
+        listings: JSON.parse(localStorage.getItem("ab_custom_listings_v1") || "[]"),
+        orders: JSON.parse(localStorage.getItem("ab_orders_v1") || "[]"),
+        complaints: JSON.parse(localStorage.getItem("ab_comps_v1") || "[]")
+      });
+      document.getElementById("backupArea").value = dump;
+      toast("بیک اپ تیار ہے — کاپی کر کے محفوظ رکھیں");
+    }
+
+    function importBackup() {
+      const raw = document.getElementById("backupArea").value.trim();
+      if (!raw) {
+        toast("پہلے بیک اپ کوڈ پیسٹ کریں");
+        return;
+      }
+      try {
+        const d = JSON.parse(raw);
+        if (d.users) saveUsers(d.users);
+        if (d.currentUser) localStorage.setItem("ab_current_user_v1", JSON.stringify(d.currentUser));
+        if (d.listings) localStorage.setItem("ab_custom_listings_v1", JSON.stringify(d.listings));
+        if (d.orders) localStorage.setItem("ab_orders_v1", JSON.stringify(d.orders));
+        if (d.complaints) localStorage.setItem("ab_comps_v1", JSON.stringify(d.complaints));
+        setLang(lang);
+        toast("ڈیٹا بحال ہو گیا");
+      } catch (e) {
+        toast("غلط بیک اپ کوڈ");
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    }
+
+    setLang(lang);
   </script>
 </body>
 </html>
