@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AsaanBazar — Swipeable KPK Daraz & 30 Categories</title>
+  <title>AsaanBazar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --brand: #f97316;
@@ -20,20 +21,14 @@
       --text-sub: #64748b;
       --border: #e2e8f0;
       --green: #16a34a;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    input, textarea, select {
-      user-select: text;
-      font-family: inherit;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, textarea, select { user-select: text; font-family: inherit; }
 
     body {
       margin: 0;
@@ -49,753 +44,414 @@
       line-height: 1.7;
     }
 
-    /* Top Bar */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 9px 12px;
-      box-shadow: var(--shadow-sm);
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 9px 12px; box-shadow: var(--shadow-sm);
+    }
+    .topbar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; }
+    .logo-box { width: 34px; height: 34px; border-radius: 10px; background: var(--brand); color: #fff; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+    .brand-name { font-size: 15px; font-weight: 800; line-height: 1.1; }
+    .brand-tag { font-size: 10px; color: var(--text-sub); }
+    .top-btns { display: flex; align-items: center; gap: 6px; }
+
+    .lang-switch { display: inline-flex; background: #f1f5f9; border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
+    .lang-btn { border: none; background: transparent; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--text-sub); cursor: pointer; }
+    .lang-btn.active { background: #fff; color: var(--brand-dark); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .chip-btn { background: var(--blue-soft); color: var(--blue); border: 1px solid #dbeafe; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    .filter-bar { display: grid; grid-template-columns: 1fr 1.5fr; gap: 7px; }
+    .filter-bar select, .filter-bar input { width: 100%; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--text-main); outline: none; }
+
+    .container { max-width: 840px; margin: 0 auto; padding: 10px 12px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .env-banner {
+      background: var(--amber-bg); border: 1px solid var(--amber-border);
+      border-radius: 12px; padding: 8px 11px; font-size: 11.5px; color: #78350f;
+      margin-bottom: 10px; display: none;
     }
 
-    .topbar-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+    .mode-switcher { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 5px; margin-bottom: 8px; box-shadow: var(--shadow-sm); }
+    .mode-btn { border: none; background: transparent; border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 800; color: var(--text-sub); cursor: pointer; }
+    .mode-btn.active { background: var(--brand); color: #fff; }
+    .swipe-hint { text-align: center; font-size: 11px; color: var(--text-sub); margin-bottom: 10px; }
 
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .swipe-viewport { overflow: hidden; width: 100%; touch-action: pan-y; }
+    .swipe-track { display: flex; width: 200%; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    html[dir="rtl"] .swipe-track { flex-direction: row-reverse; }
+    .swipe-pane { width: 50%; flex-shrink: 0; padding: 0 1px; }
 
-    .logo-box {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--brand);
-      color: #fff;
-      font-weight: 800;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .hero-box { background: linear-gradient(125deg, #0f172a 0%, #1e293b 55%, #9a3412 100%); color: #fff; border-radius: 16px; padding: 13px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: var(--shadow-md); }
+    .hero-box h1 { margin: 0 0 3px; font-size: 14.5px; font-weight: 800; }
+    .hero-box p { margin: 0; font-size: 11px; color: #e2e8f0; }
+    .hero-btn { background: var(--brand); color: #fff; border: none; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-    .brand-name {
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.1;
-    }
+    .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 620px) { .product-grid { grid-template-columns: repeat(4, 1fr); } }
 
-    .brand-tag {
-      font-size: 10px;
-      color: var(--text-sub);
-    }
+    .prod-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; }
+    .prod-img { height: 108px; background: #fff7ed; display: flex; align-items: center; justify-content: center; position: relative; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+    .prod-img svg { width: 52px; height: 52px; }
+    .local-tag { position: absolute; top: 6px; inset-inline-start: 6px; background: var(--navy); color: #fff; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .prod-body { padding: 8px 9px 10px; }
+    .prod-name { font-size: 12px; font-weight: 800; margin: 0 0 2px; line-height: 1.3; }
+    .prod-place { font-size: 10px; color: var(--text-sub); margin-bottom: 4px; }
+    .prod-price { font-size: 12px; font-weight: 800; color: var(--brand-dark); margin-bottom: 7px; }
+    .prod-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 
-    .top-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .lang-switch {
-      display: inline-flex;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px;
-    }
-
-    .lang-btn {
-      border: none;
-      background: transparent;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-sub);
-      cursor: pointer;
-    }
-
-    .lang-btn.active {
-      background: #fff;
-      color: var(--brand-dark);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-    }
-
-    .chip-btn {
-      background: var(--blue-soft);
-      color: var(--blue);
-      border: 1px solid #dbeafe;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .filter-bar {
-      display: grid;
-      grid-template-columns: 1fr 1.5fr;
-      gap: 7px;
-    }
-
-    .filter-bar select,
-    .filter-bar input {
-      width: 100%;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      color: var(--text-main);
-      outline: none;
-    }
-
-    .filter-bar select:focus,
-    .filter-bar input:focus {
-      background: #fff;
-      border-color: var(--brand);
-    }
-
-    .container {
-      max-width: 840px;
-      margin: 0 auto;
-      padding: 10px 12px;
-    }
-
-    .screen {
-      display: none;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    /* Swipe Mode Switcher */
-    .mode-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 5px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-sub);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .mode-btn.active {
-      background: var(--brand);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(249, 115, 22, 0.28);
-    }
-
-    .swipe-hint {
-      text-align: center;
-      font-size: 11px;
-      color: var(--text-sub);
-      margin-bottom: 10px;
-    }
-
-    /* Swipe Viewport */
-    .swipe-viewport {
-      overflow: hidden;
-      width: 100%;
-      touch-action: pan-y;
-    }
-
-    .swipe-track {
-      display: flex;
-      width: 200%;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    html[dir="rtl"] .swipe-track {
-      flex-direction: row-reverse;
-    }
-
-    .swipe-pane {
-      width: 50%;
-      flex-shrink: 0;
-      padding: 0 1px;
-    }
-
-    /* Hero */
-    .hero-box {
-      background: linear-gradient(125deg, #0f172a 0%, #1e293b 55%, #9a3412 100%);
-      color: #fff;
-      border-radius: 16px;
-      padding: 13px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: var(--shadow-md);
-    }
-
-    .hero-box h1 {
-      margin: 0 0 3px;
-      font-size: 14.5px;
-      font-weight: 800;
-    }
-
-    .hero-box p {
-      margin: 0;
-      font-size: 11px;
-      color: #e2e8f0;
-    }
-
-    .hero-btn {
-      background: var(--brand);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* Daraz Product Grid */
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    @media (min-width: 620px) {
-      .product-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .prod-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .prod-img {
-      height: 108px;
-      background: #fff7ed;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-    }
-
-    .prod-img svg {
-      width: 52px;
-      height: 52px;
-    }
-
-    .local-tag {
-      position: absolute;
-      top: 6px;
-      inset-inline-start: 6px;
-      background: var(--navy);
-      color: #fff;
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .prod-body {
-      padding: 8px 9px 10px;
-    }
-
-    .prod-name {
-      font-size: 12px;
-      font-weight: 800;
-      margin: 0 0 2px;
-      line-height: 1.3;
-    }
-
-    .prod-place {
-      font-size: 10px;
-      color: var(--text-sub);
-      margin-bottom: 4px;
-    }
-
-    .prod-price {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--brand-dark);
-      margin-bottom: 7px;
-    }
-
-    .prod-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-    }
-
-    .p-btn {
-      border: none;
-      border-radius: 8px;
-      padding: 6px 4px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      text-align: center;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    .p-btn { border: none; border-radius: 8px; padding: 6px 4px; font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     .p-order { background: var(--brand); color: #fff; }
     .p-wa { background: var(--green); color: #fff; }
 
-    /* 30 Categories Grid */
-    .cat30-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 8px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    @media (min-width: 620px) {
-      .cat30-grid {
-        grid-template-columns: repeat(5, 1fr);
-      }
-    }
-
-    .cat30-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 6px 4px;
-      border-radius: 12px;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-
-    .cat30-tile.active {
-      background: #fff7ed;
-      border-color: var(--brand);
-    }
-
-    .cat30-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 5px;
-    }
-
+    .cat30-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px 8px; box-shadow: var(--shadow-sm); }
+    @media (min-width: 620px) { .cat30-grid { grid-template-columns: repeat(5, 1fr); } }
+    .cat30-tile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 4px; border-radius: 12px; cursor: pointer; border: 1px solid transparent; }
+    .cat30-tile.active { background: #fff7ed; border-color: var(--brand); }
+    .cat30-icon { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; margin-bottom: 5px; }
     .cat30-icon svg { width: 22px; height: 22px; }
+    .cat30-label { font-size: 11px; font-weight: 700; line-height: 1.3; }
 
-    .cat30-label {
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
+    .sub-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px; margin-top: 10px; display: none; }
+    .sub-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .sub-pill { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .sub-pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
 
-    .sub-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px;
-      margin-top: 10px;
-      display: none;
-    }
-
-    .sub-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 7px;
-    }
-
-    .sub-pill {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .sub-pill.active {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #fff;
-    }
-
-    .sec-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 12px 0 8px;
-    }
-
+    .sec-title-row { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 8px; }
     .sec-title-row h2 { margin: 0; font-size: 14px; font-weight: 800; }
     .link-action { background: none; border: none; color: var(--blue); font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .service-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 12px;
-      margin-bottom: 9px;
-      box-shadow: var(--shadow-sm);
-    }
-
+    .service-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; margin-bottom: 9px; box-shadow: var(--shadow-sm); }
     .service-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .service-title { font-size: 13.5px; font-weight: 800; margin: 0 0 2px; }
     .service-sub { font-size: 11.5px; color: var(--text-sub); }
     .rate-badge { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; border-radius: 8px; padding: 3px 8px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
     .service-actions { display: flex; gap: 7px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 13px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 13px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
     .panel h3 { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .field { margin-bottom: 9px; }
     .field label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 3px; }
-    .field input, .field select, .field textarea {
-      width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px 10px; font-size: 12.5px; background: #fff; color: var(--text-main); outline: none;
-    }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px 10px; font-size: 12.5px; background: #fff; color: var(--text-main); outline: none; }
 
     .btn-primary { width: 100%; border: none; border-radius: 10px; background: var(--brand); color: #fff; padding: 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
     .btn-soft { border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: var(--text-main); padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 
-    /* Auth Overlay */
-    .auth-overlay {
-      position: fixed; inset: 0; z-index: 95; background: rgba(15, 23, 42, 0.72);
-      display: none; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
-    }
+    .auth-overlay { position: fixed; inset: 0; z-index: 95; background: rgba(15, 23, 42, 0.72); display: none; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
     .auth-card { width: 100%; max-width: 440px; background: var(--surface); border-radius: 20px; padding: 18px 16px; }
     .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
     .role-btn { border: 2px solid var(--border); background: #f8fafc; border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer; }
     .role-btn.active { border-color: var(--brand); background: #fff7ed; }
 
-    /* Order Modal */
     .modal-bg { position: fixed; inset: 0; z-index: 85; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-box { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 15px; }
 
-    .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-      background: var(--surface); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px 8px;
-    }
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px 8px; }
     .tab-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-sub); font-size: 10.5px; font-weight: 700; cursor: pointer; }
     .tab-btn.active { color: var(--brand-dark); }
 
-    .toast {
-      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
-      background: var(--navy); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 100; display: none;
-    }
+    .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 100; display: none; }
   </style>
 </head>
 <body>
 
-  <!-- AUTH OVERLAY -->
   <div class="auth-overlay" id="authOverlay">
     <div class="auth-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="font-size:15px;">AsaanBazar اکاؤنٹ</strong>
-        <button type="button" class="btn-soft" onclick="closeAuthOverlay()">✕</button>
+        <strong id="authTitle" style="font-size:15px;"></strong>
+        <button type="button" class="btn-soft" onclick="closeAuthOverlay()">X</button>
       </div>
 
       <div id="loginBox">
         <div class="field">
-          <label>موبائل نمبر *</label>
+          <label id="lblLoginPhone"></label>
           <div style="display:flex;gap:6px;">
-            <input type="tel" id="loginPhone" placeholder="03XXXXXXXXX" />
-            <button type="button" class="btn-soft" onclick="sendAuthOtp('login')">Send OTP</button>
+            <input type="tel" id="loginPhone" />
+            <button type="button" class="btn-soft" id="btnSendOtpLogin" onclick="sendOtp('login')"></button>
           </div>
-          <div id="loginOtpHint" style="font-size:11px;color:var(--brand-dark);margin-top:3px;"></div>
+          <div id="loginOtpStatus" style="font-size:11px;color:var(--brand-dark);margin-top:3px;"></div>
         </div>
-        <div class="field"><label>پاسورڈ *</label><input type="password" id="loginPass" placeholder="پاسورڈ" /></div>
-        <div class="field"><label>OTP کوڈ *</label><input type="text" id="loginOtpInput" maxlength="6" placeholder="OTP کوڈ" /></div>
-        <button type="button" class="btn-primary" onclick="doLogin()">لاگ ان کریں</button>
+        <div class="field"><label id="lblLoginPass"></label><input type="password" id="loginPass" /></div>
+        <div class="field"><label id="lblLoginOtp"></label><input type="text" id="loginOtpInput" maxlength="6" /></div>
+        <button type="button" class="btn-primary" id="btnDoLogin" onclick="doLogin()"></button>
         <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;">
-          <button type="button" class="link-action" onclick="switchAuthMode('forgot')">فارگٹ پاسورڈ؟</button>
-          <button type="button" class="link-action" onclick="switchAuthMode('register')">نیا اکاؤنٹ</button>
+          <button type="button" class="link-action" id="linkForgot" onclick="switchAuthMode('forgot')"></button>
+          <button type="button" class="link-action" id="linkRegister" onclick="switchAuthMode('register')"></button>
         </div>
       </div>
 
       <div id="forgotBox" style="display:none;">
         <div class="field">
-          <label>موبائل نمبر *</label>
+          <label id="lblForgotPhone"></label>
           <div style="display:flex;gap:6px;">
-            <input type="tel" id="forgotPhone" placeholder="03XXXXXXXXX" />
-            <button type="button" class="btn-soft" onclick="sendAuthOtp('forgot')">Send OTP</button>
+            <input type="tel" id="forgotPhone" />
+            <button type="button" class="btn-soft" id="btnSendOtpForgot" onclick="sendOtp('forgot')"></button>
           </div>
-          <div id="forgotOtpHint" style="font-size:11px;color:var(--brand-dark);margin-top:3px;"></div>
+          <div id="forgotOtpStatus" style="font-size:11px;color:var(--brand-dark);margin-top:3px;"></div>
         </div>
-        <div class="field"><label>OTP کوڈ *</label><input type="text" id="forgotOtpInput" maxlength="6" /></div>
-        <div class="field"><label>نیا پاسورڈ *</label><input type="password" id="forgotNewPass" /></div>
-        <button type="button" class="btn-primary" onclick="doResetPassword()">نیا پاسورڈ محفوظ کریں</button>
-        <div style="margin-top:9px;text-align:center;"><button type="button" class="link-action" onclick="switchAuthMode('login')">لاگ ان پر واپس</button></div>
+        <div class="field"><label id="lblForgotOtp"></label><input type="text" id="forgotOtpInput" maxlength="6" /></div>
+        <div class="field"><label id="lblForgotPass"></label><input type="password" id="forgotNewPass" /></div>
+        <button type="button" class="btn-primary" id="btnResetPass" onclick="doResetPassword()"></button>
+        <div style="margin-top:9px;text-align:center;"><button type="button" class="link-action" id="linkBackLogin1" onclick="switchAuthMode('login')"></button></div>
       </div>
 
       <div id="registerBox" style="display:none;">
         <div class="role-grid">
-          <button type="button" class="role-btn active" id="rRoleBiz" onclick="setRegRole('business')"><strong>بزنس اکاؤنٹ</strong></button>
-          <button type="button" class="role-btn" id="rRoleCust" onclick="setRegRole('customer')"><strong>کسٹمر اکاؤنٹ</strong></button>
+          <button type="button" class="role-btn active" id="rRoleBiz" onclick="setRegRole('business')"></button>
+          <button type="button" class="role-btn" id="rRoleCust" onclick="setRegRole('customer')"></button>
         </div>
         <div class="two-col">
-          <div class="field"><label>نام / دکان *</label><input type="text" id="regName" /></div>
-          <div class="field"><label>موبائل *</label><input type="tel" id="regPhone" /></div>
+          <div class="field"><label id="lblRegName"></label><input type="text" id="regName" /></div>
+          <div class="field"><label id="lblRegPhone"></label><input type="tel" id="regPhone" /></div>
         </div>
         <div class="two-col">
-          <div class="field"><label>پاسورڈ *</label><input type="password" id="regPass" /></div>
-          <div class="field"><label>CNIC *</label><input type="text" id="regCnic" /></div>
+          <div class="field"><label id="lblRegPass"></label><input type="password" id="regPass" /></div>
+          <div class="field"><label id="lblRegCnic"></label><input type="text" id="regCnic" /></div>
         </div>
         <div class="two-col">
-          <div class="field"><label>ضلع (KPK) *</label><select id="regDistrict" onchange="syncRegBazaars()"></select></div>
-          <div class="field"><label>بازار *</label><input type="text" id="regBazaar" list="regBazaarList" /><datalist id="regBazaarList"></datalist></div>
+          <div class="field"><label id="lblRegDist"></label><select id="regDistrict" onchange="syncRegBazaars()"></select></div>
+          <div class="field"><label id="lblRegBazaar"></label><input type="text" id="regBazaar" list="regBazaarList" /><datalist id="regBazaarList"></datalist></div>
         </div>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <button type="button" class="btn-soft" onclick="sendAuthOtp('reg')">Send OTP</button>
-          <input type="text" id="regOtpInput" maxlength="6" placeholder="OTP" style="flex:1;border:1px solid #cbd5e1;border-radius:9px;padding:7px 9px;" />
+          <button type="button" class="btn-soft" id="btnSendOtpReg" onclick="sendOtp('reg')"></button>
+          <input type="text" id="regOtpInput" maxlength="6" style="flex:1;border:1px solid #cbd5e1;border-radius:9px;padding:7px 9px;" />
         </div>
-        <div id="regOtpHint" style="font-size:11px;color:var(--brand-dark);margin-bottom:8px;"></div>
-        <button type="button" class="btn-primary" onclick="doRegister()">اکاؤنٹ رجسٹر کریں</button>
-        <div style="margin-top:8px;text-align:center;"><button type="button" class="link-action" onclick="switchAuthMode('login')">لاگ ان کریں</button></div>
+        <div id="regOtpStatus" style="font-size:11px;color:var(--brand-dark);margin-bottom:8px;"></div>
+        <button type="button" class="btn-primary" id="btnDoRegister" onclick="doRegister()"></button>
+        <div style="margin-top:8px;text-align:center;"><button type="button" class="link-action" id="linkBackLogin2" onclick="switchAuthMode('login')"></button></div>
       </div>
     </div>
   </div>
 
-  <!-- TOP BAR -->
   <header class="topbar">
     <div class="topbar-head">
       <div class="brand-wrap">
         <div class="logo-box">AB</div>
         <div>
-          <div class="brand-name">AsaanBazar</div>
-          <div class="brand-tag" id="topTag">بنوں • کے پی کے • پاکستان</div>
+          <div class="brand-name" id="brandTitle"></div>
+          <div class="brand-tag" id="topTag"></div>
         </div>
       </div>
       <div class="top-btns">
         <div class="lang-switch">
-          <button type="button" class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn" id="btnEn" onclick="setLang('en')">English</button>
           <button type="button" class="lang-btn active" id="btnUr" onclick="setLang('ur')">اردو</button>
         </div>
-        <button type="button" class="chip-btn" id="headerAuthBtn" onclick="openAuthOverlay('login')">لاگ ان</button>
+        <button type="button" class="chip-btn" id="headerAuthBtn" onclick="openAuthOverlay('login')"></button>
       </div>
     </div>
     <div class="filter-bar">
       <select id="distFilter" onchange="onFilterChange()"></select>
-      <input type="text" id="searchInput" list="bazaarListAll" placeholder="سولر، پنکھا، کیبل، چارجر، موبائل، مشین، بازار..." oninput="onFilterChange()" />
+      <input type="text" id="searchInput" list="bazaarListAll" oninput="onFilterChange()" />
       <datalist id="bazaarListAll"></datalist>
     </div>
   </header>
 
   <main class="container">
+    <div class="env-banner" id="envBanner"></div>
 
-    <!-- HOME WITH TWO SWIPEABLE MODES -->
     <section id="tab-home" class="screen active">
       <div class="mode-switcher">
-        <button type="button" class="mode-btn active" id="modeDarazBtn" onclick="setHomeMode(0)">دراز اسٹائل (Daraz)</button>
-        <button type="button" class="mode-btn" id="modeCatsBtn" onclick="setHomeMode(1)">30 کیٹیگریز (30 Cats)</button>
+        <button type="button" class="mode-btn active" id="modeDarazBtn" onclick="setHomeMode(0)"></button>
+        <button type="button" class="mode-btn" id="modeCatsBtn" onclick="setHomeMode(1)"></button>
       </div>
-      <div class="swipe-hint" id="swipeHint">← اسکرین کو بائیں یا دائیں سوائپ کر کے دراز اسٹائل اور 30 کیٹیگریز بدلیں →</div>
+      <div class="swipe-hint" id="swipeHint"></div>
 
       <div class="swipe-viewport" id="swipeViewport">
         <div class="swipe-track" id="swipeTrack">
-
-          <!-- MODE 0: DARAZ STYLE ONLY -->
           <div class="swipe-pane">
             <div class="hero-box">
               <div>
-                <h1 id="darazHeroTitle">دراز اسٹائل — مقامی بازار سے براہِ راست آرڈر</h1>
-                <p id="darazHeroSub">کیبل، پنکھے، سولر سسٹم، چارجر، موبائل، مشینری، پرنٹر، مائیک، اسٹینڈ</p>
+                <h1 id="darazHeroTitle"></h1>
+                <p id="darazHeroSub"></p>
               </div>
-              <button type="button" class="hero-btn" onclick="switchTab('post')">+ بیچیں</button>
+              <button type="button" class="hero-btn" id="btnHeroSell" onclick="switchTab('post')"></button>
             </div>
             <div class="product-grid" id="productGrid"></div>
           </div>
 
-          <!-- MODE 1: 30 CATEGORIES + LIVE SERVICES ONLY -->
           <div class="swipe-pane">
             <div class="hero-box">
               <div>
-                <h1 id="catsHeroTitle">30 کیٹیگریز اور مقامی سروسز</h1>
-                <p id="catsHeroSub">مزدور، پلمبر، چنگچی، ٹیکسی، الیکٹریشن، سولر اور 25 مزید کیٹیگریز</p>
+                <h1 id="catsHeroTitle"></h1>
+                <p id="catsHeroSub"></p>
               </div>
-              <button type="button" class="hero-btn" onclick="resetFilters()">سب دکھائیں</button>
+              <button type="button" class="hero-btn" id="btnHeroReset" onclick="resetFilters()"></button>
             </div>
-
             <div class="cat30-grid" id="cat30Grid"></div>
-
             <div class="sub-box" id="subBox">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <strong id="subBoxTitle" style="font-size:13px;"></strong>
-                <button type="button" class="link-action" onclick="clearSub()">سب ذیلی</button>
+                <button type="button" class="link-action" id="btnClearSub" onclick="clearSub()"></button>
               </div>
               <div class="sub-list" id="subList"></div>
             </div>
-
             <div class="sec-title-row">
-              <h2 id="servicesHeading">دستیاب سروسز اور لسٹنگز</h2>
+              <h2 id="servicesHeading"></h2>
               <span style="font-size:11px;color:var(--text-sub);" id="servicesCount"></span>
             </div>
             <div id="servicesList"></div>
           </div>
-
         </div>
       </div>
     </section>
 
-    <!-- POST / ORDERS -->
     <section id="tab-post" class="screen">
       <div class="panel">
-        <h3>نیا سامان یا سروس شامل کریں</h3>
+        <h3 id="postHeading"></h3>
         <div class="two-col">
-          <div class="field"><label>عنوان *</label><input type="text" id="newTitle" placeholder="مثلاً سولر انورٹر / پلمبر / چارجر" /></div>
-          <div class="field"><label>قیمت / دہاڑی *</label><input type="text" id="newPrice" placeholder="مثلاً Rs. 45,000" /></div>
+          <div class="field"><label id="lblNewTitle"></label><input type="text" id="newTitle" /></div>
+          <div class="field"><label id="lblNewPrice"></label><input type="text" id="newPrice" /></div>
         </div>
         <div class="two-col">
-          <div class="field"><label>کیٹیگری (1–30) *</label><select id="newCat" onchange="fillNewSubSelect()"></select></div>
-          <div class="field"><label>ذیلی کیٹیگری</label><select id="newSub"></select></div>
+          <div class="field"><label id="lblNewCat"></label><select id="newCat" onchange="fillNewSubSelect()"></select></div>
+          <div class="field"><label id="lblNewSub"></label><select id="newSub"></select></div>
         </div>
         <div class="two-col">
-          <div class="field"><label>ضلع (KPK) *</label><select id="newDist" onchange="syncNewBazaars()"></select></div>
-          <div class="field"><label>بازار *</label><input type="text" id="newBazaar" list="newBazaarList" /><datalist id="newBazaarList"></datalist></div>
+          <div class="field"><label id="lblNewDist"></label><select id="newDist" onchange="syncNewBazaars()"></select></div>
+          <div class="field"><label id="lblNewBazaar"></label><input type="text" id="newBazaar" list="newBazaarList" /><datalist id="newBazaarList"></datalist></div>
         </div>
         <div class="two-col">
-          <div class="field"><label>موبائل نمبر *</label><input type="tel" id="newPhone" placeholder="03XXXXXXXXX" /></div>
+          <div class="field"><label id="lblNewPhone"></label><input type="tel" id="newPhone" /></div>
           <div class="field">
-            <label>دراز فیچر میں دکھائیں؟</label>
+            <label id="lblNewShowDaraz"></label>
             <select id="newShowDaraz">
-              <option value="yes">ہاں (دراز اسٹائل میں)</option>
-              <option value="no">صرف 30 کیٹیگریز لسٹ میں</option>
+              <option value="yes" id="optDarazYes"></option>
+              <option value="no" id="optDarazNo"></option>
             </select>
           </div>
         </div>
-        <button type="button" class="btn-primary" onclick="addListing()">شائع کریں</button>
+        <button type="button" class="btn-primary" id="btnPublish" onclick="addListing()"></button>
       </div>
-      <div class="panel"><h3>آئے ہوئے آرڈرز</h3><div id="ordersList" style="font-size:12px;color:var(--text-sub);">ابھی کوئی آرڈر نہیں آیا۔</div></div>
+      <div class="panel"><h3 id="ordersHeading"></h3><div id="ordersList" style="font-size:12px;color:var(--text-sub);"></div></div>
     </section>
 
-    <!-- COMPLAINTS -->
     <section id="tab-complaint" class="screen">
       <div class="panel">
-        <h3>شکایت / رپورٹ</h3>
-        <div class="field"><label>دکان یا آرڈر</label><input type="text" id="compRef" /></div>
-        <div class="field"><label>تفصیل</label><textarea id="compDesc" rows="3"></textarea></div>
-        <button type="button" class="btn-primary" onclick="addComplaint()">شکایت بھیجیں</button>
+        <h3 id="compHeading"></h3>
+        <div class="field"><label id="lblCompRef"></label><input type="text" id="compRef" /></div>
+        <div class="field"><label id="lblCompDesc"></label><textarea id="compDesc" rows="3"></textarea></div>
+        <button type="button" class="btn-primary" id="btnSendComp" onclick="addComplaint()"></button>
       </div>
       <div id="compList"></div>
     </section>
 
-    <!-- ACCOUNT & BACKUP -->
     <section id="tab-account" class="screen">
       <div class="panel">
-        <h3>اکاؤنٹ اور بیک اپ</h3>
+        <h3 id="accHeading"></h3>
         <div id="accStatusBox" style="font-size:12.5px;margin-bottom:10px;"></div>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;">
-          <button type="button" class="btn-soft" onclick="openAuthOverlay('login')">لاگ ان / OTP</button>
-          <button type="button" class="btn-soft" onclick="openAuthOverlay('forgot')">فارگٹ پاسورڈ</button>
-          <button type="button" class="btn-soft" onclick="openAuthOverlay('register')">نیا اکاؤنٹ</button>
-          <button type="button" class="btn-soft" onclick="logoutUser()">لاگ آؤٹ</button>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <button type="button" class="btn-soft" id="btnAccLogin" onclick="openAuthOverlay('login')"></button>
+          <button type="button" class="btn-soft" id="btnAccForgot" onclick="openAuthOverlay('forgot')"></button>
+          <button type="button" class="btn-soft" id="btnAccReg" onclick="openAuthOverlay('register')"></button>
+          <button type="button" class="btn-soft" id="btnAccLogout" onclick="logoutUser()"></button>
         </div>
-        <div style="display:flex;gap:7px;flex-wrap:wrap;">
-          <button type="button" class="btn-soft" onclick="exportBackup()">بیک اپ کاپی کریں</button>
-          <button type="button" class="btn-soft" onclick="importBackup()">بیک اپ بحال کریں</button>
-        </div>
-        <textarea id="backupArea" rows="2" style="margin-top:7px;"></textarea>
       </div>
     </section>
-
   </main>
 
-  <!-- ORDER MODAL -->
   <div class="modal-bg" id="orderModal">
     <div class="modal-box">
-      <h3 style="margin:0 0 6px;font-size:15px;font-weight:800;">آرڈر کنفرم کریں</h3>
+      <h3 id="orderModalTitle" style="margin:0 0 6px;font-size:15px;font-weight:800;"></h3>
       <div id="orderItemSummary" style="font-size:12px;color:var(--text-sub);margin-bottom:10px;"></div>
-      <div class="field"><label>نام *</label><input type="text" id="oName" /></div>
-      <div class="field"><label>موبائل *</label><input type="tel" id="oPhone" /></div>
-      <div class="field"><label>پتہ *</label><input type="text" id="oAddr" /></div>
+      <div class="field"><label id="lblOName"></label><input type="text" id="oName" /></div>
+      <div class="field"><label id="lblOPhone"></label><input type="tel" id="oPhone" /></div>
+      <div class="field"><label id="lblOAddr"></label><input type="text" id="oAddr" /></div>
       <div style="display:flex;gap:7px;">
-        <button type="button" class="btn-primary" style="flex:1;" onclick="submitOrder()">آرڈر بھیجیں</button>
-        <button type="button" class="btn-soft" onclick="closeOrderModal()">بند</button>
+        <button type="button" class="btn-primary" style="flex:1;" id="btnConfirmOrder" onclick="submitOrder()"></button>
+        <button type="button" class="btn-soft" id="btnCloseOrder" onclick="closeOrderModal()"></button>
       </div>
     </div>
   </div>
 
   <nav class="bottom-bar">
-    <button type="button" class="tab-btn active" data-tab="home" onclick="switchTab('home')"><span id="nHome">ہوم</span></button>
-    <button type="button" class="tab-btn" data-tab="post" onclick="switchTab('post')"><span id="nPost">بیچیں / آرڈر</span></button>
-    <button type="button" class="tab-btn" data-tab="complaint" onclick="switchTab('complaint')"><span id="nComp">شکایت</span></button>
-    <button type="button" class="tab-btn" data-tab="account" onclick="switchTab('account')"><span id="nAcc">اکاؤنٹ</span></button>
+    <button type="button" class="tab-btn active" data-tab="home" onclick="switchTab('home')"><span id="nHome"></span></button>
+    <button type="button" class="tab-btn" data-tab="post" onclick="switchTab('post')"><span id="nPost"></span></button>
+    <button type="button" class="tab-btn" data-tab="complaint" onclick="switchTab('complaint')"><span id="nComp"></span></button>
+    <button type="button" class="tab-btn" data-tab="account" onclick="switchTab('account')"><span id="nAcc"></span></button>
   </nav>
 
   <div class="toast" id="toast"></div>
 
   <script>
+    const SUPABASE_URL = "https://nivijamvmmswudafovkb.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_XYy-PTb7OVmdYa8z5pqhdA_Nmgu9MWG";
+    const hasSupabase = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes("SUPABASE_ANON_KEY");
+    const sb = hasSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const DICT = {
+      ur: {
+        brand: "آسان بازار", tag: "بنوں • کے پی کے • پاکستان", loginBtn: "لاگ ان", bizBadge: "بزنس", custBadge: "کسٹمر",
+        allDistricts: "تمام اضلاع (21)", searchPlaceholder: "سولر، پنکھا، کیبل، چارجر، موبائل، مشین، بازار...",
+        envWarning: "نوٹ: ابھی Supabase کیز خالی ہیں۔ انہیں بھرنے کے بعد یہ لائیو ڈیٹا بیس سے جڑ جائے گا۔",
+        modeDaraz: "دراز اسٹائل", modeCats: "30 کیٹیگریز", swipeHint: "بائیں یا دائیں سوائپ کر کے دراز اسٹائل اور 30 کیٹیگریز بدلیں",
+        darazHeroTitle: "دراز اسٹائل — مقامی بازار سے براہِ راست آرڈر", darazHeroSub: "کیبل، پنکھے، سولر سسٹم، چارجر، موبائل، مشینری، پرنٹر، مائیک، اسٹینڈ",
+        catsHeroTitle: "30 کیٹیگریز اور مقامی سروسز", catsHeroSub: "مزدور، پلمبر، چنگچی، ٹیکسی، الیکٹریشن، سولر اور 25 مزید کیٹیگریز",
+        sellBtn: "+ بیچیں", resetBtn: "سب دکھائیں", clearSub: "سب ذیلی", servicesHeading: "دستیاب سروسز اور لسٹنگز",
+        orderBtn: "آرڈر", waBtn: "واٹس ایپ", callBtn: "کال", nHome: "ہوم", nPost: "بیچیں / آرڈر", nComp: "شکایت", nAcc: "اکاؤنٹ",
+        authTitle: "اکاؤنٹ تصدیق", phone: "موبائل نمبر", password: "پاسورڈ", newPassword: "نیا پاسورڈ", otp: "او ٹی پی کوڈ",
+        sendOtp: "او ٹی پی بھیجیں", otpSentLive: "او ٹی پی بھیج دیا گیا ہے۔", otpBackendRequired: "پہلے Supabase کیز اور SMS سیٹ اپ مکمل کریں۔",
+        doLogin: "لاگ ان کریں", forgotLink: "پاسورڈ بھول گئے؟", registerLink: "نیا اکاؤنٹ", resetBtn: "نیا پاسورڈ محفوظ کریں",
+        backLogin: "واپس لاگ ان پر", bizAccount: "بزنس اکاؤنٹ", custAccount: "کسٹمر اکاؤنٹ", nameShop: "نام / دکان",
+        cnic: "شناختی کارڈ نمبر", district: "ضلع", bazaar: "بازار / علاقہ", doRegister: "اکاؤنٹ بنائیں",
+        postHeading: "نیا سامان یا سروس شامل کریں", title: "عنوان", price: "قیمت / کرایہ", category: "کیٹیگری",
+        subCategory: "ذیلی کیٹیگری", showDaraz: "دراز فیچر میں دکھائیں؟", darazYes: "ہاں (دراز اسٹائل)", darazNo: "صرف 30 کیٹیگریز لسٹ",
+        publish: "شائع کریں", ordersHeading: "آئے ہوئے آرڈرز", noOrders: "ابھی کوئی آرڈر نہیں آیا۔", compHeading: "شکایت / رپورٹ",
+        compRef: "دکان یا آرڈر", compDesc: "تفصیل", sendComp: "شکایت بھیجیں", accHeading: "اکاؤنٹ کی تفصیل",
+        notLoggedIn: "آپ ابھی لاگ ان نہیں ہیں۔", logout: "لاگ آؤٹ", orderTitle: "آرڈر کنفرم کریں", address: "مکمل پتہ",
+        confirmOrder: "آرڈر بھیجیں", close: "بند", fillRequired: "تمام لازمی خانے پُر کریں۔", orderSaved: "آرڈر محفوظ ہو گیا۔",
+        published: "شائع ہو گیا۔", compSaved: "شکایت محفوظ ہو گئی۔"
+      },
+      en: {
+        brand: "AsaanBazar", tag: "Bannu • KPK • Pakistan", loginBtn: "Sign In", bizBadge: "Business", custBadge: "Customer",
+        allDistricts: "All Districts (21)", searchPlaceholder: "Solar, fan, cable, charger, mobile, machinery, bazaar...",
+        envWarning: "Notice: Supabase keys are not set yet. Add your URL and anon key to connect the live database.",
+        modeDaraz: "Daraz Style", modeCats: "30 Categories", swipeHint: "Swipe left or right to switch between Daraz Style and 30 Categories",
+        darazHeroTitle: "Daraz Style — Direct Local Bazaar Orders", darazHeroSub: "Cables, fans, solar systems, chargers, mobiles, machinery, printers, mics, stands",
+        catsHeroTitle: "30 Categories & Local Services", catsHeroSub: "Workers, plumbers, chingchi, taxis, electricians, solar, and 24 more categories",
+        sellBtn: "+ Sell", resetBtn: "Show All", clearSub: "All Subcategories", servicesHeading: "Available Services & Listings",
+        orderBtn: "Order", waBtn: "WhatsApp", callBtn: "Call", nHome: "Home", nPost: "Sell / Orders", nComp: "Report", nAcc: "Account",
+        authTitle: "Account Verification", phone: "Mobile Number", password: "Password", newPassword: "New Password", otp: "OTP Code",
+        sendOtp: "Send OTP", otpSentLive: "OTP has been sent.", otpBackendRequired: "Add Supabase keys and SMS setup first.",
+        doLogin: "Sign In", forgotLink: "Forgot password?", registerLink: "Create Account", resetBtn: "Save New Password",
+        backLogin: "Back to Sign In", bizAccount: "Business Account", custAccount: "Customer Account", nameShop: "Name / Shop",
+        cnic: "CNIC Number", district: "District", bazaar: "Bazaar / Area", doRegister: "Create Account",
+        postHeading: "Publish Product or Service", title: "Title", price: "Price / Rate", category: "Category",
+        subCategory: "Subcategory", showDaraz: "Show in Daraz Feed?", darazYes: "Yes (Daraz Style)", darazNo: "30 Categories List Only",
+        publish: "Publish", ordersHeading: "Received Orders", noOrders: "No orders received yet.", compHeading: "Complaint / Report",
+        compRef: "Shop or Order", compDesc: "Details", sendComp: "Submit Report", accHeading: "Account Details",
+        notLoggedIn: "You are not signed in.", logout: "Sign Out", orderTitle: "Confirm Order", address: "Full Address",
+        confirmOrder: "Place Order", close: "Close", fillRequired: "Please fill all required fields.", orderSaved: "Order saved.",
+        published: "Published.", compSaved: "Report submitted."
+      }
+    };
+
     const KPK_DISTRICTS = [
-      { id: "Peshawar", en: "Peshawar", ur: "پشاور", bazaars: ["قصہ خوانی بازار", "صدر بازار", "کارخانو مارکیٹ", "نمک منڈی", "چوک یادگار بازار", "حیات آباد مارکیٹ", "بورڈ بازار", "کوہاٹی گیٹ بازار"] },
-      { id: "Bannu", en: "Bannu", ur: "بنوں", bazaars: ["مین بازار بنوں", "مروت بازار", "کینٹ بازار", "صدر بازار", "ڈومیل بازار", "سرائے نورنگ بازار", "سبزی منڈی بنوں", "غلہ منڈی بنوں"] },
-      { id: "Lakki Marwat", en: "Lakki Marwat", ur: "لکی مروت", bazaars: ["لکی مین بازار", "سرائے نورنگ مین بازار", "تختی خیل بازار", "نورنگ بازار", "پیزو بازار"] },
-      { id: "Kohat", en: "Kohat", ur: "کوہاٹ", bazaars: ["کوہاٹ مین بازار", "کچہری بازار", "صدر بازار", "ٹل بازار", "لاچی بازار"] },
-      { id: "Karak", en: "Karak", ur: "کرک", bazaars: ["کرک مین بازار", "تخت نصرتی بازار", "بانڈہ داؤد شاہ بازار", "صابر آباد بازار"] },
-      { id: "Mardan", en: "Mardan", ur: "مردان", bazaars: ["مردان مین بازار", "تخت بھائی بازار", "رستم بازار", "کاٹلنگ بازار"] },
-      { id: "Swabi", en: "Swabi", ur: "صوابی", bazaars: ["صوابی مین بازار", "ٹوپی بازار", "لاہور بازار", "یار حسین بازار"] },
-      { id: "Nowshera", en: "Nowshera", ur: "نوشہرہ", bazaars: ["نوشہرہ کینٹ بازار", "رسالپور بازار", "اکوڑہ خٹک بازار", "پبی بازار"] },
-      { id: "Charsadda", en: "Charsadda", ur: "چارسدہ", bazaars: ["چارسدہ مین بازار", "شبقدر بازار", "تنگی بازار"] },
-      { id: "Haripur", en: "Haripur", ur: "ہری پور", bazaars: ["ہری پور مین بازار", "خانپور بازار", "تربیلا بازار"] },
-      { id: "Abbottabad", en: "Abbottabad", ur: "ایبٹ آباد", bazaars: ["ایبٹ آباد مین بازار", "کینٹ بازار", "منڈیاں بازار", "حویلیاں بازار"] },
-      { id: "Swat", en: "Swat", ur: "سوات", bazaars: ["مینگورہ مین بازار", "سیدو شریف بازار", "مدین بازار", "کالام بازار"] },
-      { id: "Dir", en: "Dir", ur: "دیر", bazaars: ["تیمرگرہ مین بازار", "دیر بازار", "چکدرہ بازار"] },
-      { id: "Malakand", en: "Malakand", ur: "مالاکنڈ", bazaars: ["بٹ خیلہ مین بازار", "درگئی بازار", "تھانہ بازار"] },
-      { id: "Mansehra", en: "Mansehra", ur: "مانسہرہ", bazaars: ["مانسہرہ مین بازار", "بالاکوٹ بازار", "اوگی بازار"] },
-      { id: "Buner", en: "Buner", ur: "بونیر", bazaars: ["ڈگر بازار", "سواڑی بازار", "پیر بابا بازار"] },
-      { id: "Shangla", en: "Shangla", ur: "شانگلہ", bazaars: ["الپوری بازار", "بشام بازار", "پورن بازار"] },
-      { id: "Chitral", en: "Chitral", ur: "چترال", bazaars: ["چترال مین بازار", "دروش بازار", "بونی بازار"] },
-      { id: "Kohistan", en: "Kohistan", ur: "کوہستان", bazaars: ["داسو بازار", "پٹن بازار", "کمیلہ بازار"] },
-      { id: "Tank", en: "Tank", ur: "ٹانک", bazaars: ["ٹانک مین بازار", "جنڈولہ بازار", "گومل بازار"] },
-      { id: "Dera Ismail Khan", en: "Dera Ismail Khan", ur: "ڈیرہ اسماعیل خان", bazaars: ["توپانوالہ بازار", "کلاں بازار", "صدر بازار", "پہاڑپور بازار"] }
+      { id: "Peshawar", ur: "پشاور", en: "Peshawar", bazaars: { ur: ["قصہ خوانی بازار", "صدر بازار", "کارخانو مارکیٹ", "حیات آباد مارکیٹ"], en: ["Qissa Khwani Bazaar", "Saddar Bazaar", "Karkhano Market", "Hayatabad Market"] } },
+      { id: "Bannu", ur: "بنوں", en: "Bannu", bazaars: { ur: ["مین بازار بنوں", "مروت بازار", "کینٹ بازار", "ڈومیل بازار", "سرائے نورنگ بازار"], en: ["Main Bazaar Bannu", "Marwat Bazaar", "Cantt Bazaar", "Domel Bazaar", "Sarai Naurang Bazaar"] } },
+      { id: "Lakki Marwat", ur: "لکی مروت", en: "Lakki Marwat", bazaars: { ur: ["لکی مین بازار", "سرائے نورنگ بازار", "پیزو بازار"], en: ["Lakki Main Bazaar", "Sarai Naurang Bazaar", "Pezo Bazaar"] } },
+      { id: "Kohat", ur: "کوہاٹ", en: "Kohat", bazaars: { ur: ["کوہاٹ مین بازار", "کچہری بازار", "ٹل بازار"], en: ["Kohat Main Bazaar", "Kutchery Bazaar", "Thall Bazaar"] } },
+      { id: "Karak", ur: "کرک", en: "Karak", bazaars: { ur: ["کرک مین بازار", "تخت نصرتی بازار", "بانڈہ داؤد شاہ بازار"], en: ["Karak Main Bazaar", "Takht-e-Nasrati Bazaar", "Banda Daud Shah Bazaar"] } },
+      { id: "Mardan", ur: "مردان", en: "Mardan", bazaars: { ur: ["مردان مین بازار", "تخت بھائی بازار", "رستم بازار"], en: ["Mardan Main Bazaar", "Takht Bhai Bazaar", "Rustam Bazaar"] } },
+      { id: "Swabi", ur: "صوابی", en: "Swabi", bazaars: { ur: ["صوابی مین بازار", "ٹوپی بازار", "یار حسین بازار"], en: ["Swabi Main Bazaar", "Topi Bazaar", "Yar Hussain Bazaar"] } },
+      { id: "Nowshera", ur: "نوشہرہ", en: "Nowshera", bazaars: { ur: ["نوشہرہ کینٹ بازار", "رسالپور بازار", "پبی بازار"], en: ["Nowshera Cantt Bazaar", "Risalpur Bazaar", "Pabbi Bazaar"] } },
+      { id: "Charsadda", ur: "چارسدہ", en: "Charsadda", bazaars: { ur: ["چارسدہ مین بازار", "شبقدر بازار", "تنگی بازار"], en: ["Charsadda Main Bazaar", "Shabqadar Bazaar", "Tangi Bazaar"] } },
+      { id: "Haripur", ur: "ہری پور", en: "Haripur", bazaars: { ur: ["ہری پور مین بازار", "خانپور بازار", "تربیلا بازار"], en: ["Haripur Main Bazaar", "Khanpur Bazaar", "Tarbela Bazaar"] } },
+      { id: "Abbottabad", ur: "ایبٹ آباد", en: "Abbottabad", bazaars: { ur: ["ایبٹ آباد مین بازار", "کینٹ بازار", "حویلیاں بازار"], en: ["Abbottabad Main Bazaar", "Cantt Bazaar", "Havelian Bazaar"] } },
+      { id: "Swat", ur: "سوات", en: "Swat", bazaars: { ur: ["مینگورہ مین بازار", "سیدو شریف بازار", "کالام بازار"], en: ["Mingora Main Bazaar", "Saidu Sharif Bazaar", "Kalam Bazaar"] } },
+      { id: "Dir", ur: "دیر", en: "Dir", bazaars: { ur: ["تیمرگرہ مین بازار", "دیر بازار", "چکدرہ بازار"], en: ["Timergara Main Bazaar", "Dir Bazaar", "Chakdara Bazaar"] } },
+      { id: "Malakand", ur: "مالاکنڈ", en: "Malakand", bazaars: { ur: ["بٹ خیلہ مین بازار", "درگئی بازار", "تھانہ بازار"], en: ["Batkhela Main Bazaar", "Dargai Bazaar", "Thana Bazaar"] } },
+      { id: "Mansehra", ur: "مانسہرہ", en: "Mansehra", bazaars: { ur: ["مانسہرہ مین بازار", "بالاکوٹ بازار", "اوگی بازار"], en: ["Mansehra Main Bazaar", "Balakot Bazaar", "Oghi Bazaar"] } },
+      { id: "Buner", ur: "بونیر", en: "Buner", bazaars: { ur: ["ڈگر بازار", "سواڑی بازار", "پیر بابا بازار"], en: ["Daggar Bazaar", "Swari Bazaar", "Pir Baba Bazaar"] } },
+      { id: "Shangla", ur: "شانگلہ", en: "Shangla", bazaars: { ur: ["الپوری بازار", "بشام بازار", "پورن بازار"], en: ["Alpuri Bazaar", "Bisham Bazaar", "Puran Bazaar"] } },
+      { id: "Chitral", ur: "چترال", en: "Chitral", bazaars: { ur: ["چترال مین بازار", "دروش بازار", "بونی بازار"], en: ["Chitral Main Bazaar", "Drosh Bazaar", "Booni Bazaar"] } },
+      { id: "Kohistan", ur: "کوہستان", en: "Kohistan", bazaars: { ur: ["داسو بازار", "پٹن بازار", "کمیلہ بازار"], en: ["Dassu Bazaar", "Pattan Bazaar", "Komila Bazaar"] } },
+      { id: "Tank", ur: "ٹانک", en: "Tank", bazaars: { ur: ["ٹانک مین بازار", "جنڈولہ بازار", "گومل بازار"], en: ["Tank Main Bazaar", "Jandola Bazaar", "Gomal Bazaar"] } },
+      { id: "Dera Ismail Khan", ur: "ڈیرہ اسماعیل خان", en: "Dera Ismail Khan", bazaars: { ur: ["توپانوالہ بازار", "کلاں بازار", "صدر بازار"], en: ["Topanwala Bazaar", "Kalan Bazaar", "Saddar Bazaar"] } }
     ];
 
     const ART_SVGS = {
@@ -807,102 +463,88 @@
       cable: '<svg viewBox="0 0 64 64" fill="none" stroke="#0284c7" stroke-width="3"><rect x="12" y="20" width="12" height="10" rx="2" fill="#e0f2fe"/><path d="M24 25c10 0 12 16 24 16"/></svg>',
       mobile: '<svg viewBox="0 0 64 64" fill="none" stroke="#ea580c" stroke-width="3"><rect x="19" y="8" width="26" height="48" rx="5" fill="#fff"/></svg>',
       mic: '<svg viewBox="0 0 64 64" fill="none" stroke="#dc2626" stroke-width="3"><rect x="23" y="10" width="18" height="28" rx="9" fill="#fef2f2"/><path d="M32 48v8"/></svg>',
-      stand: '<svg viewBox="0 0 64 64" fill="none" stroke="#b45309" stroke-width="3"><rect x="20" y="10" width="24" height="16" rx="3" fill="#fffbeb"/><path d="M32 26v30"/></svg>',
       generic: '<svg viewBox="0 0 64 64" fill="none" stroke="#1d4ed8" stroke-width="3"><rect x="14" y="14" width="36" height="36" rx="8" fill="#eff6ff"/><path d="M24 32h16M32 24v16"/></svg>'
     };
 
     const CATS_30 = [
-      { id: 1, art: "generic", bg: "#eff6ff", fg: "#1d4ed8", ur: "کھانے پینے کی اشیاء", en: "Grocery", subs: ["آٹا، چاول، دالیں", "گھی، تیل، مصالحے"] },
-      { id: 2, art: "generic", bg: "#ecfdf5", fg: "#059669", ur: "سبزیاں اور پھل", en: "Vegetables", subs: ["سبزیاں", "پھل"] },
-      { id: 3, art: "mobile", bg: "#f5f3ff", fg: "#6d28d9", ur: "موبائل و چارجر", en: "Mobile & Charger", subs: ["موبائل", "چارجر", "کیبل"] },
-      { id: 4, art: "generic", bg: "#fff1f2", fg: "#e11d48", ur: "کپڑے اور فیشن", en: "Clothing", subs: ["مردانہ", "زنانہ", "بچے"] },
-      { id: 5, art: "generic", bg: "#fdf2f8", fg: "#db2777", ur: "کاسمیٹکس", en: "Beauty", subs: ["کریم، شیمپو", "پارلر / حجام"] },
-      { id: 6, art: "fan", bg: "#fffbeb", fg: "#d97706", ur: "پنکھے و گھریلو", en: "Fans & Home", subs: ["پنکھے", "فرنیچر", "برتن"] },
-      { id: 7, art: "generic", bg: "#ecfeff", fg: "#0891b2", ur: "صفائی سامان", en: "Cleaning", subs: ["واشنگ پاؤڈر", "فینائل"] },
-      { id: 8, art: "generic", bg: "#fef2f2", fg: "#dc2626", ur: "میڈیکل", en: "Medical", subs: ["فارمیسی", "ڈاکٹر", "لیب"] },
-      { id: 9, art: "generic", bg: "#f1f5f9", fg: "#334155", ur: "موٹر سائیکل", en: "Bike", subs: ["بائیک", "چین", "مکینک"] },
-      { id: 10, art: "generic", bg: "#eff6ff", fg: "#2563eb", ur: "گاڑی و ٹیکسی", en: "Car & Taxi", subs: ["ٹیکسی", "کار"] },
-      { id: 11, art: "generic", bg: "#fefce8", fg: "#ca8a04", ur: "چنگچی و رکشہ", en: "Chingchi", subs: ["چنگچی", "رکشہ"] },
-      { id: 12, art: "solar", bg: "#fff7ed", fg: "#ea580c", ur: "سولر سسٹم", en: "Solar System", subs: ["سولر پینل", "انورٹر", "بیٹری"] },
-      { id: 13, art: "machinery", bg: "#fef2f2", fg: "#b91c1c", ur: "مشینری و تعمیرات", en: "Machinery", subs: ["مشینری", "مستری", "سیمنٹ"] },
-      { id: 14, art: "generic", bg: "#f0fdf4", fg: "#15803d", ur: "پلمبر و گھریلو", en: "Plumber", subs: ["پلمبر", "موٹر مرمت"] },
-      { id: 15, art: "generic", bg: "#fff7ed", fg: "#c2410c", ur: "ہوٹل و کھانا", en: "Food", subs: ["ہوٹل", "فاسٹ فوڈ"] },
-      { id: 16, art: "generic", bg: "#eef2ff", fg: "#4338ca", ur: "تعلیم", en: "Education", subs: ["اسکول", "اکیڈمی"] },
-      { id: 17, art: "printer", bg: "#f8fafc", fg: "#0f172a", ur: "پرنٹر و آفس", en: "Printer & Office", subs: ["پرنٹر", "فوٹو کاپی"] },
-      { id: 18, art: "machinery", bg: "#f7fee7", fg: "#4d7c0f", ur: "زراعت", en: "Agriculture", subs: ["ٹریکٹر", "کھاد"] },
-      { id: 19, art: "generic", bg: "#fefce8", fg: "#a16207", ur: "مویشی", en: "Livestock", subs: ["گائے", "بکری"] },
-      { id: 20, art: "generic", bg: "#eff6ff", fg: "#1e40af", ur: "ڈیلیوری", en: "Delivery", subs: ["پارسل", "لوڈر"] },
-      { id: 21, art: "generic", bg: "#f0f9ff", fg: "#0369a1", ur: "ٹریول", en: "Travel", subs: ["بس ٹکٹ", "ہوٹل"] },
-      { id: 22, art: "generic", bg: "#fdf4ff", fg: "#a21caf", ur: "شادی و ایونٹس", en: "Events", subs: ["ڈیکوریشن", "ساؤنڈ"] },
-      { id: 23, art: "mic", bg: "#f5f3ff", fg: "#5b21b6", ur: "مائیک و اسٹینڈ", en: "Mic & Stand", subs: ["مائیک", "ویڈیو اسٹینڈ"] },
-      { id: 24, art: "generic", bg: "#fffbeb", fg: "#b45309", ur: "مزدور", en: "Workers", subs: ["مزدور", "ہنرمند"] },
-      { id: 25, art: "generic", bg: "#ecfdf5", fg: "#047857", ur: "کھیل", en: "Sports", subs: ["کرکٹ", "جم"] },
-      { id: 26, art: "generic", bg: "#fdf2f8", fg: "#be185d", ur: "بچے", en: "Baby", subs: ["ڈائپر", "کھلونے"] },
-      { id: 27, art: "generic", bg: "#f7fee7", fg: "#3f6212", ur: "پالتو جانور", en: "Pets", subs: ["خوراک", "پنجرے"] },
-      { id: 28, art: "printer", bg: "#eef2ff", fg: "#3730a3", ur: "اسٹیشنری", en: "Stationery", subs: ["کاپیاں", "قلم"] },
-      { id: 29, art: "generic", bg: "#fef2f2", fg: "#991b1b", ur: "سکیورٹی", en: "Security", subs: ["CCTV", "گارڈ"] },
-      { id: 30, art: "generic", bg: "#f1f5f9", fg: "#1e293b", ur: "دیگر", en: "Other", subs: ["لانڈری", "سلنڈر"] }
+      { id: 1, art: "generic", bg: "#eff6ff", fg: "#1d4ed8", ur: "کھانے پینے کی اشیاء", en: "Groceries", subs: { ur: ["آٹا و چاول", "گھی و مصالحے"], en: ["Flour & Rice", "Oil & Spices"] } },
+      { id: 2, art: "generic", bg: "#ecfdf5", fg: "#059669", ur: "سبزیاں اور پھل", en: "Vegetables & Fruits", subs: { ur: ["سبزیاں", "پھل"], en: ["Vegetables", "Fruits"] } },
+      { id: 3, art: "mobile", bg: "#f5f3ff", fg: "#6d28d9", ur: "موبائل و چارجر", en: "Mobile & Chargers", subs: { ur: ["موبائل", "چارجر", "کیبل"], en: ["Mobiles", "Chargers", "Cables"] } },
+      { id: 4, art: "generic", bg: "#fff1f2", fg: "#e11d48", ur: "کپڑے اور فیشن", en: "Clothing", subs: { ur: ["مردانہ", "زنانہ"], en: ["Menswear", "Womenswear"] } },
+      { id: 5, art: "generic", bg: "#fdf2f8", fg: "#db2777", ur: "کاسمیٹکس", en: "Cosmetics", subs: { ur: ["سکن کیئر", "پارلر"], en: ["Skincare", "Salon"] } },
+      { id: 6, art: "fan", bg: "#fffbeb", fg: "#d97706", ur: "پنکھے و گھریلو", en: "Fans & Home", subs: { ur: ["پنکھے", "فرنیچر"], en: ["Fans", "Furniture"] } },
+      { id: 7, art: "generic", bg: "#ecfeff", fg: "#0891b2", ur: "صفائی سامان", en: "Cleaning", subs: { ur: ["ڈیٹرجنٹ", "فینائل"], en: ["Detergent", "Disinfectant"] } },
+      { id: 8, art: "generic", bg: "#fef2f2", fg: "#dc2626", ur: "میڈیکل", en: "Medical", subs: { ur: ["فارمیسی", "کلینک"], en: ["Pharmacy", "Clinic"] } },
+      { id: 9, art: "generic", bg: "#f1f5f9", fg: "#334155", ur: "موٹر سائیکل", en: "Motorcycles", subs: { ur: ["بائیک", "چین"], en: ["Bikes", "Chains"] } },
+      { id: 10, art: "generic", bg: "#eff6ff", fg: "#2563eb", ur: "گاڑی و ٹیکسی", en: "Cars & Taxis", subs: { ur: ["ٹیکسی", "کار"], en: ["Taxis", "Cars"] } },
+      { id: 11, art: "generic", bg: "#fefce8", fg: "#ca8a04", ur: "چنگچی و رکشہ", en: "Chingchi & Rickshaw", subs: { ur: ["چنگچی", "رکشہ"], en: ["Chingchi", "Rickshaw"] } },
+      { id: 12, art: "solar", bg: "#fff7ed", fg: "#ea580c", ur: "سولر سسٹم", en: "Solar Systems", subs: { ur: ["سولر پینل", "انورٹر"], en: ["Solar Panels", "Inverters"] } },
+      { id: 13, art: "machinery", bg: "#fef2f2", fg: "#b91c1c", ur: "مشینری و تعمیرات", en: "Machinery & Build", subs: { ur: ["مشینری", "سیمنٹ"], en: ["Machinery", "Cement"] } },
+      { id: 14, art: "generic", bg: "#f0fdf4", fg: "#15803d", ur: "پلمبر و گھریلو", en: "Plumbing & Home", subs: { ur: ["پلمبر", "موٹر مرمت"], en: ["Plumbers", "Motor Repair"] } },
+      { id: 15, art: "generic", bg: "#fff7ed", fg: "#c2410c", ur: "ہوٹل و کھانا", en: "Food & Dining", subs: { ur: ["ہوٹل", "فاسٹ فوڈ"], en: ["Restaurants", "Fast Food"] } },
+      { id: 16, art: "generic", bg: "#eef2ff", fg: "#4338ca", ur: "تعلیم", en: "Education", subs: { ur: ["اسکول", "اکیڈمی"], en: ["Schools", "Academies"] } },
+      { id: 17, art: "printer", bg: "#f8fafc", fg: "#0f172a", ur: "پرنٹر و آفس", en: "Printers & Office", subs: { ur: ["پرنٹر", "فوٹو کاپی"], en: ["Printers", "Photocopy"] } },
+      { id: 18, art: "machinery", bg: "#f7fee7", fg: "#4d7c0f", ur: "زراعت", en: "Agriculture", subs: { ur: ["ٹریکٹر", "کھاد"], en: ["Tractors", "Fertilizers"] } },
+      { id: 19, art: "generic", bg: "#fefce8", fg: "#a16207", ur: "مویشی", en: "Livestock", subs: { ur: ["گائے", "بکری"], en: ["Cattle", "Goats"] } },
+      { id: 20, art: "generic", bg: "#eff6ff", fg: "#1e40af", ur: "ڈیلیوری", en: "Delivery", subs: { ur: ["پارسل", "لوڈر"], en: ["Parcels", "Loaders"] } },
+      { id: 21, art: "generic", bg: "#f0f9ff", fg: "#0369a1", ur: "ٹریول", en: "Travel", subs: { ur: ["بس ٹکٹ", "ہوٹل"], en: ["Bus Tickets", "Hotels"] } },
+      { id: 22, art: "generic", bg: "#fdf4ff", fg: "#a21caf", ur: "شادی و ایونٹس", en: "Events", subs: { ur: ["ڈیکوریشن", "ساؤنڈ"], en: ["Decor", "Sound"] } },
+      { id: 23, art: "mic", bg: "#f5f3ff", fg: "#5b21b6", ur: "مائیک و اسٹینڈ", en: "Mics & Stands", subs: { ur: ["مائیک", "اسٹینڈ"], en: ["Microphones", "Stands"] } },
+      { id: 24, art: "generic", bg: "#fffbeb", fg: "#b45309", ur: "مزدور", en: "Workers", subs: { ur: ["مزدور", "ہنرمند"], en: ["Laborers", "Skilled"] } },
+      { id: 25, art: "generic", bg: "#ecfdf5", fg: "#047857", ur: "کھیل", en: "Sports", subs: { ur: ["کرکٹ", "جم"], en: ["Cricket", "Gym"] } },
+      { id: 26, art: "generic", bg: "#fdf2f8", fg: "#be185d", ur: "بچے", en: "Baby Care", subs: { ur: ["ڈائپر", "کھلونے"], en: ["Diapers", "Toys"] } },
+      { id: 27, art: "generic", bg: "#f7fee7", fg: "#3f6212", ur: "پالتو جانور", en: "Pets", subs: { ur: ["خوراک", "پنجرے"], en: ["Feed", "Cages"] } },
+      { id: 28, art: "printer", bg: "#eef2ff", fg: "#3730a3", ur: "اسٹیشنری", en: "Stationery", subs: { ur: ["کاپیاں", "قلم"], en: ["Notebooks", "Pens"] } },
+      { id: 29, art: "generic", bg: "#fef2f2", fg: "#991b1b", ur: "سکیورٹی", en: "Security", subs: { ur: ["کیمرے", "گارڈ"], en: ["Cameras", "Guards"] } },
+      { id: 30, art: "generic", bg: "#f1f5f9", fg: "#1e293b", ur: "دیگر", en: "Other", subs: { ur: ["لانڈری", "سلنڈر"], en: ["Laundry", "Cylinders"] } }
     ];
 
-    const DEFAULT_ITEMS = [
-      { id: 1, art: "solar", catId: 12, sub: "سولر پینل", titleUr: "سولر سسٹم پینل و انورٹر", titleEn: "Solar System", priceUr: "Rs. 95,000", priceEn: "Rs. 95,000", district: "Bannu", bazaar: "مین بازار بنوں", phone: "03148261450", showDaraz: "yes" },
-      { id: 2, art: "fan", catId: 6, sub: "پنکھے", titleUr: "بجلی / سولر پنکھا", titleEn: "Electric / Solar Fan", priceUr: "Rs. 5,800", priceEn: "Rs. 5,800", district: "Bannu", bazaar: "صدر بازار", phone: "03148261450", showDaraz: "yes" },
-      { id: 3, art: "cable", catId: 3, sub: "کیبل", titleUr: "فاسٹ کیبل", titleEn: "Fast Cable", priceUr: "Rs. 550", priceEn: "Rs. 550", district: "Peshawar", bazaar: "کارخانو مارکیٹ", phone: "03148261450", showDaraz: "yes" },
-      { id: 4, art: "charger", catId: 3, sub: "چارجر", titleUr: "موبائل چارجر", titleEn: "Mobile Charger", priceUr: "Rs. 1,350", priceEn: "Rs. 1,350", district: "Kohat", bazaar: "کوہاٹ مین بازار", phone: "03148261450", showDaraz: "yes" },
-      { id: 5, art: "mobile", catId: 3, sub: "موبائل", titleUr: "اسمارٹ موبائل", titleEn: "Smartphone", priceUr: "Rs. 24,500", priceEn: "Rs. 24,500", district: "Mardan", bazaar: "مردان مین بازار", phone: "03148261450", showDaraz: "yes" },
-      { id: 6, art: "machinery", catId: 13, sub: "مشینری", titleUr: "مشینری یونٹ", titleEn: "Machinery", priceUr: "Rs. 42,000", priceEn: "Rs. 42,000", district: "Bannu", bazaar: "کینٹ بازار", phone: "03148261450", showDaraz: "yes" },
-      { id: 7, art: "printer", catId: 17, sub: "پرنٹر", titleUr: "شاپ پرنٹر", titleEn: "Shop Printer", priceUr: "Rs. 28,500", priceEn: "Rs. 28,500", district: "Swat", bazaar: "مینگورہ مین بازار", phone: "03148261450", showDaraz: "yes" },
-      { id: 8, art: "mic", catId: 23, sub: "مائیک", titleUr: "مائیک و اسٹینڈ", titleEn: "Mic & Stand", priceUr: "Rs. 3,400", priceEn: "Rs. 3,400", district: "Karak", bazaar: "کرک مین بازار", phone: "03148261450", showDaraz: "yes" },
-      { id: 9, art: "generic", catId: 24, sub: "مزدور", titleUr: "مزدور دستیاب", titleEn: "Daily Worker", priceUr: "Rs. 1,400 / دن", priceEn: "Rs. 1,400 / day", district: "Bannu", bazaar: "مین بازار بنوں", phone: "03148261450", showDaraz: "no" },
-      { id: 10, art: "generic", catId: 14, sub: "پلمبر", titleUr: "پلمبر سروس", titleEn: "Plumber", priceUr: "Rs. 1,500", priceEn: "Rs. 1,500", district: "Bannu", bazaar: "ڈومیل بازار", phone: "03148261450", showDaraz: "no" }
+    const SEED_ITEMS = [
+      { id: 1, art: "solar", catId: 12, title: { ur: "سولر سسٹم پینل و انورٹر", en: "Solar Panel & Inverter" }, price: { ur: "95,000 روپے", en: "PKR 95,000" }, district: "Bannu", bazaarIdx: 0, phone: "03148261450", showDaraz: true },
+      { id: 2, art: "fan", catId: 6, title: { ur: "بجلی / سولر پنکھا", en: "Electric / Solar Fan" }, price: { ur: "5,800 روپے", en: "PKR 5,800" }, district: "Bannu", bazaarIdx: 1, phone: "03148261450", showDaraz: true },
+      { id: 3, art: "cable", catId: 3, title: { ur: "فاسٹ چارجنگ کیبل", en: "Fast Charging Cable" }, price: { ur: "550 روپے", en: "PKR 550" }, district: "Peshawar", bazaarIdx: 2, phone: "03148261450", showDaraz: true },
+      { id: 4, art: "charger", catId: 3, title: { ur: "موبائل چارجر", en: "Mobile Charger" }, price: { ur: "1,350 روپے", en: "PKR 1,350" }, district: "Kohat", bazaarIdx: 0, phone: "03148261450", showDaraz: true },
+      { id: 5, art: "mobile", catId: 3, title: { ur: "اسمارٹ موبائل فون", en: "Smartphone" }, price: { ur: "24,500 روپے", en: "PKR 24,500" }, district: "Mardan", bazaarIdx: 0, phone: "03148261450", showDaraz: true },
+      { id: 6, art: "machinery", catId: 13, title: { ur: "مشینری یونٹ", en: "Machinery Unit" }, price: { ur: "42,000 روپے", en: "PKR 42,000" }, district: "Bannu", bazaarIdx: 2, phone: "03148261450", showDaraz: true },
+      { id: 7, art: "printer", catId: 17, title: { ur: "آفس پرنٹر", en: "Office Printer" }, price: { ur: "28,500 روپے", en: "PKR 28,500" }, district: "Swat", bazaarIdx: 0, phone: "03148261450", showDaraz: true },
+      { id: 8, art: "mic", catId: 23, title: { ur: "مائیک و اسٹینڈ", en: "Microphone & Stand" }, price: { ur: "3,400 روپے", en: "PKR 3,400" }, district: "Karak", bazaarIdx: 0, phone: "03148261450", showDaraz: true },
+      { id: 9, art: "generic", catId: 24, title: { ur: "مزدور دستیاب", en: "Daily Wage Worker" }, price: { ur: "1,400 روپے / دن", en: "PKR 1,400 / day" }, district: "Bannu", bazaarIdx: 0, phone: "03148261450", showDaraz: false },
+      { id: 10, art: "generic", catId: 14, title: { ur: "پلمبر سروس", en: "Plumber Service" }, price: { ur: "1,500 روپے", en: "PKR 1,500" }, district: "Bannu", bazaarIdx: 3, phone: "03148261450", showDaraz: false }
     ];
 
-    let lang = localStorage.getItem("ab_swipe_lang") || "ur";
-    let homeMode = 0; // 0 = Daraz, 1 = 30 Categories
+    let lang = localStorage.getItem("ab_lang_strict") || "ur";
+    let homeMode = 0;
     let selectedCatId = null;
     let selectedSub = null;
-    let activeOtpCode = "";
     let regRole = "business";
-    let currentOrderItem = null;
+    let orderTarget = null;
+    let cloudItems = [];
 
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 2200);
-    }
+    function t(key) { return DICT[lang][key] || DICT.ur[key] || key; }
+    function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; setTimeout(() => { el.style.display = "none"; }, 2400); }
+    function normPhone(p) { const d = p.replace(/\D/g, ""); return d.startsWith("0") ? "+92" + d.slice(1) : (p.startsWith("+") ? p : "+" + d); }
 
     function setHomeMode(idx) {
       homeMode = idx;
-      const track = document.getElementById("swipeTrack");
       const sign = document.documentElement.dir === "rtl" ? 1 : -1;
-      track.style.transform = `translateX(${sign * idx * 50}%)`;
+      document.getElementById("swipeTrack").style.transform = `translateX(${sign * idx * 50}%)`;
       document.getElementById("modeDarazBtn").classList.toggle("active", idx === 0);
       document.getElementById("modeCatsBtn").classList.toggle("active", idx === 1);
     }
 
-    // Touch swipe on home viewport
-    (function setupSwipe() {
+    (function initSwipe() {
       const vp = document.getElementById("swipeViewport");
-      let startX = 0, startY = 0;
-      vp.addEventListener("touchstart", (e) => {
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-      }, { passive: true });
-      vp.addEventListener("touchend", (e) => {
-        const dx = e.changedTouches[0].clientX - startX;
-        const dy = e.changedTouches[0].clientY - startY;
+      let sx = 0, sy = 0;
+      vp.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      vp.addEventListener("touchend", e => {
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          if (dx < 0) setHomeMode(document.documentElement.dir === "rtl" ? 1 : 0);
-          else setHomeMode(document.documentElement.dir === "rtl" ? 0 : 1);
+          const isRtl = document.documentElement.dir === "rtl";
+          setHomeMode(dx < 0 ? (isRtl ? 1 : 0) : (isRtl ? 0 : 1));
         }
       }, { passive: true });
     })();
-
-    function getUsers() { return JSON.parse(localStorage.getItem("ab_users_v1") || "[]"); }
-    function saveUsers(u) { localStorage.setItem("ab_users_v1", JSON.stringify(u)); }
-    function getCurrentUser() { return JSON.parse(localStorage.getItem("ab_current_user_v1") || "null"); }
-    function getItems() { return [...JSON.parse(localStorage.getItem("ab_custom_listings_v1") || "[]"), ...DEFAULT_ITEMS]; }
 
     function openAuthOverlay(mode) { switchAuthMode(mode || "login"); document.getElementById("authOverlay").style.display = "flex"; }
     function closeAuthOverlay() { document.getElementById("authOverlay").style.display = "none"; }
@@ -911,234 +553,241 @@
       document.getElementById("forgotBox").style.display = mode === "forgot" ? "block" : "none";
       document.getElementById("registerBox").style.display = mode === "register" ? "block" : "none";
     }
-    function setRegRole(role) {
-      regRole = role;
-      document.getElementById("rRoleBiz").classList.toggle("active", role === "business");
-      document.getElementById("rRoleCust").classList.toggle("active", role === "customer");
+    function setRegRole(role) { regRole = role; document.getElementById("rRoleBiz").classList.toggle("active", role === "business"); document.getElementById("rRoleCust").classList.toggle("active", role === "customer"); }
+
+    async function sendOtp(which) {
+      const phoneId = which === "login" ? "loginPhone" : which === "forgot" ? "forgotPhone" : "regPhone";
+      const statusId = which === "login" ? "loginOtpStatus" : which === "forgot" ? "forgotOtpStatus" : "regOtpStatus";
+      const raw = document.getElementById(phoneId).value.trim();
+      if (!raw) { toast(t("fillRequired")); return; }
+      if (!sb) { document.getElementById(statusId).textContent = t("otpBackendRequired"); toast(t("otpBackendRequired")); return; }
+      const { error } = await sb.auth.signInWithOtp({ phone: normPhone(raw) });
+      if (error) { toast(error.message); return; }
+      document.getElementById(statusId).textContent = t("otpSentLive");
+      toast(t("otpSentLive"));
     }
-    function sendAuthOtp(which) {
-      const id = which === "login" ? "loginPhone" : which === "forgot" ? "forgotPhone" : "regPhone";
-      const hint = which === "login" ? "loginOtpHint" : which === "forgot" ? "forgotOtpHint" : "regOtpHint";
-      const phone = document.getElementById(id).value.trim();
-      if (phone.replace(/\D/g, "").length < 10) { toast("درست نمبر لکھیں"); return; }
-      activeOtpCode = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById(hint).textContent = "OTP: " + activeOtpCode;
-      toast("OTP: " + activeOtpCode);
-    }
-    function doLogin() {
-      const phone = document.getElementById("loginPhone").value.trim();
+
+    async function doLogin() {
+      const raw = document.getElementById("loginPhone").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
       const otp = document.getElementById("loginOtpInput").value.trim();
-      if (!phone || !pass || !otp) { toast("موبائل، پاسورڈ اور OTP لکھیں"); return; }
-      if (activeOtpCode && otp !== activeOtpCode) { toast("غلط OTP"); return; }
-      let users = getUsers();
-      let u = users.find(x => x.phone === phone);
-      if (u && u.pass !== pass) { toast("پاسورڈ غلط ہے"); return; }
-      if (!u) { u = { role: "customer", name: "User " + phone.slice(-4), phone, pass, cnic: "Verified", district: "Bannu", bazaar: "مین بازار بنوں" }; users.push(u); saveUsers(users); }
-      localStorage.setItem("ab_current_user_v1", JSON.stringify(u));
-      updateAuthUi(); closeAuthOverlay(); toast("لاگ ان کامیاب");
+      if (!raw || !pass || !otp) { toast(t("fillRequired")); return; }
+      if (!sb) { toast(t("otpBackendRequired")); return; }
+      const { error } = await sb.auth.verifyOtp({ phone: normPhone(raw), token: otp, type: "sms" });
+      if (error) { toast(error.message); return; }
+      await sb.auth.updateUser({ password: pass });
+      await refreshUserUi();
+      closeAuthOverlay();
     }
-    function doResetPassword() {
-      const phone = document.getElementById("forgotPhone").value.trim();
+
+    async function doResetPassword() {
+      const raw = document.getElementById("forgotPhone").value.trim();
       const otp = document.getElementById("forgotOtpInput").value.trim();
-      const np = document.getElementById("forgotNewPass").value.trim();
-      if (!phone || !otp || !np) { toast("تمام خانے پُر کریں"); return; }
-      if (activeOtpCode && otp !== activeOtpCode) { toast("غلط OTP"); return; }
-      const users = getUsers();
-      const idx = users.findIndex(x => x.phone === phone);
-      if (idx >= 0) users[idx].pass = np;
-      else users.push({ role: "customer", name: "User " + phone.slice(-4), phone, pass: np, cnic: "Verified", district: "Bannu", bazaar: "مین بازار بنوں" });
-      saveUsers(users);
-      toast("نیا پاسورڈ سیٹ ہو گیا");
+      const newPass = document.getElementById("forgotNewPass").value.trim();
+      if (!raw || !otp || !newPass) { toast(t("fillRequired")); return; }
+      if (!sb) { toast(t("otpBackendRequired")); return; }
+      const { error } = await sb.auth.verifyOtp({ phone: normPhone(raw), token: otp, type: "sms" });
+      if (error) { toast(error.message); return; }
+      const { error: upErr } = await sb.auth.updateUser({ password: newPass });
+      if (upErr) { toast(upErr.message); return; }
       switchAuthMode("login");
     }
-    function doRegister() {
+
+    async function doRegister() {
       const name = document.getElementById("regName").value.trim();
-      const phone = document.getElementById("regPhone").value.trim();
+      const raw = document.getElementById("regPhone").value.trim();
       const pass = document.getElementById("regPass").value.trim();
       const cnic = document.getElementById("regCnic").value.trim();
       const district = document.getElementById("regDistrict").value;
       const bazaar = document.getElementById("regBazaar").value.trim();
       const otp = document.getElementById("regOtpInput").value.trim();
-      if (!name || !phone || !pass || !cnic || !bazaar || !otp) { toast("تمام خانے پُر کریں"); return; }
-      if (activeOtpCode && otp !== activeOtpCode) { toast("غلط OTP"); return; }
-      const users = getUsers().filter(x => x.phone !== phone);
-      const obj = { role: regRole, name, phone, pass, cnic, district, bazaar };
-      users.unshift(obj); saveUsers(users);
-      localStorage.setItem("ab_current_user_v1", JSON.stringify(obj));
-      updateAuthUi(); closeAuthOverlay(); toast("اکاؤنٹ بن گیا");
-    }
-    function logoutUser() { localStorage.removeItem("ab_current_user_v1"); updateAuthUi(); toast("لاگ آؤٹ"); }
-    function updateAuthUi() {
-      const u = getCurrentUser();
-      document.getElementById("headerAuthBtn").textContent = u ? `${u.role === "business" ? "بزنس" : "کسٹمر"} • ${u.phone}` : (lang === "ur" ? "لاگ ان" : "Login");
-      document.getElementById("accStatusBox").innerHTML = u
-        ? `<strong>${u.name}</strong> (${u.role}) • ${u.phone} • ${u.district} • ${u.bazaar}`
-        : "آپ ابھی لاگ ان نہیں ہیں۔";
+      if (!name || !raw || !pass || !cnic || !bazaar || !otp) { toast(t("fillRequired")); return; }
+      if (!sb) { toast(t("otpBackendRequired")); return; }
+      const { data, error } = await sb.auth.verifyOtp({ phone: normPhone(raw), token: otp, type: "sms" });
+      if (error) { toast(error.message); return; }
+      await sb.auth.updateUser({ password: pass });
+      const uid = data.user?.id;
+      if (uid) {
+        await sb.from("profiles").upsert({ id: uid, account_type: regRole, full_name: name, phone: normPhone(raw), cnic, district, bazaar });
+      }
+      await refreshUserUi();
+      closeAuthOverlay();
     }
 
+    async function logoutUser() { if (sb) await sb.auth.signOut(); await refreshUserUi(); }
+
+    async function refreshUserUi() {
+      const btn = document.getElementById("headerAuthBtn");
+      const box = document.getElementById("accStatusBox");
+      if (!sb) { btn.textContent = t("loginBtn"); box.textContent = t("notLoggedIn"); return; }
+      const { data } = await sb.auth.getUser();
+      const user = data?.user;
+      if (!user) { btn.textContent = t("loginBtn"); box.textContent = t("notLoggedIn"); return; }
+      const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+      const badge = prof?.account_type === "business" ? t("bizBadge") : t("custBadge");
+      btn.textContent = `${badge} • ${user.phone || ""}`;
+      box.textContent = `${prof?.full_name || user.phone} (${badge}) • ${districtName(prof?.district || "Bannu")}`;
+    }
+
+    async function loadCloudListings() {
+      if (!sb) return;
+      const { data } = await sb.from("listings").select("*").order("created_at", { ascending: false });
+      if (Array.isArray(data)) {
+        cloudItems = data.map(row => ({
+          id: row.id,
+          art: CATS_30.find(c => c.id === row.category_id)?.art || "generic",
+          catId: row.category_id,
+          title: { ur: row.title_ur, en: row.title_en },
+          price: { ur: row.price_ur, en: row.price_en },
+          district: row.district,
+          bazaarText: row.bazaar,
+          phone: row.contact_phone,
+          showDaraz: row.show_in_daraz
+        }));
+        renderProducts();
+        renderServices();
+      }
+    }
+
+    function districtName(id) { const d = KPK_DISTRICTS.find(x => x.id === id); return d ? d[lang] : id; }
+    function bazaarName(item) { if (item.bazaarText) return item.bazaarText; const d = KPK_DISTRICTS.find(x => x.id === item.district); return (d?.bazaars[lang] || [])[item.bazaarIdx || 0] || ""; }
+
     function populateDistricts() {
-      const f = document.getElementById("distFilter");
-      const prev = f.value;
-      f.innerHTML = `<option value="ALL">${lang === "ur" ? "تمام KPK اضلاع (21)" : "All KPK Districts (21)"}</option>` +
-        KPK_DISTRICTS.map(d => `<option value="${d.id}">${lang === "ur" ? d.ur : d.en}</option>`).join("");
+      const f = document.getElementById("distFilter"); const prev = f.value;
+      f.innerHTML = `<option value="ALL">${t("allDistricts")}</option>` + KPK_DISTRICTS.map(d => `<option value="${d.id}">${d[lang]}</option>`).join("");
       if (prev) f.value = prev;
       ["newDist", "regDistrict"].forEach(id => {
-        const el = document.getElementById(id);
-        const p = el.value;
-        el.innerHTML = KPK_DISTRICTS.map(d => `<option value="${d.id}">${lang === "ur" ? d.ur : d.en}</option>`).join("");
+        const el = document.getElementById(id); const p = el.value;
+        el.innerHTML = KPK_DISTRICTS.map(d => `<option value="${d.id}">${d[lang]}</option>`).join("");
         if (p) el.value = p;
       });
       syncAllBazaars(); syncNewBazaars(); syncRegBazaars();
     }
+
     function syncAllBazaars() {
       const d = document.getElementById("distFilter").value || "ALL";
       let list = [];
-      if (d === "ALL") KPK_DISTRICTS.forEach(x => { list = list.concat(x.bazaars); });
-      else { const obj = KPK_DISTRICTS.find(x => x.id === d); if (obj) list = obj.bazaars; }
+      if (d === "ALL") KPK_DISTRICTS.forEach(x => { list = list.concat(x.bazaars[lang]); });
+      else { const obj = KPK_DISTRICTS.find(x => x.id === d); if (obj) list = obj.bazaars[lang]; }
       document.getElementById("bazaarListAll").innerHTML = list.map(b => `<option value="${b}">`).join("");
     }
-    function syncNewBazaars() {
-      const d = KPK_DISTRICTS.find(x => x.id === document.getElementById("newDist").value);
-      document.getElementById("newBazaarList").innerHTML = (d ? d.bazaars : []).map(b => `<option value="${b}">`).join("");
-    }
-    function syncRegBazaars() {
-      const d = KPK_DISTRICTS.find(x => x.id === document.getElementById("regDistrict").value);
-      document.getElementById("regBazaarList").innerHTML = (d ? d.bazaars : []).map(b => `<option value="${b}">`).join("");
-    }
+    function syncNewBazaars() { const d = KPK_DISTRICTS.find(x => x.id === document.getElementById("newDist").value); document.getElementById("newBazaarList").innerHTML = (d ? d.bazaars[lang] : []).map(b => `<option value="${b}">`).join(""); }
+    function syncRegBazaars() { const d = KPK_DISTRICTS.find(x => x.id === document.getElementById("regDistrict").value); document.getElementById("regBazaarList").innerHTML = (d ? d.bazaars[lang] : []).map(b => `<option value="${b}">`).join(""); }
+    function populateCatSelects() { const sel = document.getElementById("newCat"); sel.innerHTML = CATS_30.map(c => `<option value="${c.id}">${c.id}. ${c[lang]}</option>`).join(""); fillNewSubSelect(); }
+    function fillNewSubSelect() { const c = CATS_30.find(x => x.id === Number(document.getElementById("newCat").value)); document.getElementById("newSub").innerHTML = (c ? c.subs[lang] : []).map(s => `<option value="${s}">${s}</option>`).join(""); }
 
-    function populateCatSelects() {
-      const s = document.getElementById("newCat");
-      s.innerHTML = CATS_30.map(c => `<option value="${c.id}">${c.id}. ${lang === "ur" ? c.ur : c.en}</option>`).join("");
-      fillNewSubSelect();
-    }
-    function fillNewSubSelect() {
-      const c = CATS_30.find(x => x.id === Number(document.getElementById("newCat").value));
-      document.getElementById("newSub").innerHTML = (c ? c.subs : []).map(s => `<option value="${s}">${s}</option>`).join("");
+    function applyStaticTranslations() {
+      const isUr = lang === "ur";
+      document.documentElement.lang = lang; document.documentElement.dir = isUr ? "rtl" : "ltr";
+      document.getElementById("btnEn").classList.toggle("active", !isUr); document.getElementById("btnUr").classList.toggle("active", isUr);
+      const banner = document.getElementById("envBanner"); banner.style.display = sb ? "none" : "block"; banner.textContent = t("envWarning");
+      const map = {
+        brandTitle: "brand", topTag: "tag", modeDarazBtn: "modeDaraz", modeCatsBtn: "modeCats", swipeHint: "swipeHint",
+        darazHeroTitle: "darazHeroTitle", darazHeroSub: "darazHeroSub", catsHeroTitle: "catsHeroTitle", catsHeroSub: "catsHeroSub",
+        btnHeroSell: "sellBtn", btnHeroReset: "resetBtn", btnClearSub: "clearSub", servicesHeading: "servicesHeading",
+        nHome: "nHome", nPost: "nPost", nComp: "nComp", nAcc: "nAcc", authTitle: "authTitle", lblLoginPhone: "phone",
+        lblLoginPass: "password", lblLoginOtp: "otp", btnSendOtpLogin: "sendOtp", btnDoLogin: "doLogin", linkForgot: "forgotLink",
+        linkRegister: "registerLink", lblForgotPhone: "phone", btnSendOtpForgot: "sendOtp", lblForgotOtp: "otp",
+        lblForgotPass: "newPassword", btnResetPass: "resetBtn", linkBackLogin1: "backLogin", linkBackLogin2: "backLogin",
+        rRoleBiz: "bizAccount", rRoleCust: "custAccount", lblRegName: "nameShop", lblRegPhone: "phone", lblRegPass: "password",
+        lblRegCnic: "cnic", lblRegDist: "district", lblRegBazaar: "bazaar", btnSendOtpReg: "sendOtp", btnDoRegister: "doRegister",
+        postHeading: "postHeading", lblNewTitle: "title", lblNewPrice: "price", lblNewCat: "category", lblNewSub: "subCategory",
+        lblNewDist: "district", lblNewBazaar: "bazaar", lblNewPhone: "phone", lblNewShowDaraz: "showDaraz", optDarazYes: "darazYes",
+        optDarazNo: "darazNo", btnPublish: "publish", ordersHeading: "ordersHeading", compHeading: "compHeading",
+        lblCompRef: "compRef", lblCompDesc: "compDesc", btnSendComp: "sendComp", accHeading: "accHeading", btnAccLogin: "loginBtn",
+        btnAccForgot: "forgotLink", btnAccReg: "registerLink", btnAccLogout: "logout", orderModalTitle: "orderTitle",
+        lblOName: "nameShop", lblOPhone: "phone", lblOAddr: "address", btnConfirmOrder: "confirmOrder", btnCloseOrder: "close"
+      };
+      Object.entries(map).forEach(([elId, key]) => { const el = document.getElementById(elId); if (el) el.textContent = t(key); });
+      document.getElementById("searchInput").placeholder = t("searchPlaceholder");
     }
 
     function setLang(newLang) {
-      lang = newLang;
-      localStorage.setItem("ab_swipe_lang", lang);
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
-      document.getElementById("btnEn").classList.toggle("active", lang === "en");
-      document.getElementById("btnUr").classList.toggle("active", lang === "ur");
-      const ur = lang === "ur";
-      document.getElementById("modeDarazBtn").textContent = ur ? "دراز اسٹائل (Daraz)" : "Daraz Style";
-      document.getElementById("modeCatsBtn").textContent = ur ? "30 کیٹیگریز (30 Cats)" : "30 Categories";
-      document.getElementById("swipeHint").textContent = ur ? "← اسکرین کو بائیں یا دائیں سوائپ کر کے دراز اسٹائل اور 30 کیٹیگریز بدلیں →" : "← Swipe left or right to switch between Daraz Style & 30 Categories →";
-      document.getElementById("nHome").textContent = ur ? "ہوم" : "Home";
-      document.getElementById("nPost").textContent = ur ? "بیچیں / آرڈر" : "Sell / Orders";
-      document.getElementById("nComp").textContent = ur ? "شکایت" : "Report";
-      document.getElementById("nAcc").textContent = ur ? "اکاؤنٹ" : "Account";
-      setHomeMode(homeMode);
-      populateDistricts(); populateCatSelects();
-      renderProducts(); renderCat30(); renderSubBox(); renderServices(); renderOrders(); renderComplaints(); updateAuthUi();
+      lang = newLang; localStorage.setItem("ab_lang_strict", lang);
+      applyStaticTranslations(); setHomeMode(homeMode); populateDistricts(); populateCatSelects();
+      renderProducts(); renderCat30(); renderSubBox(); renderServices(); refreshUserUi();
     }
 
+    function getAllItems() { return [...cloudItems, ...SEED_ITEMS]; }
     function onFilterChange() { syncAllBazaars(); renderProducts(); renderServices(); }
     function resetFilters() { selectedCatId = null; selectedSub = null; document.getElementById("distFilter").value = "ALL"; document.getElementById("searchInput").value = ""; onFilterChange(); renderCat30(); renderSubBox(); }
-    function distLabel(id) { const d = KPK_DISTRICTS.find(x => x.id === id); return d ? (lang === "ur" ? d.ur : d.en) : id; }
 
     function renderProducts() {
       const dist = document.getElementById("distFilter").value || "ALL";
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const list = getItems().filter(p => p.showDaraz !== "no" && (dist === "ALL" || p.district === dist) && (!q || `${p.titleUr} ${p.titleEn} ${p.bazaar} ${p.district} ${distLabel(p.district)}`.toLowerCase().includes(q)));
+      const list = getAllItems().filter(p => p.showDaraz && (dist === "ALL" || p.district === dist) && (!q || `${p.title.ur} ${p.title.en} ${districtName(p.district)} ${bazaarName(p)}`.toLowerCase().includes(q)));
       document.getElementById("productGrid").innerHTML = list.map(p => {
-        const digits = (p.phone || "03148261450").replace(/\D/g, "");
-        const wa = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
-        return `<div class="prod-card"><div class="prod-img" onclick="openOrderModal(${p.id})"><span class="local-tag">${distLabel(p.district)}</span>${ART_SVGS[p.art] || ART_SVGS.generic}</div><div class="prod-body"><h3 class="prod-name">${lang === "ur" ? p.titleUr : p.titleEn}</h3><div class="prod-place">${p.bazaar}</div><div class="prod-price">${lang === "ur" ? p.priceUr : p.priceEn}</div><div class="prod-btns"><button type="button" class="p-btn p-order" onclick="openOrderModal(${p.id})">${lang === "ur" ? "آرڈر" : "Order"}</button><a class="p-btn p-wa" href="https://wa.me/${wa}" target="_blank">WhatsApp</a></div></div></div>`;
+        const digits = (p.phone || "").replace(/\D/g, ""); const wa = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
+        return `<div class="prod-card"><div class="prod-img" onclick="openOrderModal(${p.id})"><span class="local-tag">${districtName(p.district)}</span>${ART_SVGS[p.art] || ART_SVGS.generic}</div><div class="prod-body"><h3 class="prod-name">${p.title[lang]}</h3><div class="prod-place">${bazaarName(p)}</div><div class="prod-price">${p.price[lang]}</div><div class="prod-btns"><button type="button" class="p-btn p-order" onclick="openOrderModal(${p.id})">${t("orderBtn")}</button><a class="p-btn p-wa" href="https://wa.me/${wa}" target="_blank">${t("waBtn")}</a></div></div></div>`;
       }).join("");
     }
 
-    function renderCat30() {
-      document.getElementById("cat30Grid").innerHTML = CATS_30.map(c => `<div class="cat30-tile ${selectedCatId === c.id ? "active" : ""}" onclick="pickCat(${c.id})"><div class="cat30-icon" style="background:${c.bg};color:${c.fg};">${ART_SVGS[c.art] || ART_SVGS.generic}</div><div class="cat30-label">${c.id}. ${lang === "ur" ? c.ur : c.en}</div></div>`).join("");
-    }
+    function renderCat30() { document.getElementById("cat30Grid").innerHTML = CATS_30.map(c => `<div class="cat30-tile ${selectedCatId === c.id ? "active" : ""}" onclick="pickCat(${c.id})"><div class="cat30-icon" style="background:${c.bg};color:${c.fg};">${ART_SVGS[c.art] || ART_SVGS.generic}</div><div class="cat30-label">${c.id}. ${c[lang]}</div></div>`).join(""); }
     function pickCat(id) { selectedCatId = selectedCatId === id ? null : id; selectedSub = null; renderCat30(); renderSubBox(); renderServices(); }
     function clearSub() { selectedSub = null; renderSubBox(); renderServices(); }
     function renderSubBox() {
-      const box = document.getElementById("subBox");
-      if (!selectedCatId) { box.style.display = "none"; return; }
-      const c = CATS_30.find(x => x.id === selectedCatId);
-      box.style.display = "block";
-      document.getElementById("subBoxTitle").textContent = `${c.id}. ${lang === "ur" ? c.ur : c.en}`;
-      document.getElementById("subList").innerHTML = c.subs.map(s => `<button type="button" class="sub-pill ${selectedSub === s ? "active" : ""}" onclick="toggleSub('${s.replace(/'/g, "")}')">${s}</button>`).join("");
+      const box = document.getElementById("subBox"); if (!selectedCatId) { box.style.display = "none"; return; }
+      const c = CATS_30.find(x => x.id === selectedCatId); box.style.display = "block";
+      document.getElementById("subBoxTitle").textContent = `${c.id}. ${c[lang]}`;
+      document.getElementById("subList").innerHTML = c.subs[lang].map(s => `<button type="button" class="sub-pill ${selectedSub === s ? "active" : ""}" onclick="toggleSub('${s.replace(/'/g, "")}')">${s}</button>`).join("");
     }
     function toggleSub(s) { selectedSub = selectedSub === s ? null : s; renderSubBox(); renderServices(); }
 
     function renderServices() {
       const dist = document.getElementById("distFilter").value || "ALL";
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const list = getItems().filter(it => (dist === "ALL" || it.district === dist) && (!selectedCatId || it.catId === selectedCatId) && (!selectedSub || (it.sub && it.sub.includes(selectedSub))) && (!q || `${it.titleUr} ${it.titleEn} ${it.bazaar} ${it.sub || ""}`.toLowerCase().includes(q)));
-      document.getElementById("servicesCount").textContent = `${list.length}`;
+      const list = getAllItems().filter(it => (dist === "ALL" || it.district === dist) && (!selectedCatId || it.catId === selectedCatId) && (!q || `${it.title.ur} ${it.title.en} ${districtName(it.district)} ${bazaarName(it)}`.toLowerCase().includes(q)));
+      document.getElementById("servicesCount").textContent = String(list.length);
       document.getElementById("servicesList").innerHTML = list.map(it => {
-        const digits = (it.phone || "03148261450").replace(/\D/g, "");
-        const wa = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
-        return `<div class="service-card"><div class="service-top"><div><h4 class="service-title">${lang === "ur" ? it.titleUr : it.titleEn}</h4><div class="service-sub">${it.sub || ""} • ${distLabel(it.district)} • ${it.bazaar} • ${digits}</div></div><span class="rate-badge">${lang === "ur" ? it.priceUr : it.priceEn}</span></div><div class="service-actions"><button type="button" class="p-btn p-order" style="flex:1;" onclick="openOrderModal(${it.id})">${lang === "ur" ? "آرڈر / بک" : "Order"}</button><a class="p-btn p-wa" style="flex:1;" href="https://wa.me/${wa}" target="_blank">WhatsApp</a><a class="btn-soft" href="tel:${digits}">${lang === "ur" ? "کال" : "Call"}</a></div></div>`;
+        const digits = (it.phone || "").replace(/\D/g, ""); const wa = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
+        return `<div class="service-card"><div class="service-top"><div><h4 class="service-title">${it.title[lang]}</h4><div class="service-sub">${districtName(it.district)} • ${bazaarName(it)} • ${digits}</div></div><span class="rate-badge">${it.price[lang]}</span></div><div class="service-actions"><button type="button" class="p-btn p-order" style="flex:1;" onclick="openOrderModal(${it.id})">${t("orderBtn")}</button><a class="p-btn p-wa" style="flex:1;" href="https://wa.me/${wa}" target="_blank">${t("waBtn")}</a><a class="btn-soft" href="tel:${digits}">${t("callBtn")}</a></div></div>`;
       }).join("");
     }
 
-    function addListing() {
-      const title = document.getElementById("newTitle").value.trim(), price = document.getElementById("newPrice").value.trim(), catId = Number(document.getElementById("newCat").value), sub = document.getElementById("newSub").value, district = document.getElementById("newDist").value, bazaar = document.getElementById("newBazaar").value.trim(), phone = document.getElementById("newPhone").value.trim(), showDaraz = document.getElementById("newShowDaraz").value;
-      if (!title || !price || !bazaar || !phone) { toast("تمام خانے پُر کریں"); return; }
-      const c = CATS_30.find(x => x.id === catId) || CATS_30[0];
-      const list = JSON.parse(localStorage.getItem("ab_custom_listings_v1") || "[]");
-      list.unshift({ id: Date.now(), art: c.art, catId, sub, titleUr: title, titleEn: title, priceUr: price, priceEn: price, district, bazaar, phone, showDaraz });
-      localStorage.setItem("ab_custom_listings_v1", JSON.stringify(list));
-      switchTab("home"); setHomeMode(showDaraz === "yes" ? 0 : 1); renderProducts(); renderServices(); toast("شائع ہو گیا");
+    async function addListing() {
+      if (!sb) { toast(t("otpBackendRequired")); return; }
+      const { data: uData } = await sb.auth.getUser();
+      if (!uData?.user) { openAuthOverlay("login"); return; }
+      const titleText = document.getElementById("newTitle").value.trim(), priceText = document.getElementById("newPrice").value.trim();
+      const catId = Number(document.getElementById("newCat").value), sub = document.getElementById("newSub").value;
+      const district = document.getElementById("newDist").value, bazaar = document.getElementById("newBazaar").value.trim();
+      const phone = document.getElementById("newPhone").value.trim(), showDaraz = document.getElementById("newShowDaraz").value === "yes";
+      if (!titleText || !priceText || !bazaar || !phone) { toast(t("fillRequired")); return; }
+      const { error } = await sb.from("listings").insert({
+        owner_id: uData.user.id, category_id: catId, subcategory: sub, show_in_daraz: showDaraz,
+        title_ur: titleText, title_en: titleText, price_ur: priceText, price_en: priceText, district, bazaar, contact_phone: phone
+      });
+      if (error) { toast(error.message); return; }
+      await loadCloudListings(); switchTab("home"); setHomeMode(showDaraz ? 0 : 1); toast(t("published"));
     }
 
     function openOrderModal(id) {
-      const it = getItems().find(x => x.id === id);
-      if (!it) return;
-      currentOrderItem = it;
-      document.getElementById("orderItemSummary").textContent = `${it.titleUr} — ${it.priceUr} (${it.bazaar})`;
-      const u = getCurrentUser();
-      if (u) { document.getElementById("oName").value = u.name || ""; document.getElementById("oPhone").value = u.phone || ""; document.getElementById("oAddr").value = `${distLabel(u.district)} • ${u.bazaar}`; }
+      const it = getAllItems().find(x => x.id === id); if (!it) return;
+      orderTarget = it; document.getElementById("orderItemSummary").textContent = `${it.title[lang]} — ${it.price[lang]} (${bazaarName(it)})`;
       document.getElementById("orderModal").style.display = "flex";
     }
-    function closeOrderModal() { document.getElementById("orderModal").style.display = "none"; currentOrderItem = null; }
-    function submitOrder() {
+    function closeOrderModal() { document.getElementById("orderModal").style.display = "none"; orderTarget = null; }
+
+    async function submitOrder() {
+      if (!sb) { toast(t("otpBackendRequired")); return; }
+      const { data: uData } = await sb.auth.getUser();
+      if (!uData?.user) { closeOrderModal(); openAuthOverlay("login"); return; }
       const name = document.getElementById("oName").value.trim(), phone = document.getElementById("oPhone").value.trim(), addr = document.getElementById("oAddr").value.trim();
-      if (!name || !phone || !addr || !currentOrderItem) { toast("نام، فون اور پتہ لکھیں"); return; }
-      const orders = JSON.parse(localStorage.getItem("ab_orders_v1") || "[]");
-      orders.unshift({ item: currentOrderItem.titleUr, price: currentOrderItem.priceUr, bazaar: currentOrderItem.bazaar, name, phone, addr, time: new Date().toLocaleString() });
-      localStorage.setItem("ab_orders_v1", JSON.stringify(orders));
-      closeOrderModal(); renderOrders(); toast("آرڈر بھیج دیا گیا");
-    }
-    function renderOrders() {
-      const orders = JSON.parse(localStorage.getItem("ab_orders_v1") || "[]");
-      document.getElementById("ordersList").innerHTML = orders.length ? orders.map(o => `<div style="padding:7px 0;border-bottom:1px solid #f1f5f9;"><strong>${o.item}</strong> (${o.price}) • ${o.bazaar}<br>${o.name} • ${o.phone} • ${o.addr}</div>`).join("") : "ابھی کوئی آرڈر نہیں آیا۔";
+      if (!name || !phone || !addr || !orderTarget) { toast(t("fillRequired")); return; }
+      const { error } = await sb.from("orders").insert({ listing_id: orderTarget.id, buyer_id: uData.user.id, buyer_name: name, buyer_phone: phone, delivery_address: addr });
+      if (error) { toast(error.message); return; }
+      closeOrderModal(); toast(t("orderSaved"));
     }
 
-    function addComplaint() {
+    async function addComplaint() {
+      if (!sb) { toast(t("otpBackendRequired")); return; }
+      const { data: uData } = await sb.auth.getUser();
+      if (!uData?.user) { openAuthOverlay("login"); return; }
       const ref = document.getElementById("compRef").value.trim(), desc = document.getElementById("compDesc").value.trim();
-      if (!ref || !desc) { toast("تفصیل لکھیں"); return; }
-      const list = JSON.parse(localStorage.getItem("ab_comps_v1") || "[]");
-      list.unshift({ ref, desc, time: new Date().toLocaleString() });
-      localStorage.setItem("ab_comps_v1", JSON.stringify(list));
-      document.getElementById("compRef").value = ""; document.getElementById("compDesc").value = ""; renderComplaints(); toast("شکایت محفوظ");
-    }
-    function renderComplaints() {
-      const list = JSON.parse(localStorage.getItem("ab_comps_v1") || "[]");
-      document.getElementById("compList").innerHTML = list.map(c => `<div class="panel"><strong>${c.ref}</strong> • ${c.time}<div style="margin-top:4px;font-size:12.5px;">${c.desc}</div></div>`).join("");
-    }
-
-    function exportBackup() {
-      document.getElementById("backupArea").value = JSON.stringify({ users: getUsers(), currentUser: getCurrentUser(), listings: JSON.parse(localStorage.getItem("ab_custom_listings_v1") || "[]"), orders: JSON.parse(localStorage.getItem("ab_orders_v1") || "[]"), complaints: JSON.parse(localStorage.getItem("ab_comps_v1") || "[]") });
-      toast("بیک اپ کاپی کے لیے تیار ہے");
-    }
-    function importBackup() {
-      try {
-        const d = JSON.parse(document.getElementById("backupArea").value.trim());
-        if (d.users) saveUsers(d.users);
-        if (d.currentUser) localStorage.setItem("ab_current_user_v1", JSON.stringify(d.currentUser));
-        if (d.listings) localStorage.setItem("ab_custom_listings_v1", JSON.stringify(d.listings));
-        if (d.orders) localStorage.setItem("ab_orders_v1", JSON.stringify(d.orders));
-        if (d.complaints) localStorage.setItem("ab_comps_v1", JSON.stringify(d.complaints));
-        setLang(lang); toast("ڈیٹا بحال ہو گیا");
-      } catch (e) { toast("غلط بیک اپ کوڈ"); }
+      if (!ref || !desc) { toast(t("fillRequired")); return; }
+      const { error } = await sb.from("complaints").insert({ reporter_id: uData.user.id, reference_text: ref, details: desc });
+      if (error) { toast(error.message); return; }
+      document.getElementById("compRef").value = ""; document.getElementById("compDesc").value = ""; toast(t("compSaved"));
     }
 
     function switchTab(tab) {
@@ -1148,6 +797,7 @@
     }
 
     setLang(lang);
+    loadCloudListings();
   </script>
 </body>
 </html>
