@@ -2,89 +2,191 @@
 <html lang="ur" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AsaanBazar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AsaanBazar — All-in-One Marketplace</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --brand: #f97316;
+      --brand-dark: #c2410c;
       --border: #e2e8f0;
+      --soft: #fff7ed;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding-bottom: 30px;
     }
-    .wrap { max-width: 820px; margin: 0 auto; }
-    .bar {
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .bar-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      gap: 10px;
+      max-width: 900px;
+      margin: 0 auto;
     }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .logo {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; line-height: 1.1; }
+    .muted { color: var(--muted); font-size: 12px; }
     .btn {
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       padding: 7px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 12px;
     }
     .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
-    .screen {
-      display: none;
+    .search-wrap {
+      max-width: 900px;
+      margin: 10px auto 0;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--brand); background: #fff; }
+    .wrap { max-width: 900px; margin: 14px auto; padding: 0 12px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .sec-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    @media (min-width: 600px) {
+      .cat-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .cat-card:active { transform: scale(0.97); }
+    .cat-card:hover { border-color: var(--brand); background: var(--soft); }
+    .cat-icon { font-size: 28px; margin-bottom: 6px; line-height: 1; }
+    .cat-name { font-size: 12px; font-weight: 700; line-height: 1.3; }
+    .cat-en { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .sub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .sub-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .sub-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .sub-card:hover { border-color: var(--brand); background: var(--soft); }
+    .item-box {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
+      text-align: center;
     }
-    .screen.active { display: block; }
-    .muted { color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="bar">
-      <div>
-        <strong>AsaanBazar</strong>
-        <div class="muted" id="statusText">Firebase Base Ready</div>
+
+  <header class="topbar">
+    <div class="bar-row">
+      <div class="brand">
+        <div class="logo">AB</div>
+        <div>
+          <div class="brand-title">آسان بازار</div>
+          <div class="muted" id="statusText">Firebase Base Ready</div>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn" id="backBtn" onclick="goScreen('home')" style="display:none;">واپس</button>
+      <div style="display:flex;gap:7px;">
+        <button class="btn" id="backBtn" onclick="goBack()" style="display:none;">← واپس</button>
         <button class="btn primary" id="authBtn" onclick="handleAuthClick()">لاگ ان</button>
       </div>
     </div>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" class="search-input" placeholder="تلاش کریں: کریانہ، چنگچی، گھر، موبائل، سولر..." oninput="onSearch()" />
+    </div>
+  </header>
 
-    <!-- اسکرین 1: ہوم -->
+  <main class="wrap">
+    <!-- اسکرین 1: ہوم (70 کیٹیگریز) -->
     <section id="screen-home" class="screen active">
-      <h2 style="margin-top:0;">ہوم</h2>
-      <p class="muted">یہ صاف بیس ہے۔ اب آپ جو حصہ ڈالنے کو کہیں گے، وہ یہاں آتا جائے گا۔</p>
-      <div id="homeSlots"></div>
+      <div class="sec-head">
+        <h2>تمام کیٹیگریز (70)</h2>
+        <span class="muted" id="catCount">70</span>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
     </section>
 
-    <!-- اسکرین 2: ذیلی کیٹیگریز -->
+    <!-- اسکرین 2: سب کیٹیگریز -->
     <section id="screen-sub" class="screen">
-      <h2 style="margin-top:0;" id="subTitle">ذیلی کیٹیگریز</h2>
-      <div id="subSlots"></div>
+      <div class="sec-head">
+        <h2 id="subTitle">سب کیٹیگریز</h2>
+        <span class="muted" id="subCount"></span>
+      </div>
+      <div class="sub-grid" id="subGrid"></div>
     </section>
 
-    <!-- اسکرین 3: لسٹنگز و لوکیشن -->
+    <!-- اسکرین 3: لسٹنگز / آئٹمز و لوکیشن -->
     <section id="screen-items" class="screen">
-      <h2 style="margin-top:0;" id="itemsTitle">تفصیل و لوکیشن</h2>
-      <div id="itemsSlots"></div>
+      <div class="sec-head">
+        <h2 id="itemsTitle">لسٹنگز و تفصیل</h2>
+      </div>
+      <div class="item-box" id="itemsBody"></div>
     </section>
-  </div>
+  </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -111,21 +213,164 @@
       db = getFirestore(app);
       onAuthStateChanged(auth, (user) => {
         document.getElementById("authBtn").textContent = user ? "لاگ آؤٹ" : "لاگ ان";
-        document.getElementById("statusText").textContent = user ? `متصل: ${user.phone || user.email || user.uid}` : "Firebase متصل (لاگ ان نہیں)";
+        document.getElementById("statusText").textContent = user ? `متصل: ${user.phone || user.email}` : "Firebase متصل";
       });
     } else {
-      document.getElementById("statusText").textContent = "firebaseConfig ابھی شامل نہیں کی گئی";
+      document.getElementById("statusText").textContent = "Step 1: firebaseConfig ابھی باقی ہے";
     }
 
-    window.goScreen = function(name) {
+    // مکمل 70 کیٹیگریز اور ان کی اہم ذیلی کیٹیگریز
+    const CATEGORIES = [
+      { id: 1, icon: "🛒", ur: "کریانہ اسٹور", en: "Grocery & Supermarket", subs: ["آٹا، چاول و دالیں", "چینی، نمک و گھی", "مصالحہ جات", "چائے و کافی", "خشک میوہ جات", "بیکنگ و منجمد"] },
+      { id: 2, icon: "🍎", ur: "پھل اور سبزیاں", en: "Fruits & Vegetables", subs: ["تازہ پھل", "موسمی سبزیاں", "سلاد و جڑی بوٹیاں", "پیک شدہ سبزیاں"] },
+      { id: 3, icon: "🥩", ur: "گوشت اور مرغی", en: "Meat & Poultry", subs: ["گائے کا گوشت", "بکرے کا گوشت", "مرغی و دیسی مرغی", "قیمہ و کلیجی", "پائے و کباب"] },
+      { id: 4, icon: "🐟", ur: "مچھلی اور سمندری خوراک", en: "Fish & Seafood", subs: ["تازہ مچھلی", "منجمد مچھلی", "جھینگے و کیکڑا", "فش فلے و کباب"] },
+      { id: 5, icon: "🥛", ur: "دودھ اور بیکری", en: "Dairy & Bakery", subs: ["دودھ و دہی", "مکھن، دیسی گھی و پنیر", "انڈے", "کیک، بریڈ و پیسٹری", "بسکٹ و رس"] },
+      { id: 6, icon: "🥤", ur: "مشروبات", en: "Beverages", subs: ["منرل واٹر", "تازہ جوس", "کولڈ ڈرنکس", "شربت و ملک شیک", "چائے و قہوہ"] },
+      { id: 7, icon: "🍔", ur: "کھانے کی ڈیلیوری", en: "Restaurants & Food", subs: ["پاکستانی و دیسی", "برگر و پیزا", "بریانی و پلاؤ", "باربی کیو و کباب", "ہوم میڈ فوڈ"] },
+      { id: 8, icon: "👔", ur: "مردانہ فیشن", en: "Men's Fashion", subs: ["شلوار قمیض و کرتا", "پینٹ شرٹ و جینز", "کوٹ و شیروانی", "سردیوں کے کپڑے", "ٹوپی و مفلر"] },
+      { id: 9, icon: "👗", ur: "خواتین کا فیشن", en: "Women's Fashion", subs: ["لان و کاٹن سوٹ", "پارٹی و برائیڈل", "عبایا و حجاب", "ساڑھی و لہنگا", "نائٹ ویئر"] },
+      { id: 10, icon: "👶", ur: "بچوں کا فیشن", en: "Kids & Baby Fashion", subs: ["نیوبورن کپڑے", "شرٹس و پینٹس", "اسکول یونیفارم", "بچوں کے شوز"] },
+      { id: 11, icon: "👟", ur: "جوتے اور چپل", en: "Shoes & Footwear", subs: ["مردانہ جوتے", "زنانہ جوتے", "پشاوری چپل و کھسہ", "اسپورٹس شوز", "اسکول شوز"] },
+      { id: 12, icon: "🎒", ur: "بیگ اور سفری سامان", en: "Bags & Luggage", subs: ["اسکول و کالج بیگ", "لیپ ٹاپ بیگ", "ہینڈ بیگ و پرس", "سوٹ کیس و ٹرالی"] },
+      { id: 13, icon: "⌚", ur: "گھڑیاں اور زیورات", en: "Watches & Jewelry", subs: ["اسمارٹ واچ", "مردانہ و زنانہ گھڑیاں", "سونا و چاندی", "مصنوعی زیورات"] },
+      { id: 14, icon: "💄", ur: "بیوٹی اور کاسمیٹکس", en: "Beauty & Cosmetics", subs: ["سکن کیئر", "میک اپ سامان", "فیشل کٹ", "نیل پالش"] },
+      { id: 15, icon: "🧴", ur: "ذاتی صفائی", en: "Personal Care", subs: ["صابن و شیمپو", "ٹوتھ پیسٹ و برش", "پرفیوم و عطر", "شیونگ سامان"] },
+      { id: 16, icon: "💇", ur: "بالوں کی دیکھ بھال", en: "Hair Care", subs: ["ہیئر آئل و سیرم", "ہیئر کلر و مہندی", "ہیئر ڈرائر و اسٹریٹنر", "ٹرمر"] },
+      { id: 17, icon: "🍼", ur: "بچوں کی دیکھ بھال", en: "Baby Care", subs: ["ڈائپر و وائپس", "بیبی ملک و فوڈ", "فیڈر و بوتل", "اسٹرولر و جھولا"] },
+      { id: 18, icon: "🛋️", ur: "گھر اور رہائش", en: "Home & Living", subs: ["بیڈ و چارپائی", "صوفہ، میز و کرسی", "الماری و شو ریک", "قالین و پردے", "گدا و بستر"] },
+      { id: 19, icon: "🍳", ur: "کچن اور کھانے کا سامان", en: "Kitchen & Dining", subs: ["چولہا و سلنڈر", "برتن و پریشر ککر", "بلینڈر و جوسر", "لنچ باکس و تھرمس"] },
+      { id: 20, icon: "❄️", ur: "گھریلو مشینیں", en: "Home Appliances", subs: ["واشنگ مشین", "ریفریجریٹر و فریزر", "اے سی و کولر", "پنکھے و ہیٹر", "استری و سلائی مشین"] },
+      { id: 21, icon: "🧹", ur: "صفائی اور لانڈری", en: "Cleaning & Laundry", subs: ["واشنگ پاؤڈر و بلیچ", "جھاڑو و وائپر", "ڈش واش لیکوئڈ", "لانڈری سروس"] },
+      { id: 22, icon: "📺", ur: "الیکٹرانکس", en: "Electronics", subs: ["اسمارٹ ٹی وی و LED", "اسپیکر و ہیڈ فون", "کیمرہ و پروجیکٹر", "سی سی ٹی وی"] },
+      { id: 23, icon: "📱", ur: "موبائل اور لوازمات", en: "Mobiles & Accessories", subs: ["اسمارٹ فون", "بٹن موبائل", "چارجر و کیبل", "پاور بینک", "کور و گلاس", "مرمت"] },
+      { id: 24, icon: "💻", ur: "کمپیوٹر اور آئی ٹی", en: "Computers & IT", subs: ["لیپ ٹاپ و کمپیوٹر", "پرنٹر و اسکینر", "کی بورڈ و ماؤس", "ہارڈ ڈسک و راؤٹر", "مرمت"] },
+      { id: 25, icon: "🎮", ur: "گیمنگ", en: "Gaming", subs: ["پلے اسٹیشن و ایکس باکس", "گیمنگ پی سی", "کنٹرولر و ہیڈسیٹ", "ویڈیو گیمز"] },
+      { id: 26, icon: "🏏", ur: "کھیل اور ورزش", en: "Sports & Fitness", subs: ["کرکٹ و فٹ بال", "جم مشینیں و ڈمبل", "سائیکل", "اسپورٹس شوز و کپڑے"] },
+      { id: 27, icon: "🩺", ur: "صحت اور طبی سامان", en: "Health & Medical", subs: ["ادویات و فارمیسی", "بلڈ پریشر و شوگر مشین", "وہیل چیئر و فرسٹ ایڈ", "لیبارٹری"] },
+      { id: 28, icon: "👓", ur: "چشمہ اور بصارت", en: "Optical & Eyewear", subs: ["نظر کے چشمے", "سن گلاسز", "کانٹیکٹ لینز", "چشموں کی مرمت"] },
+      { id: 29, icon: "📚", ur: "تعلیم اور اسٹیشنری", en: "Education & Stationery", subs: ["کتابیں و کاپیاں", "قلم و مارکر", "جیومیٹری و کیلکولیٹر", "آرٹ سامان"] },
+      { id: 30, icon: "📖", ur: "کتابیں اور اشاعت", en: "Books & Publications", subs: ["اسلامی کتابیں", "اردو، انگریزی و پشتو", "امتحانی کتابیں", "رسائل و ناول"] },
+      { id: 31, icon: "🗄️", ur: "دفتری سامان", en: "Office Supplies", subs: ["آفس ٹیبل و چیئر", "فائل و رجسٹر", "لیمینیشن و بائنڈنگ", "اسٹیمپ"] },
+      { id: 32, icon: "🚗", ur: "گاڑیوں کا سامان", en: "Automotive", subs: ["کار، بائیک و چنگچی", "ٹائر و بیٹری", "انجن آئل و فلٹر", "اسپیئر پارٹس"] },
+      { id: 33, icon: "🔧", ur: "گاڑیوں کی خدمات", en: "Automotive Services", subs: ["چنگچی و ٹیکسی بکنگ", "کار و بائیک مکینک", "ٹائر پنکچر و کار واش", "ڈرائیور سروس"] },
+      { id: 34, icon: "🏠", ur: "پراپرٹی اور جائیداد", en: "Real Estate", subs: ["گھر برائے فروخت", "گھر برائے کرایہ", "دکان و مارکیٹ", "پلاٹ و زرعی زمین", "دفتر و گودام"] },
+      { id: 35, icon: "🧱", ur: "تعمیراتی سامان", en: "Construction Materials", subs: ["اینٹیں، سیمنٹ و سریا", "ریت و بجری", "ماربل و ٹائلیں", "پینٹ و دروازے"] },
+      { id: 36, icon: "🛠️", ur: "ہارڈویئر اور اوزار", en: "Hardware & Tools", subs: ["ہتھوڑا و پلاس", "ڈرل و گرائنڈر", "کیل، پیچ و تالے", "ویلڈنگ مشین"] },
+      { id: 37, icon: "💡", ur: "بجلی اور روشنی", en: "Electrical & Lighting", subs: ["بلب و LED لائٹس", "تار، کیبل و سوئچ", "انورٹر و UPS", "جنریٹر"] },
+      { id: 38, icon: "☀️", ur: "سولر اور توانائی", en: "Solar & Energy", subs: ["سولر پینل", "سولر انورٹر و بیٹری", "سولر پنکھا و پمپ", "انسٹالیشن و مرمت"] },
+      { id: 39, icon: "🚰", ur: "پلمبنگ اور سینیٹری", en: "Plumbing & Sanitary", subs: ["پانی و گیس پائپ", "نلکے، شاور و ٹینک", "پانی کی موٹر", "گیزر"] },
+      { id: 40, icon: "🪴", ur: "باغبانی اور بیرونی", en: "Gardening & Outdoor", subs: ["پودے، پھول و بیج", "گملے و کھاد", "باغبانی کے اوزار", "گارڈن فرنیچر"] },
+      { id: 41, icon: "🚜", ur: "زراعت اور کھیتی باڑی", en: "Agriculture & Farming", subs: ["گندم و مکئی کے بیج", "ٹریکٹر و تھریشر", "کھاد و اسپرے", "ٹیوب ویل"] },
+      { id: 42, icon: "🐄", ur: "مویشی اور مرغی بانی", en: "Livestock & Poultry", subs: ["گائے، بھینس و بکری", "مرغیاں و انڈے", "جانوروں کا چارہ", "ویٹرنری سروس"] },
+      { id: 43, icon: "🐾", ur: "پالتو جانور", en: "Pets & Supplies", subs: ["بلیاں، کتے و پرندے", "مچھلیاں و ایکویریم", "پالتو خوراک", "پنجرے"] },
+      { id: 44, icon: "🧸", ur: "بچوں کا فرنیچر و کھلونے", en: "Baby Furniture & Toys", subs: ["بیبی بیڈ و واکر", "کھلونا گاڑیاں و گڑیا", "سائیکل", "تعلیمی کھلونے"] },
+      { id: 45, icon: "✈️", ur: "سفر اور سیاحت", en: "Travel & Tourism", subs: ["بس، ٹرین و ہوائی ٹکٹ", "ٹور پیکج", "ویزا و پاسپورٹ", "کیمپنگ سامان"] },
+      { id: 46, icon: "🏨", ur: "ہوٹل اور رہائش", en: "Hotels & Stay", subs: ["ہوٹل و گیسٹ ہاؤس", "ہاسٹل و فیملی روم", "شادی ہال", "روزانہ/ماہانہ کرایہ"] },
+      { id: 47, icon: "💼", ur: "نوکریاں اور روزگار", en: "Jobs & Employment", subs: ["سرکاری و پرائیویٹ", "ڈرائیونگ و سیلز", "ٹیچنگ و میڈیکل", "روزانہ اجرت مزدور"] },
+      { id: 48, icon: "🌐", ur: "آن لائن کام", en: "Freelancing & Online", subs: ["گرافک ڈیزائن", "ویڈیو ایڈیٹنگ", "ویب و ایپ ڈویلپمنٹ", "ڈیٹا انٹری و ٹائپنگ"] },
+      { id: 49, icon: "📊", ur: "پیشہ ورانہ خدمات", en: "Professional Services", subs: ["اکاؤنٹنٹ و آڈیٹر", "وکیل و ٹیکس کنسلٹنٹ", "انجینئر و آرکیٹیکٹ", "ترجمہ"] },
+      { id: 50, icon: "🧹", ur: "گھر کی خدمات", en: "Home Services", subs: ["صفائی و پینٹنگ", "الیکٹریشن و پلمبر", "مستری و بڑھئی", "اے سی/فریج مرمت"] },
+      { id: 51, icon: "💇‍♀️", ur: "بیوٹی سروسز", en: "Beauty & Salon", subs: ["مردانہ سیلون", "بیوٹی پارلر", "برائیڈل میک اپ", "مہندی و فیشل"] },
+      { id: 52, icon: "🎓", ur: "تعلیمی خدمات", en: "Education Services", subs: ["ہوم و آن لائن ٹیوشن", "قرآن ٹیوشن", "انگلش و کمپیوٹر کورس", "ٹیسٹ تیاری"] },
+      { id: 53, icon: "🏥", ur: "صحت کی خدمات", en: "Healthcare Services", subs: ["ڈاکٹر و کلینک", "دانتوں کا ڈاکٹر", "ایمبولینس", "گھر پر نرسنگ"] },
+      { id: 54, icon: "⚖️", ur: "قانونی و سرکاری خدمات", en: "Legal & Govt Services", subs: ["شناختی کارڈ و ڈومیسائل", "پاسپورٹ و لائسنس", "ای اسٹامپ", "ٹیکس فائلنگ"] },
+      { id: 55, icon: "💳", ur: "مالیاتی خدمات", en: "Financial Services", subs: ["ایزی پیسہ و جاز کیش", "موبائل لوڈ و پیکج", "بل ادائیگی", "انشورنس"] },
+      { id: 56, icon: "🚚", ur: "ڈیلیوری اور ترسیل", en: "Delivery & Logistics", subs: ["فوڈ و پارسل ڈیلیوری", "لوڈر رکشہ و ٹرک", "گھر شفٹنگ", "کورئیر"] },
+      { id: 57, icon: "🎉", ur: "تقریبات اور تفریح", en: "Events & Entertainment", subs: ["شادی ہال و ٹینٹ", "کیٹرنگ", "اسٹیج ڈیکوریشن", "ساؤنڈ سسٹم"] },
+      { id: 58, icon: "📷", ur: "فوٹوگرافی اور میڈیا", en: "Photography & Media", subs: ["شادی و پروڈکٹ فوٹو", "پاسپورٹ سائز تصویر", "ویڈیو ایڈیٹنگ", "کیمرہ کرایہ"] },
+      { id: 59, icon: "🖨️", ur: "پرنٹنگ اور اشاعت", en: "Printing & Publishing", subs: ["فوٹو کاپی و پرنٹنگ", "فلیکس و بینر", "وزٹنگ کارڈ", "مہر سازی"] },
+      { id: 60, icon: "🕌", ur: "مذہبی اشیاء", en: "Islamic & Religious", subs: ["قرآن پاک و تفسیر", "جائے نماز و تسبیح", "عطر و احرام", "دینی کتابیں"] },
+      { id: 61, icon: "🎁", ur: "تحائف اور پھول", en: "Gifts & Flowers", subs: ["گفٹ باکس", "پھولوں کے گلدستے", "سالگرہ و شادی تحائف", "کسٹمائزڈ مگ"] },
+      { id: 62, icon: "🎨", ur: "آرٹ اور دستکاری", en: "Arts, Crafts & DIY", subs: ["پینٹنگ و کینوس", "سلائی کڑھائی", "ہاتھ سے بنی اشیاء", "DIY کٹس"] },
+      { id: 63, icon: "🧵", ur: "سلائی اور کپڑا", en: "Sewing & Textile", subs: ["کاٹن، لان و کھدر", "سلائی مشین", "دھاگا، بٹن و لیس", "درزی سروس"] },
+      { id: 64, icon: "🛡️", ur: "حفاظت اور سیکیورٹی", en: "Safety & Security", subs: ["CCTV کیمرہ", "الارم و اسمارٹ لاک", "فائر ایکسٹنگوئشر", "گارڈ سروس"] },
+      { id: 65, icon: "🤱", ur: "بچوں اور زچگی کی خدمات", en: "Baby & Maternity", subs: ["میٹرنٹی کلینک", "ویکسینیشن", "ڈے کیئر و نرسری", "بیبی سیٹنگ"] },
+      { id: 66, icon: "💪", ur: "فٹنس اور ورزش خدمات", en: "Fitness & Wellness", subs: ["جم و ٹرینر", "یوگا", "فزیوتھراپی", "غذائی مشاورت"] },
+      { id: 67, icon: "🔑", ur: "کرائے پر سامان", en: "Rental & Leasing", subs: ["کار و بائیک کرایہ", "جنریٹر و سولر کرایہ", "ٹینٹ و ساؤنڈ کرایہ", "مشینری کرایہ"] },
+      { id: 68, icon: "♻️", ur: "استعمال شدہ سامان", en: "Second Hand Items", subs: ["استعمال شدہ موبائل", "لیپ ٹاپ و ٹی وی", "فرنیچر", "گاڑیاں و بائیک"] },
+      { id: 69, icon: "🕶️", ur: "فیشن کی اضافی اشیاء", en: "Fashion Accessories", subs: ["سن گلاسز و بیلٹ", "پرس و والٹ", "ٹوپی و اسکارف", "انگوٹھیاں و چین"] },
+      { id: 70, icon: "🤝", ur: "سماجی اور روزمرہ خدمات", en: "Community & Daily Needs", subs: ["بزرگوں کی مدد", "پانی کی فراہمی", "خون کے عطیات", "گمشدہ اشیاء"] }
+    ];
+
+    let viewStack = ["home"];
+    let currentCat = null;
+
+    function showScreen(name) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById("screen-" + name).classList.add("active");
-      document.getElementById("backBtn").style.display = name === "home" ? "none" : "inline-block";
+      document.getElementById("backBtn").style.display = viewStack.length > 1 ? "inline-block" : "none";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    window.goBack = function() {
+      if (viewStack.length > 1) {
+        viewStack.pop();
+        showScreen(viewStack[viewStack.length - 1]);
+      }
+    };
+
+    function renderCategories(list) {
+      const grid = document.getElementById("catGrid");
+      document.getElementById("catCount").textContent = String(list.length);
+      grid.innerHTML = list.map(c => `
+        <div class="cat-card" onclick="openCategory(${c.id})">
+          <div class="cat-icon">${c.icon}</div>
+          <div class="cat-name">${c.id}. ${c.ur}</div>
+          <div class="cat-en">${c.en}</div>
+        </div>
+      `).join("");
+    }
+
+    window.openCategory = function(id) {
+      currentCat = CATEGORIES.find(c => c.id === id);
+      if (!currentCat) return;
+      document.getElementById("subTitle").textContent = `${currentCat.icon} ${currentCat.ur}`;
+      document.getElementById("subCount").textContent = `${currentCat.subs.length} آپشنز`;
+      document.getElementById("subGrid").innerHTML = currentCat.subs.map(s => `
+        <div class="sub-card" onclick="openSubCategory('${s.replace(/'/g, "")}')">
+          <span>${s}</span>
+          <span>←</span>
+        </div>
+      `).join("");
+      viewStack.push("sub");
+      showScreen("sub");
+    };
+
+    window.openSubCategory = function(subName) {
+      document.getElementById("itemsTitle").textContent = `${currentCat.icon} ${subName}`;
+      document.getElementById("itemsBody").innerHTML = `
+        <div style="font-size:32px;margin-bottom:8px;">${currentCat.icon}</div>
+        <h3 style="margin:0 0 6px;">${subName}</h3>
+        <p class="muted" style="margin:0;">اگلے سٹیپ میں یہاں <strong>${subName}</strong> کی اصل Firebase لسٹنگز، لوکیشن، ریٹنگ اور ایپ کے اندر آرڈر بٹن جوڑا جائے گا۔</p>
+      `;
+      viewStack.push("items");
+      showScreen("items");
+    };
+
+    window.onSearch = function() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      if (!q) {
+        renderCategories(CATEGORIES);
+        return;
+      }
+      const filtered = CATEGORIES.filter(c =>
+        c.ur.toLowerCase().includes(q) ||
+        c.en.toLowerCase().includes(q) ||
+        c.subs.some(s => s.toLowerCase().includes(q))
+      );
+      if (viewStack[viewStack.length - 1] !== "home") {
+        viewStack = ["home"];
+        showScreen("home");
+      }
+      renderCategories(filtered);
     };
 
     window.handleAuthClick = function() {
-      alert("اگلے سٹیپ میں Firebase Auth لاگ ان/OTP فارم یہاں جوڑا جائے گا۔");
+      alert("اگلے سٹیپ میں Firebase Auth لاگ ان/OTP اور اکاؤنٹ ٹائپس (Customer / Store / Service Provider) جوڑے جائیں گے۔");
     };
+
+    renderCategories(CATEGORIES);
   </script>
 </body>
 </html>
