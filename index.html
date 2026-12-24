@@ -21,7 +21,7 @@
       font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 30px;
+      padding-bottom: 34px;
     }
     .topbar {
       position: sticky;
@@ -37,7 +37,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
     }
     .brand { display: flex; align-items: center; gap: 8px; }
@@ -64,7 +64,7 @@
     }
     .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
     .search-wrap {
-      max-width: 900px;
+      max-width: 920px;
       margin: 10px auto 0;
     }
     .search-input {
@@ -77,7 +77,7 @@
       outline: none;
     }
     .search-input:focus { border-color: var(--brand); background: #fff; }
-    .wrap { max-width: 900px; margin: 14px auto; padding: 0 12px; }
+    .wrap { max-width: 920px; margin: 14px auto; padding: 0 12px; }
     .screen { display: none; }
     .screen.active { display: block; }
     .sec-head {
@@ -109,32 +109,50 @@
     .cat-icon { font-size: 28px; margin-bottom: 6px; line-height: 1; }
     .cat-name { font-size: 12px; font-weight: 700; line-height: 1.3; }
     .cat-en { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* اسکرین 2: اسٹیکرز والی سب کیٹیگریز */
     .sub-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
     @media (min-width: 600px) {
-      .sub-grid { grid-template-columns: repeat(3, 1fr); }
+      .sub-grid { grid-template-columns: repeat(4, 1fr); }
     }
     .sub-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 12px;
+      border-radius: 14px;
+      padding: 14px 10px;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 7px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 13.5px;
+      font-size: 13px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
+    .sub-card:active { transform: scale(0.97); }
     .sub-card:hover { border-color: var(--brand); background: var(--soft); }
+    .sub-sticker {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      line-height: 1;
+    }
     .item-box {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 18px;
       text-align: center;
     }
   </style>
@@ -156,7 +174,7 @@
       </div>
     </div>
     <div class="search-wrap">
-      <input type="text" id="searchInput" class="search-input" placeholder="تلاش کریں: کریانہ، چنگچی، گھر، موبائل، سولر..." oninput="onSearch()" />
+      <input type="text" id="searchInput" class="search-input" placeholder="تلاش کریں: کریانہ، چنگچی، گھر، موبائل، سولر، کرایہ..." oninput="onSearch()" />
     </div>
   </header>
 
@@ -170,7 +188,7 @@
       <div class="cat-grid" id="catGrid"></div>
     </section>
 
-    <!-- اسکرین 2: سب کیٹیگریز -->
+    <!-- اسکرین 2: سب کیٹیگریز (اسٹیکر کارڈز) -->
     <section id="screen-sub" class="screen">
       <div class="sec-head">
         <h2 id="subTitle">سب کیٹیگریز</h2>
@@ -216,10 +234,71 @@
         document.getElementById("statusText").textContent = user ? `متصل: ${user.phone || user.email}` : "Firebase متصل";
       });
     } else {
-      document.getElementById("statusText").textContent = "Step 1: firebaseConfig ابھی باقی ہے";
+      document.getElementById("statusText").textContent = "Firebase کنفگ شامل کریں";
     }
 
-    // مکمل 70 کیٹیگریز اور ان کی اہم ذیلی کیٹیگریز
+    // ذیلی کیٹیگریز کے اسٹیکرز
+    const SUB_STICKERS = {
+      "کار و بائیک کرایہ": "🚗",
+      "جنریٹر و سولر کرایہ": "⚡",
+      "ٹینٹ و ساؤنڈ کرایہ": "⛺",
+      "مشینری کرایہ": "🏗️",
+      "چنگچی و ٹیکسی بکنگ": "🛺",
+      "کار و بائیک مکینک": "🔩",
+      "ٹائر پنکچر و کار واش": "🚿",
+      "ڈرائیور سروس": "🧑‍✈️",
+      "گھر برائے فروخت": "🏡",
+      "گھر برائے کرایہ": "🔑",
+      "دکان و مارکیٹ": "🏪",
+      "پلاٹ و زرعی زمین": "🗺️",
+      "دفتر و گودام": "🏢",
+      "اسمارٹ فون": "📱",
+      "چارجر و کیبل": "🔌",
+      "پاور بینک": "🔋",
+      "مرمت": "🛠️",
+      "سولر پینل": "☀️",
+      "سولر انورٹر و بیٹری": "🔋",
+      "سولر پنکھا و پمپ": "🌀",
+      "انسٹالیشن و مرمت": "⚙️",
+      "آٹا، چاول و دالیں": "🌾",
+      "چینی، نمک و گھی": "🧂",
+      "مصالحہ جات": "🌶️",
+      "چائے و کافی": "🍵",
+      "خشک میوہ جات": "🥜",
+      "بیکنگ و منجمد": "🧁",
+      "تازہ پھل": "🍇",
+      "موسمی سبزیاں": "🥬",
+      "گائے کا گوشت": "🥩",
+      "بکرے کا گوشت": "🍖",
+      "مرغی و دیسی مرغی": "🐔",
+      "دودھ و دہی": "🥛",
+      "کیک، بریڈ و پیسٹری": "🍞",
+      "پاکستانی و دیسی": "🍛",
+      "برگر و پیزا": "🍕",
+      "بریانی و پلاؤ": "🍲",
+      "اسمارٹ واچ": "⌚",
+      "سونا و چاندی": "💍",
+      "میک اپ سامان": "💄",
+      "صابن و شیمپو": "🧼",
+      "پرفیوم و عطر": "🌸",
+      "بیڈ و چارپائی": "🛏️",
+      "صوفہ، میز و کرسی": "🛋️",
+      "واشنگ مشین": "🧺",
+      "اے سی و کولر": "❄️",
+      "لیپ ٹاپ و کمپیوٹر": "💻",
+      "پرنٹر و اسکینر": "🖨️",
+      "ادویات و فارمیسی": "💊",
+      "کتابیں و کاپیاں": "📓",
+      "ایزی پیسہ و جاز کیش": "📲",
+      "فوڈ و پارسل ڈیلیوری": "📦",
+      "شادی ہال و ٹینٹ": "🎊",
+      "فوٹو کاپی و پرنٹنگ": "📄",
+      "قرآن پاک و تفسیر": "📗",
+      "گفٹ باکس": "🎁",
+      "CCTV کیمرہ": "📹"
+    };
+
+    // مکمل 70 کیٹیگریز اور ان کی ذیلی کیٹیگریز
     const CATEGORIES = [
       { id: 1, icon: "🛒", ur: "کریانہ اسٹور", en: "Grocery & Supermarket", subs: ["آٹا، چاول و دالیں", "چینی، نمک و گھی", "مصالحہ جات", "چائے و کافی", "خشک میوہ جات", "بیکنگ و منجمد"] },
       { id: 2, icon: "🍎", ur: "پھل اور سبزیاں", en: "Fruits & Vegetables", subs: ["تازہ پھل", "موسمی سبزیاں", "سلاد و جڑی بوٹیاں", "پیک شدہ سبزیاں"] },
@@ -327,20 +406,25 @@
       if (!currentCat) return;
       document.getElementById("subTitle").textContent = `${currentCat.icon} ${currentCat.ur}`;
       document.getElementById("subCount").textContent = `${currentCat.subs.length} آپشنز`;
-      document.getElementById("subGrid").innerHTML = currentCat.subs.map(s => `
-        <div class="sub-card" onclick="openSubCategory('${s.replace(/'/g, "")}')">
-          <span>${s}</span>
-          <span>←</span>
-        </div>
-      `).join("");
+      document.getElementById("subGrid").innerHTML = currentCat.subs.map(s => {
+        const sticker = SUB_STICKERS[s] || currentCat.icon;
+        const safeName = s.replace(/'/g, "");
+        return `
+          <div class="sub-card" onclick="openSubCategory('${safeName}')">
+            <div class="sub-sticker">${sticker}</div>
+            <div>${s}</div>
+          </div>
+        `;
+      }).join("");
       viewStack.push("sub");
       showScreen("sub");
     };
 
     window.openSubCategory = function(subName) {
-      document.getElementById("itemsTitle").textContent = `${currentCat.icon} ${subName}`;
+      const sticker = SUB_STICKERS[subName] || (currentCat ? currentCat.icon : "📦");
+      document.getElementById("itemsTitle").textContent = `${sticker} ${subName}`;
       document.getElementById("itemsBody").innerHTML = `
-        <div style="font-size:32px;margin-bottom:8px;">${currentCat.icon}</div>
+        <div style="font-size:36px;margin-bottom:8px;">${sticker}</div>
         <h3 style="margin:0 0 6px;">${subName}</h3>
         <p class="muted" style="margin:0;">اگلے سٹیپ میں یہاں <strong>${subName}</strong> کی اصل Firebase لسٹنگز، لوکیشن، ریٹنگ اور ایپ کے اندر آرڈر بٹن جوڑا جائے گا۔</p>
       `;
